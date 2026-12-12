@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcSolver — Scientific Calculator &amp; Code Mode</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='gamehub.css') }}">
+</head>
+<body style="margin:0;padding:0;background:#0b0f19;overflow:hidden;">
+    <div id="news-game-overlay" class="open"></div>
+    <script>
+        window.NEWSPAPER_HOME_URL = "{{ url_for('index') }}";
+    </script>
+    <script src="{{ url_for('static', filename='gamehub.js') }}"></script>
+</body>
+</html>

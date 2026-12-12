@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .editor-form { max-width: 700px; margin: 0 auto; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; font-size: 0.85rem; }
+    input, select, textarea {
+        width: 100%; padding: 10px; font-family: 'Lora', serif; font-size: 1rem;
+        background: #fff; border: 1px solid #1a1a1a; box-sizing: border-box;
+    }
+    textarea { height: 300px; line-height: 1.6; }
+    button {
+        background: #1a1a1a; color: #faf8f5; font-family: 'Playfair Display', serif;
+        font-size: 1.1rem; padding: 12px 25px; border: none; cursor: pointer;
+        text-transform: uppercase; letter-spacing: 1px;
+    }
+    button:hover { background: #333; }
+</style>
+
+<div class="editor-form">
+    <h2 style="font-family: 'Playfair Display', serif; border-bottom: 1px solid #1a1a1a; padding-bottom: 10px;">
+        Submit Dispatch as {{ session['username'] }}
+    </h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Headline</label>
+            <input type="text" name="headline" required placeholder="e.g., Harbor Lights Expanded Along the East Pier">
+        </div>
+        <div class="form-group">
+            <label>Subheadline (Optional)</label>
+            <input type="text" name="subheadline" placeholder="A brief secondary summary...">
+        </div>
+        <div class="form-group">
+            <label>Section</label>
+            <select name="category">
+                <option>Front Page News</option>
+                <option>Editorial & Opinion</option>
+                <option>Arts & Letters</option>
+                <option>Science & Discovery</option>
+                <option>Local Chronicles</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Article Body</label>
+            <textarea name="content" required placeholder="Write your story here..."></textarea>
+        </div>
+        <button type="submit">
+            {% if session.get('is_editor') %}Publish Directly to Front Page{% else %}Submit to Editor-in-Chief{% endif %}
+        </button>
+    </form>
+</div>
+{% endblock %}

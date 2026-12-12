@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="font-family: 'Playfair Display', serif; border-bottom: 2px solid #1a1a1a; padding-bottom: 8px;">My Submitted Dispatches</h2>
+
+{% if articles %}
+    {% for article in articles %}
+    <div style="border-bottom: 1px solid #ccc; padding: 15px 0; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: bold; color: #555;">{{ article['category'] }} &bull; {{ article['date_published'] }}</div>
+            <h3 style="font-family: 'Playfair Display', serif; margin: 5px 0;">
+                <a href="{{ url_for('article', article_id=article['id']) }}" style="color: #1a1a1a; text-decoration: none;">{{ article['headline'] }}</a>
+            </h3>
+        </div>
+        <div>
+            {% if article['status'] == 'published' %}
+                <span style="border: 1px solid #1a1a1a; background: #1a1a1a; color: #faf8f5; padding: 4px 10px; font-size: 0.8rem; font-weight: bold;">PUBLISHED</span>
+            {% else %}
+                <span style="border: 1px solid #1a1a1a; padding: 4px 10px; font-size: 0.8rem; font-weight: bold;">PENDING REVIEW</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <p>You haven't submitted any stories yet. Click <strong>+ WRITE STORY</strong> above to get started.</p>
+{% endif %}
+{% endblock %}

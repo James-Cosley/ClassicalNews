@@ -2,7 +2,7 @@ import json
 import os
 import uuid
 from datetime import datetime
-from flask import Flask, Response, abort, redirect, render_template, request, url_for
+from flask import Flask, Response, jsonify, render_template, request, redirect, url_for
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "newspaper.json")
@@ -12,7 +12,7 @@ app = Flask(
     template_folder=os.path.join(BASE_DIR, "templates"),
     static_folder=os.path.join(BASE_DIR, "static"),
 )
-app.hope_key = os.environ.get("hope_KEY", "newspaper-hope-key-change-me")
+app.secret_key = os.environ.get("SECRET_KEY", "newspaper-secret-key-change-me")
 
 DEFAULT_ARTICLES = [
     {
@@ -64,52 +64,44 @@ def save_articles(articles):
         json.dump(articles, f, indent=2, ensure_ascii=False)
 
 
+# Single root route: URL stays strictly at "/"
 @app.route("/")
 def index():
     articles = load_articles()
-    category = request.args.get("category", "All").strip()
-    query = request.args.get("q", "").strip().lower()
-
     categories = ["All"] + sorted({a.get("category", "General") for a in articles})
-
-    filtered = articles
-    if category and category != "All":
-        filtered = [a for a in filtered if a.get("category") == category]
-    if query:
-        filtered = [
-            a
-            for a in filtered
-            if query in a.get("title", "").lower()
-            or query in a.get("subtitle", "").lower()
-            or query in a.get("body", "").lower()
-            or query in a.get("author", "").lower()
-        ]
-
-    featured = next((a for a in filtered if a.get("featured")), filtered[0] if filtered else None)
-    rest = [a for a in filtered if not featured or a["id"] != featured["id"]]
+    featured = next((a for a in articles if a.get("featured")), articles[0] if articles else None)
+    rest = [a for a in articles if not featured or a["id"] != featured["id"]]
 
     return render_template(
         "index.html",
         featured=featured,
         articles=rest,
+        all_articles=articles,
         categories=categories,
-        active_category=category,
-        search_query=request.args.get("q", ""),
+        active_category="All",
+        search_query="",
         today_str=datetime.now().strftime("%A, %B %d, %Y"),
     )
 
 
-@app.route("/publish", methods=["POST"])
-def publish():
-    title = request.form.get("title", "").strip()
-    subtitle = request.form.get("subtitle", "").strip()
-    category = request.form.get("category", "Local").strip() or "Local"
-    author = request.form.get("author", "Staff Writer").strip() or "Staff Writer"
-    body = request.form.get("body", "").strip()
-    featured = request.form.get("featured") == "on"
+# Background API endpoints (called via JS fetch so the URL bar never changes)
+@app.route("/api/articles", methods=["GET"])
+def api_get_articles():
+    return jsonify(load_articles())
+
+
+@app.route("/api/publish", methods=["POST"])
+def api_publish():
+    data = request.get_json(silent=True) or request.form
+    title = data.get("title", "").strip()
+    subtitle = data.get("subtitle", "").strip()
+    category = data.get("category", "Local").strip() or "Local"
+    author = data.get("author", "Staff Writer").strip() or "Staff Writer"
+    body = data.get("body", "").strip()
+    featured = bool(data.get("featured") in (True, "on", "true"))
 
     if not title or not body:
-        return redirect(url_for("index"))
+        return jsonify({"error": "Title and body required"}), 400
 
     articles = load_articles()
     if featured:
@@ -129,30 +121,19 @@ def publish():
     }
     articles.insert(0, new_article)
     save_articles(articles)
-    return redirect(url_for("article_detail", article_id=new_article["id"]))
+    return jsonify({"article": new_article, "articles": articles})
 
 
-@app.route("/article/<article_id>")
-def article_detail(article_id):
-    articles = load_articles()
-    article = next((a for a in articles if a["id"] == article_id), None)
-    if not article:
-        abort(404)
-    return render_template(
-        "article.html",
-        article=article,
-        today_str=datetime.now().strftime("%A, %B %d, %Y"),
-    )
-
-
-@app.route("/article/<article_id>/comment", methods=["POST"])
-def add_comment(article_id):
-    author = request.form.get("author", "Reader").strip() or "Reader"
-    text = request.form.get("text", "").strip()
+@app.route("/api/article/<article_id>/comment", methods=["POST"])
+def api_add_comment(article_id):
+    data = request.get_json(silent=True) or request.form
+    author = data.get("author", "Reader").strip() or "Reader"
+    text = data.get("text", "").strip()
     if not text:
-        return redirect(url_for("article_detail", article_id=article_id))
+        return jsonify({"error": "Comment text required"}), 400
 
     articles = load_articles()
+    updated_article = None
     for a in articles:
         if a["id"] == article_id:
             a.setdefault("comments", []).append(
@@ -162,21 +143,23 @@ def add_comment(article_id):
                     "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
                 }
             )
+            updated_article = a
             save_articles(articles)
             break
 
-    return redirect(url_for("article_detail", article_id=article_id))
+    return jsonify({"article": updated_article, "articles": articles})
 
 
-@app.route("/article/<article_id>/delete", methods=["POST"])
-def delete_article(article_id):
+@app.route("/api/article/<article_id>/delete", methods=["POST"])
+def api_delete_article(article_id):
     articles = [a for a in load_articles() if a["id"] != article_id]
     save_articles(articles)
-    return redirect(url_for("index"))
+    return jsonify({"articles": articles})
 
 
-@app.route("/hope")
-def hope_page():
+@app.route("/api/hope-view", methods=["GET"])
+def api_hope_fragment():
+    # Serves the HTML of hope.html in the background without navigating to /hope
     return render_template("hope.html")
 
 
@@ -189,6 +172,12 @@ def ads_txt():
     else:
         content = "google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n"
     return Response(content, mimetype="text/plain")
+
+
+# Catch-all so any manual sub-path automatically resets to "/"
+@app.route("/<path:subpath>")
+def catch_all(subpath):
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":

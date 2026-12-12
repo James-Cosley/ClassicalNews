@@ -5,286 +5,374 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Daily Chronicle</title>
     <style>
-        :root {
-            --paper: #faf8f5;
-            --ink: #1a1918;
-            --muted: #5c5852;
-            --rule: #d6d0c4;
-            --accent: #8b1e1e;
-            --card: #ffffff;
-        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            background: var(--paper);
-            color: var(--ink);
-            font-family: Georgia, "Times New Roman", serif;
-            line-height: 1.6;
+            min-height: 100vh;
+            background: #0d1117;
+            color: #f0f6fc;
+            font-family: system-ui, -apple-system, sans-serif;
+            padding: 16px;
         }
+        .view { display: none; width: 100%; }
+        .view.active { display: flex; flex-direction: column; align-items: center; }
+
         .container {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 20px 20px 60px;
+            width: 100%;
+            max-width: 900px;
         }
-        .masthead {
-            text-align: center;
-            border-bottom: 3px double var(--ink);
-            padding-bottom: 14px;
-            margin-bottom: 14px;
-        }
-        .masthead-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-family: system-ui, -apple-system, sans-serif;
-            font-size: 0.82rem;
-            color: var(--muted);
-            border-bottom: 1px solid var(--rule);
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-        }
-        .masthead h1 {
-            margin: 0;
-            font-size: clamp(2.1rem, 5vw, 3.4rem);
-            letter-spacing: -0.02em;
-            font-weight: 700;
-        }
-        .nav-bar {
+        .toolbar {
+            width: 100%;
+            max-width: 900px;
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            border-bottom: 1px solid var(--ink);
-            padding-bottom: 12px;
-            margin-bottom: 24px;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-        .cats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .cat-link {
-            text-decoration: none;
-            color: var(--ink);
-            padding: 5px 11px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-        .cat-link:hover, .cat-link.active {
-            background: var(--ink);
-            color: #fff;
-        }
-        .controls {
-            display: flex;
+            align-items: center;
             gap: 8px;
-            align-items: center;
-        }
-        .controls input {
-            padding: 6px 10px;
-            border: 1px solid var(--rule);
-            border-radius: 4px;
-            background: #fff;
-            font-size: 0.85rem;
+            margin-bottom: 16px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 14px;
         }
         .btn {
-            background: var(--ink);
-            color: #fff;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 4px;
-            font-family: system-ui, -apple-system, sans-serif;
+            background: #21262d;
+            color: #f0f6fc;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 12px;
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
         }
-        .btn.accent { background: var(--accent); }
-        .featured {
-            background: var(--card);
-            border: 1px solid var(--rule);
-            padding: 26px;
-            margin-bottom: 28px;
-        }
-        .kicker {
-            font-family: system-ui, -apple-system, sans-serif;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--accent);
-            margin-bottom: 6px;
-        }
-        .featured h2 {
-            margin: 0 0 10px;
-            font-size: clamp(1.6rem, 3vw, 2.3rem);
-            line-height: 1.2;
-        }
-        .featured h2 a, .card h3 a {
-            color: inherit;
-            text-decoration: none;
-        }
-        .featured h2 a:hover, .card h3 a:hover {
-            text-decoration: underline;
-        }
-        .subtitle {
-            font-size: 1.08rem;
-            color: var(--muted);
-            margin: 0 0 14px;
-        }
-        .byline {
-            font-family: system-ui, -apple-system, sans-serif;
-            font-size: 0.82rem;
-            color: var(--muted);
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
+        .btn:hover { background: #30363d; }
+        .btn.primary { background: #1f6feb; border-color: #388bfd; }
+        .btn.primary:hover { background: #388bfd; }
+        .btn.danger { background: #da3633; border-color: #f85149; }
+        .btn.active-cat { background: #1f6feb; border-color: #388bfd; }
+
         .card {
-            background: var(--card);
-            border: 1px solid var(--rule);
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
             padding: 20px;
+            margin-bottom: 14px;
+        }
+        .meta { color: #8b949e; font-size: 0.85rem; margin-bottom: 8px; }
+        .badge {
+            background: #1f6feb33;
+            color: #58a6ff;
+            border: 1px solid #1f6feb;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        input, textarea, select {
+            background: #0d1117;
+            color: #f0f6fc;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .form-grid {
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            gap: 10px;
         }
-        .card h3 {
-            margin: 0 0 8px;
-            font-size: 1.3rem;
-            line-height: 1.25;
-        }
-        .excerpt {
-            color: #333;
-            font-size: 0.95rem;
-            margin: 0 0 14px;
-        }
-        dialog {
-            border: 1px solid var(--ink);
-            border-radius: 6px;
-            padding: 24px;
-            max-width: 520px;
-            width: 92%;
-            background: var(--paper);
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-        dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
-        .field { margin-bottom: 12px; }
-        .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-        .field input, .field select, .field textarea {
+        .frame-wrap {
             width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--rule);
-            border-radius: 4px;
-            font-family: inherit;
-            font-size: 0.92rem;
+            max-width: 900px;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
         }
+        iframe { width: 100%; height: 100%; border: 0; display: block; }
     </style>
 </head>
 <body>
-<div class="container">
-    <header class="masthead">
-        <div class="masthead-meta">
-            <span>{{ today_str }}</span>
-            <span>Vol. CXV • Digital Edition</span>
-            <span>Ad-Supported Independent Press</span>
-        </div>
-        <h1>The Daily Chronicle</h1>
-    </header>
 
-    <nav class="nav-bar">
-        <div class="cats">
-            {% for cat in categories %}
-                <a href="{{ url_for('index', category=cat, q=search_query) }}"
-                   class="cat-link {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
-            {% endfor %}
-        </div>
-        <div class="controls">
-            <form method="get" action="{{ url_for('index') }}" style="display:flex;gap:6px;">
-                <input type="hidden" name="category" value="{{ active_category }}">
-                <input type="text" name="q" value="{{ search_query }}" placeholder="Search articles...">
-                <button type="submit" class="btn">Search</button>
-            </form>
-            <button type="button" class="btn accent" onclick="document.getElementById('publish-modal').showModal()">+ Write Article</button>
-        </div>
-    </nav>
-
-    {% if featured %}
-    <article class="featured">
-        <div class="kicker">Lead Story • {{ featured.category }}</div>
-        <h2><a href="{{ url_for('article_detail', article_id=featured.id) }}">{{ featured.title }}</a></h2>
-        {% if featured.subtitle %}
-            <p class="subtitle">{{ featured.subtitle }}</p>
-        {% endif %}
-        <p class="excerpt">{{ featured.body[:280] }}{% if featured.body|length > 280 %}...{% endif %}</p>
-        <div class="byline">By {{ featured.author }} • {{ featured.date }} • {{ featured.comments|length }} comment(s)</div>
-    </article>
-    {% endif %}
-
-    {% if articles %}
-    <section class="grid">
-        {% for item in articles %}
-        <article class="card">
+    <!-- VIEW 1: Newspaper Feed -->
+    <div id="view-newspaper" class="view active">
+        <div class="toolbar">
             <div>
-                <div class="kicker">{{ item.category }}</div>
-                <h3><a href="{{ url_for('article_detail', article_id=item.id) }}">{{ item.title }}</a></h3>
-                {% if item.subtitle %}
-                    <p class="subtitle" style="font-size:0.95rem;">{{ item.subtitle }}</p>
-                {% endif %}
-                <p class="excerpt">{{ item.body[:160] }}{% if item.body|length > 160 %}...{% endif %}</p>
+                <strong style="font-size: 1.1rem;">The Daily Chronicle</strong>
+                <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
             </div>
-            <div class="byline">By {{ item.author }} • {{ item.date }}</div>
-        </article>
-        {% endfor %}
-    </section>
-    {% elif not featured %}
-        <p style="text-align:center;color:var(--muted);padding:40px 0;">No articles matched your search.</p>
-    {% endif %}
-</div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
+                <button type="button" class="btn" onclick="switchView('feature')">Special Feature &rarr;</button>
+            </div>
+        </div>
 
-<dialog id="publish-modal">
-    <form method="post" action="{{ url_for('publish') }}">
-        <h2 style="margin-top:0;font-family:Georgia,serif;">Publish New Article</h2>
-        <div class="field">
-            <label>Headline</label>
-            <input type="text" name="title" required placeholder="Enter article headline">
-        </div>
-        <div class="field">
-            <label>Subheadline</label>
-            <input type="text" name="subtitle" placeholder="Optional deck or summary">
-        </div>
-        <div class="field" style="display:flex;gap:10px;">
-            <div style="flex:1;">
-                <label>Section</label>
-                <select name="category">
-                    <option value="Local">Local</option>
-                    <option value="Science & Tech">Science & Tech</option>
-                    <option value="Culture">Culture</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Opinion">Opinion</option>
-                </select>
+        <div class="container">
+            <!-- Publish Form (Hidden by default) -->
+            <div id="publish-box" class="card" style="display: none;">
+                <h3 style="margin-top: 0;">Publish New Story</h3>
+                <form id="publish-form" class="form-grid">
+                    <input type="text" id="pub-title" placeholder="Headline" required>
+                    <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input type="text" id="pub-category" placeholder="Category (e.g. Local, Science)" value="Local" style="flex: 1;">
+                        <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
+                    </div>
+                    <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
+                    <label style="font-size: 0.85rem; color: #8b949e;">
+                        <input type="checkbox" id="pub-featured"> Set as Featured Story
+                    </label>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn primary">Publish</button>
+                        <button type="button" class="btn" onclick="togglePublishBox()">Cancel</button>
+                    </div>
+                </form>
             </div>
-            <div style="flex:1;">
-                <label>Author</label>
-                <input type="text" name="author" value="Staff Writer" required>
+
+            <!-- Filter & Search Bar -->
+            <div class="toolbar" style="margin-bottom: 14px;">
+                <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                <input type="text" id="search-input" placeholder="Search headlines..." oninput="renderFeed()">
+            </div>
+
+            <!-- Articles List -->
+            <div id="articles-container"></div>
+        </div>
+    </div>
+
+    <!-- VIEW 2: Single Article Detail -->
+    <div id="view-article" class="view">
+        <div class="toolbar">
+            <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Front Page</button>
+            <button type="button" class="btn danger" id="delete-article-btn">Delete Story</button>
+        </div>
+        <div class="container">
+            <div id="article-detail-card" class="card"></div>
+
+            <div class="card">
+                <h3 style="margin-top: 0;">Reader Comments</h3>
+                <div id="comments-list" style="margin-bottom: 14px;"></div>
+                <form id="comment-form" class="form-grid">
+                    <input type="text" id="comment-author" placeholder="Your Name" value="Reader">
+                    <textarea id="comment-text" rows="2" placeholder="Add a comment..." required></textarea>
+                    <button type="submit" class="btn primary" style="align-self: flex-start;">Post Comment</button>
+                </form>
             </div>
         </div>
-        <div class="field">
-            <label>Article Text</label>
-            <textarea name="body" rows="6" required placeholder="Write the full story..."></textarea>
+    </div>
+
+    <!-- VIEW 3: Special Feature -->
+    <div id="view-feature" class="view">
+        <div class="toolbar">
+            <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Newspaper</button>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <select id="embed-select"></select>
+                <button type="button" class="btn primary" id="add-embed-btn">+ Add URL</button>
+            </div>
         </div>
-        <div class="field">
-            <label style="display:flex;align-items:center;gap:6px;font-weight:normal;">
-                <input type="checkbox" name="featured" style="width:auto;"> Feature as Lead Story
-            </label>
+        <div class="frame-wrap">
+            <iframe id="content-frame" src="" allowfullscreen></iframe>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
-            <button type="button" class="btn" style="background:#777;" onclick="document.getElementById('publish-modal').close()">Cancel</button>
-            <button type="submit" class="btn accent">Publish</button>
-        </div>
-    </form>
-</dialog>
+    </div>
+
+    <script>
+        // Lock browser URL strictly to "/"
+        if (window.location.pathname !== "/" || window.location.search || window.location.hash) {
+            window.history.replaceState(null, "", "/");
+        }
+
+        // Initial articles passed directly from Flask
+        let allArticles = {{ all_articles | tojson | safe }};
+        let activeCategory = "All";
+        let activeArticleId = null;
+
+        function switchView(viewName) {
+            document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+            document.getElementById(`view-${viewName}`).classList.add("active");
+
+            if (viewName === "feature" && !frameEl.src) {
+                frameEl.src = embeds[0].url;
+            }
+            window.history.replaceState(null, "", "/");
+        }
+
+        function togglePublishBox() {
+            const box = document.getElementById("publish-box");
+            box.style.display = box.style.display === "none" ? "block" : "none";
+        }
+
+        function renderCategories() {
+            const cats = ["All", ...new Set(allArticles.map(a => a.category || "General")).values()].sort((a, b) => a === "All" ? -1 : a.localeCompare(b));
+            const bar = document.getElementById("category-bar");
+            bar.innerHTML = cats.map(c => `
+                <button type="button" class="btn ${c === activeCategory ? "active-cat" : ""}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
+            `).join("");
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategories();
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+            const filtered = allArticles.filter(a => {
+                const matchCat = activeCategory === "All" || a.category === activeCategory;
+                const matchQuery = !query ||
+                    (a.title || "").toLowerCase().includes(query) ||
+                    (a.subtitle || "").toLowerCase().includes(query) ||
+                    (a.body || "").toLowerCase().includes(query) ||
+                    (a.author || "").toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            const container = document.getElementById("articles-container");
+            if (!filtered.length) {
+                container.innerHTML = `<div class="card"><p class="meta">No articles match your filter.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(a => `
+                <div class="card" style="cursor: pointer;" onclick="openArticle('${a.id}')">
+                    <div class="meta">
+                        <span class="badge">${a.category || "Local"}</span>
+                        ${a.featured ? '<span class="badge" style="margin-left:4px;">Featured</span>' : ''}
+                        &bull; By ${a.author} &bull; ${a.date}
+                    </div>
+                    <h2 style="margin: 6px 0;">${a.title}</h2>
+                    ${a.subtitle ? `<p style="color: #c9d1d9; margin: 4px 0 10px;">${a.subtitle}</p>` : ''}
+                    <span style="color: #58a6ff; font-size: 0.85rem; font-weight: 600;">Read full story (${(a.comments || []).length} comments) &rarr;</span>
+                </div>
+            `).join("");
+        }
+
+        function openArticle(id) {
+            const article = allArticles.find(a => a.id === id);
+            if (!article) return;
+            activeArticleId = id;
+
+            document.getElementById("article-detail-card").innerHTML = `
+                <div class="meta"><span class="badge">${article.category}</span> &bull; By ${article.author} &bull; ${article.date}</div>
+                <h1 style="margin: 8px 0;">${article.title}</h1>
+                ${article.subtitle ? `<p style="color: #8b949e; font-size: 1.05rem;">${article.subtitle}</p>` : ''}
+                <hr style="border: 0; border-top: 1px solid #30363d; margin: 16px 0;">
+                <div style="line-height: 1.6; white-space: pre-line;">${article.body}</div>
+            `;
+
+            const comments = article.comments || [];
+            document.getElementById("comments-list").innerHTML = comments.length
+                ? comments.map(c => `
+                    <div style="border-bottom: 1px solid #30363d; padding: 8px 0;">
+                        <div class="meta"><strong>${c.author}</strong> &bull; ${c.date}</div>
+                        <div>${c.text}</div>
+                    </div>
+                `).join("")
+                : `<p class="meta">No comments yet.</p>`;
+
+            switchView("article");
+        }
+
+        // Publish Article via JSON API
+        document.getElementById("publish-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                title: document.getElementById("pub-title").value,
+                subtitle: document.getElementById("pub-subtitle").value,
+                category: document.getElementById("pub-category").value,
+                author: document.getElementById("pub-author").value,
+                body: document.getElementById("pub-body").value,
+                featured: document.getElementById("pub-featured").checked
+            };
+
+            const res = await fetch("/api/publish", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.articles) {
+                allArticles = data.articles;
+                e.target.reset();
+                togglePublishBox();
+                renderCategories();
+                renderFeed();
+                openArticle(data.article.id);
+            }
+        });
+
+        // Add Comment via JSON API
+        document.getElementById("comment-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!activeArticleId) return;
+            const payload = {
+                author: document.getElementById("comment-author").value,
+                text: document.getElementById("comment-text").value
+            };
+            const res = await fetch(`/api/article/${activeArticleId}/comment`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.articles) {
+                allArticles = data.articles;
+                document.getElementById("comment-text").value = "";
+                openArticle(activeArticleId);
+            }
+        });
+
+        // Delete Article via JSON API
+        document.getElementById("delete-article-btn").addEventListener("click", async () => {
+            if (!activeArticleId) return;
+            const res = await fetch(`/api/article/${activeArticleId}/delete`, { method: "POST" });
+            const data = await res.json();
+            if (data.articles) {
+                allArticles = data.articles;
+                activeArticleId = null;
+                renderCategories();
+                renderFeed();
+                switchView("newspaper");
+            }
+        });
+
+        // Special Feature Iframe Controls
+        let embeds = [
+            { name: "Interactive Feature 1", url: "about:blank" }
+        ];
+        try {
+            const saved = JSON.parse(localStorage.getItem("custom_feature_embeds") || "[]");
+            if (Array.isArray(saved) && saved.length) embeds = embeds.concat(saved);
+        } catch (e) {}
+
+        const selectEl = document.getElementById("embed-select");
+        const frameEl = document.getElementById("content-frame");
+
+        function renderEmbedMenu() {
+            selectEl.innerHTML = embeds.map((item, i) => `<option value="${i}">${item.name}</option>`).join("");
+        }
+
+        selectEl.addEventListener("change", () => {
+            frameEl.src = embeds[selectEl.value].url;
+        });
+
+        document.getElementById("add-embed-btn").addEventListener("click", () => {
+            const url = prompt("Enter embed URL (https://...):");
+            if (!url || !url.startsWith("http")) return;
+            const name = prompt("Title:", `Feature ${embeds.length + 1}`) || `Feature ${embeds.length + 1}`;
+            embeds.push({ name, url });
+            localStorage.setItem("custom_feature_embeds", JSON.stringify(embeds.slice(1)));
+            renderEmbedMenu();
+            selectEl.value = String(embeds.length - 1);
+            frameEl.src = url;
+        });
+
+        // Initial render
+        renderEmbedMenu();
+        renderCategories();
+        renderFeed();
+    </script>
 </body>
 </html>

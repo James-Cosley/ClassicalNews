@@ -1,0 +1,108 @@
+#news-game-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 17, 23, 0.96);
+    color: #f4f1ea;
+    z-index: 99999;
+    flex-direction: column;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#news-game-overlay.open {
+    display: flex;
+}
+
+.gh-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: #181b24;
+    border-bottom: 1px solid #2d3242;
+}
+
+.gh-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.gh-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.gh-search {
+    background: #232734;
+    border: 1px solid #3a4054;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.gh-btn {
+    background: #2b3040;
+    color: #fff;
+    border: 1px solid #40475e;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.gh-btn:hover {
+    background: #3a4156;
+}
+
+.gh-btn.danger {
+    background: #991b1b;
+    border-color: #b91c1c;
+}
+
+.gh-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.gh-sidebar {
+    width: 260px;
+    background: #14171f;
+    border-right: 1px solid #2d3242;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.gh-game-item {
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #1c202b;
+    border: 1px solid transparent;
+}
+
+.gh-game-item:hover,
+.gh-game-item.active {
+    background: #262b3a;
+    border-color: #60a5fa;
+}
+
+.gh-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.gh-canvas {
+    background: #0d0f14;
+    border: 2px solid #3a4054;
+    border-radius: 8px;
+}

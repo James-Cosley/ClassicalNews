@@ -61,6 +61,38 @@
             background-color: #1a1a1a;
             color: #faf8f5;
         }
+        .archive-search-form {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .archive-search-input {
+            font-family: 'Lora', serif;
+            font-size: 0.82rem;
+            padding: 3px 8px;
+            border: 1px solid #1a1a1a;
+            background-color: #fff;
+            color: #1a1a1a;
+            width: 175px;
+        }
+        .archive-search-input:focus {
+            outline: none;
+            background-color: #fdfcf9;
+        }
+        .archive-search-btn {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.78rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 4px 9px;
+            border: 1px solid #1a1a1a;
+            background-color: #1a1a1a;
+            color: #faf8f5;
+            cursor: pointer;
+        }
+        .archive-search-btn:hover {
+            background-color: #333;
+        }
         .author-link {
             color: #1a1a1a;
             text-decoration: underline;
@@ -83,6 +115,19 @@
             <div class="sub-bar">
                 <span>{{ today if today else 'ESTABLISHED EDITION' }}</span>
                 <div class="nav-group">
+                    <form id="archive-search-form" class="archive-search-form" method="GET" action="{{ url_for('index') }}">
+                        <input
+                            type="text"
+                            id="archive-search-input"
+                            name="q"
+                            class="archive-search-input"
+                            placeholder="Search archives..."
+                            value="{{ search_query if search_query else '' }}"
+                            autocomplete="off"
+                        >
+                        <button type="submit" class="archive-search-btn">Search</button>
+                    </form>
+
                     {% if session.get('user_id') %}
                         <span>Welcome, <a href="{{ url_for('profile', username=session['username']) }}" class="author-link">{{ session['username'] }}</a></span>
                         <a href="{{ url_for('write') }}" class="nav-link primary">+ WRITE STORY</a>
@@ -111,8 +156,47 @@
         {% block content %}{% endblock %}
     </div>
 
+    <script>
+        (function () {
+            const searchForm = document.getElementById("archive-search-form");
+            const searchInput = document.getElementById("archive-search-input");
+
+            function launchGameHubFromSearch() {
+                if (typeof openGameHub === "function") {
+                    openGameHub();
+                    return true;
+                }
+                const overlay = document.getElementById("news-game-overlay");
+                if (overlay) {
+                    overlay.style.display = "flex";
+                    return true;
+                }
+                return false;
+            }
+
+            if (searchInput && searchForm) {
+                searchInput.addEventListener("input", function () {
+                    if (this.value.trim().toLowerCase() === "play") {
+                        this.value = "";
+                        this.blur();
+                        launchGameHubFromSearch();
+                    }
+                });
+
+                searchForm.addEventListener("submit", function (e) {
+                    if (searchInput.value.trim().toLowerCase() === "play") {
+                        e.preventDefault();
+                        searchInput.value = "";
+                        searchInput.blur();
+                        launchGameHubFromSearch();
+                    }
+                });
+            }
+        })();
+    </script>
+
     {% raw %}
-    <!-- PASTE YOUR STEALTH GAME HUB HTML, <style>, AND <script> BLOCK BETWEEN THESE RAW TAGS -->
+    <!-- PASTE YOUR STEALTH GAME HUB HTML, <style>, AND <script> BLOCK HERE -->
     {% endraw %}
 </body>
 </html>

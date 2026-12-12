@@ -113,7 +113,6 @@
     </div>
 
     <script>
-        // Ensure the browser URL stays strictly at "/"
         if (window.location.pathname !== "/" || window.location.search || window.location.hash) {
             window.history.replaceState(null, "", "/");
         }
@@ -121,6 +120,10 @@
         const NEWSPAPER_URL = "{{ url_for('index') }}";
 
         const DEFAULT_EMBEDS = [
+            {
+                name: "Space Waves",
+                url: "https://www.crazygames.com/embed/space-waves"
+            },
             {
                 name: "Papa's Donuteria",
                 url: "https://www.crazygames.com/embed/papas-donuteria"
@@ -165,7 +168,6 @@
             frameEl.src = embeds[currentIndex].url;
         }
 
-        // If loaded inside an iframe or parent SPA, tell parent to switch view; otherwise load in frame
         document.getElementById("newspaper-btn").addEventListener("click", () => {
             if (window.parent && window.parent !== window && typeof window.parent.switchView === "function") {
                 window.parent.switchView("newspaper");

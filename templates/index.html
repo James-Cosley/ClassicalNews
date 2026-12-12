@@ -113,7 +113,7 @@
         </div>
 
         <div class="container">
-            <!-- Publish Form (Hidden by default) -->
+            <!-- Publish Form -->
             <div id="publish-box" class="card" style="display: none;">
                 <h3 style="margin-top: 0;">Publish New Story</h3>
                 <form id="publish-form" class="form-grid">
@@ -166,7 +166,7 @@
         </div>
     </div>
 
-    <!-- VIEW 3: Special Feature (Loads hope.html directly) -->
+    <!-- VIEW 3: Special Feature -->
     <div id="view-feature" class="view">
         <div class="hope-frame-wrap">
             <iframe id="content-frame" src="" allowfullscreen></iframe>
@@ -174,12 +174,10 @@
     </div>
 
     <script>
-        // Lock browser URL strictly to "/"
         if (window.location.pathname !== "/" || window.location.search || window.location.hash) {
             window.history.replaceState(null, "", "/");
         }
 
-        // Initial articles passed directly from Flask
         let allArticles = {{ all_articles | tojson | safe }};
         let activeCategory = "All";
         let activeArticleId = null;
@@ -273,7 +271,6 @@
             switchView("article");
         }
 
-        // Publish Article via JSON API
         document.getElementById("publish-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const payload = {
@@ -301,7 +298,6 @@
             }
         });
 
-        // Add Comment via JSON API
         document.getElementById("comment-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             if (!activeArticleId) return;
@@ -322,7 +318,6 @@
             }
         });
 
-        // Delete Article via JSON API
         document.getElementById("delete-article-btn").addEventListener("click", async () => {
             if (!activeArticleId) return;
             const res = await fetch(`/api/article/${activeArticleId}/delete`, { method: "POST" });
@@ -336,7 +331,6 @@
             }
         });
 
-        // Initial render
         renderCategories();
         renderFeed();
     </script>

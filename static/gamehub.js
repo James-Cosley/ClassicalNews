@@ -1,41 +1,42 @@
 (function () {
+    // Direct static HTML5 game builds (no ad-wrapped portal pages)
     const CORE_GAMES = [
         { name: "Among Us: Starship Sabotage (Multiplayer)", cat: "Multiplayer", mode: "mp" },
 
-        { name: "Papa's Pizzeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pizzeria/", "https://unblockedgames88.gitlab.io/game/papas-pizzeria.html"] },
-        { name: "Papa's Burgeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-burgeria/", "https://unblockedgames88.gitlab.io/game/papas-burgeria.html"] },
-        { name: "Papa's Taco Mia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-taco-mia/", "https://unblockedgames88.gitlab.io/game/papas-taco-mia.html"] },
-        { name: "Papa's Freezeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-freezeria/", "https://unblockedgames88.gitlab.io/game/papas-freezeria.html"] },
-        { name: "Papa's Pancakeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pancakeria/", "https://unblockedgames88.gitlab.io/game/papas-pancakeria.html"] },
-        { name: "Papa's Wingeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-wingeria/", "https://unblockedgames88.gitlab.io/game/papas-wingeria.html"] },
-        { name: "Papa's Hot Doggeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-hot-doggeria/", "https://unblockedgames88.gitlab.io/game/papas-hot-doggeria.html"] },
-        { name: "Papa's Cupcakeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-cupcakeria/", "https://unblockedgames88.gitlab.io/game/papas-cupcakeria.html"] },
-        { name: "Papa's Pastaria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pastaria/", "https://unblockedgames88.gitlab.io/game/papas-pastaria.html"] },
-        { name: "Papa's Donuteria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-donuteria/", "https://unblockedgames88.gitlab.io/game/papas-donuteria.html"] },
-        { name: "Papa's Cheeseria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-cheeseria/", "https://unblockedgames88.gitlab.io/game/papas-cheeseria.html"] },
-        { name: "Papa's Bakeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-bakeria/", "https://unblockedgames88.gitlab.io/game/papas-bakeria.html"] },
-        { name: "Papa's Sushiria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-sushiria/", "https://unblockedgames88.gitlab.io/game/papas-sushiria.html"] },
-        { name: "Papa's Scooperia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-scooperia/", "https://unblockedgames88.gitlab.io/game/papas-scooperia.html"] },
+        { name: "Papa's Pizzeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pizzeria/", "https://waflash.github.io/papas-pizzeria/"] },
+        { name: "Papa's Burgeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-burgeria/", "https://waflash.github.io/papas-burgeria/"] },
+        { name: "Papa's Taco Mia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-taco-mia/", "https://waflash.github.io/papas-taco-mia/"] },
+        { name: "Papa's Freezeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-freezeria/", "https://waflash.github.io/papas-freezeria/"] },
+        { name: "Papa's Pancakeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pancakeria/", "https://waflash.github.io/papas-pancakeria/"] },
+        { name: "Papa's Wingeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-wingeria/", "https://waflash.github.io/papas-wingeria/"] },
+        { name: "Papa's Hot Doggeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-hot-doggeria/", "https://waflash.github.io/papas-hot-doggeria/"] },
+        { name: "Papa's Cupcakeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-cupcakeria/", "https://waflash.github.io/papas-cupcakeria/"] },
+        { name: "Papa's Pastaria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pastaria/", "https://waflash.github.io/papas-pastaria/"] },
+        { name: "Papa's Donuteria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-donuteria/", "https://waflash.github.io/papas-donuteria/"] },
+        { name: "Papa's Cheeseria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-cheeseria/", "https://waflash.github.io/papas-cheeseria/"] },
+        { name: "Papa's Bakeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-bakeria/", "https://waflash.github.io/papas-bakeria/"] },
+        { name: "Papa's Sushiria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-sushiria/", "https://waflash.github.io/papas-sushiria/"] },
+        { name: "Papa's Scooperia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-scooperia/", "https://waflash.github.io/papas-scooperia/"] },
         { name: "Papa's Mocharia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-mocharia/"] },
         { name: "Papa's Cluckeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-cluckeria/"] },
 
-        { name: "Slope", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/slope/", "https://unblockedgames88.gitlab.io/game/slope.html"] },
-        { name: "Retro Bowl", cat: "Sports", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/retro-bowl/", "https://unblockedgames88.gitlab.io/game/retro-bowl.html"] },
-        { name: "Drift Hunters", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/drift-hunters/", "https://unblockedgames88.gitlab.io/game/drift-hunters.html"] },
-        { name: "Geometry Dash", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/geometry-dash/", "https://unblockedgames88.gitlab.io/game/geometry-dash.html"] },
-        { name: "Subway Surfers", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/subway-surfers/", "https://unblockedgames88.gitlab.io/game/subway-surfers.html"] },
-        { name: "Crossy Road", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/crossy-road/", "https://unblockedgames88.gitlab.io/game/crossy-road.html"] },
-        { name: "Moto X3M", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/moto-x3m/", "https://unblockedgames88.gitlab.io/game/moto-x3m.html"] },
-        { name: "Basketball Stars", cat: "Sports", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/basketball-stars/", "https://unblockedgames88.gitlab.io/game/basketball-stars.html"] },
-        { name: "1v1.LOL", cat: "Action", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/1v1-lol/", "https://unblockedgames88.gitlab.io/game/1v1-lol.html"] },
-        { name: "Rooftop Snipers", cat: "Action", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/rooftop-snipers/", "https://unblockedgames88.gitlab.io/game/rooftop-snipers.html"] },
-        { name: "Tunnel Rush", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/tunnel-rush/", "https://unblockedgames88.gitlab.io/game/tunnel-rush.html"] },
-        { name: "Cookie Clicker", cat: "Casual", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/cookie-clicker/", "https://unblockedgames88.gitlab.io/game/cookie-clicker.html"] },
-        { name: "BitLife", cat: "Casual", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/bitlife/", "https://unblockedgames88.gitlab.io/game/bitlife.html"] },
-        { name: "Run 3", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/run-3/", "https://unblockedgames88.gitlab.io/game/run-3.html"] },
-        { name: "Fireboy and Watergirl", cat: "Puzzle", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/fireboy-and-watergirl/", "https://unblockedgames88.gitlab.io/game/fireboy-and-watergirl.html"] },
-        { name: "Smash Karts", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/smash-karts/", "https://unblockedgames88.gitlab.io/game/smash-karts.html"] },
-        { name: "Stickman Hook", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/stickman-hook/", "https://unblockedgames88.gitlab.io/game/stickman-hook.html"] },
+        { name: "Slope", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/slope/", "https://y8slope.github.io/"] },
+        { name: "Retro Bowl", cat: "Sports", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/retro-bowl/", "https://game316009.konggames.com/gamez/0031/6009/live/index.html"] },
+        { name: "Drift Hunters", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/drift-hunters/"] },
+        { name: "Geometry Dash", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/geometry-dash/"] },
+        { name: "Subway Surfers", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/subway-surfers/"] },
+        { name: "Crossy Road", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/crossy-road/"] },
+        { name: "Moto X3M", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/moto-x3m/"] },
+        { name: "Basketball Stars", cat: "Sports", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/basketball-stars/"] },
+        { name: "1v1.LOL", cat: "Action", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/1v1-lol/"] },
+        { name: "Rooftop Snipers", cat: "Action", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/rooftop-snipers/"] },
+        { name: "Tunnel Rush", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/tunnel-rush/"] },
+        { name: "Cookie Clicker", cat: "Casual", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/cookie-clicker/"] },
+        { name: "BitLife", cat: "Casual", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/bitlife/"] },
+        { name: "Run 3", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/run-3/"] },
+        { name: "Fireboy and Watergirl", cat: "Puzzle", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/fireboy-and-watergirl/"] },
+        { name: "Smash Karts", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/smash-karts/"] },
+        { name: "Stickman Hook", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/stickman-hook/"] },
         { name: "2048", cat: "Puzzle", mode: "iframe", urls: ["https://play2048.co/", "https://dnrweqffuwjtx.cloudfront.net/2048/"] },
         { name: "Hextris", cat: "Puzzle", mode: "iframe", urls: ["https://hextris.io/"] }
     ];
@@ -334,7 +335,7 @@
             mode: "iframe",
             urls: [
                 `https://dnrweqffuwjtx.cloudfront.net/${slug}/`,
-                `https://unblockedgames88.gitlab.io/game/${slug}.html`
+                `https://waflash.github.io/${slug}/`
             ]
         });
     });
@@ -366,6 +367,7 @@
 
     let currentGame = CATALOG[1];
     let mirrorIndex = 0;
+    let cropHeader = true;
     let activeLoop = null;
     let activeCleanup = null;
 
@@ -396,12 +398,13 @@
                     <button type="button" id="arc-prev-btn" class="arc-btn">&larr; Prev</button>
                     <button type="button" id="arc-next-btn" class="arc-btn">Next &rarr;</button>
                     <button type="button" id="arc-mirror-btn" class="arc-btn">Server 1</button>
+                    <button type="button" id="arc-crop-btn" class="arc-btn primary">Hide Header: ON</button>
                     <button type="button" id="arc-url-btn" class="arc-btn">Custom URL</button>
                     <button type="button" id="arc-fs-btn" class="arc-btn">Fullscreen</button>
                     <button type="button" id="arc-exit-btn" class="arc-btn danger">Exit</button>
                 </div>
             </div>
-            <div class="arc-stage" id="arc-stage"></div>
+            <div class="arc-stage crop-header" id="arc-stage"></div>
             <div class="arc-drawer" id="arc-drawer">
                 <div style="display:flex;gap:6px;">
                     <input type="text" id="arc-search" class="arc-input" style="flex:1;" placeholder="Search 300 games or code...">
@@ -452,6 +455,16 @@
         document.getElementById("arc-mirror-btn").addEventListener("click", () => {
             mirrorIndex++;
             loadActiveGame();
+        });
+
+        document.getElementById("arc-crop-btn").addEventListener("click", function () {
+            cropHeader = !cropHeader;
+            this.textContent = cropHeader ? "Hide Header: ON" : "Hide Header: OFF";
+            this.classList.toggle("primary", cropHeader);
+            const stage = document.getElementById("arc-stage");
+            if (stage && currentGame.mode !== "mp") {
+                stage.classList.toggle("crop-header", cropHeader);
+            }
         });
 
         document.getElementById("arc-url-btn").addEventListener("click", () => {
@@ -544,14 +557,20 @@
         stopGame();
         const stage = document.getElementById("arc-stage");
         const mirrorBtn = document.getElementById("arc-mirror-btn");
+        const cropBtn = document.getElementById("arc-crop-btn");
         if (!stage) return;
 
         if (currentGame.mode === "mp") {
+            stage.classList.remove("crop-header");
             if (mirrorBtn) mirrorBtn.style.display = "none";
+            if (cropBtn) cropBtn.style.display = "none";
             stage.innerHTML = `<div id="mp-stage" style="width:100%;max-width:860px;padding:16px;display:flex;flex-direction:column;align-items:center;"></div>`;
             runAmongUsMP(document.getElementById("mp-stage"));
             return;
         }
+
+        stage.classList.toggle("crop-header", cropHeader);
+        if (cropBtn) cropBtn.style.display = "inline-block";
 
         const urls = currentGame.urls || [];
         const activeUrl = urls[mirrorIndex % urls.length];
@@ -563,7 +582,8 @@
         stage.innerHTML = `
             <iframe
                 src="${activeUrl}"
-                allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"
+                sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"
+                allow="autoplay; fullscreen; gamepad"
                 allowfullscreen
             ></iframe>
         `;

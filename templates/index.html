@@ -3,27 +3,288 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home</title>
+    <title>The Daily Chronicle</title>
     <style>
+        :root {
+            --paper: #faf8f5;
+            --ink: #1a1918;
+            --muted: #5c5852;
+            --rule: #d6d0c4;
+            --accent: #8b1e1e;
+            --card: #ffffff;
+        }
+        * { box-sizing: border-box; }
         body {
             margin: 0;
-            min-height: 100vh;
-            background: #0d1117;
-            color: #f0f6fc;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 20px 20px 60px;
+        }
+        .masthead {
+            text-align: center;
+            border-bottom: 3px double var(--ink);
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .masthead-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.82rem;
+            color: var(--muted);
+            border-bottom: 1px solid var(--rule);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .masthead h1 {
+            margin: 0;
+            font-size: clamp(2.1rem, 5vw, 3.4rem);
+            letter-spacing: -0.02em;
+            font-weight: 700;
+        }
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--ink);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .cats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .cat-link {
+            text-decoration: none;
+            color: var(--ink);
+            padding: 5px 11px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .cat-link:hover, .cat-link.active {
+            background: var(--ink);
+            color: #fff;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .controls input {
+            padding: 6px 10px;
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            background: #fff;
+            font-size: 0.85rem;
+        }
+        .btn {
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 4px;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn.accent { background: var(--accent); }
+        .featured {
+            background: var(--card);
+            border: 1px solid var(--rule);
+            padding: 26px;
+            margin-bottom: 28px;
+        }
+        .kicker {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .featured h2 {
+            margin: 0 0 10px;
+            font-size: clamp(1.6rem, 3vw, 2.3rem);
+            line-height: 1.2;
+        }
+        .featured h2 a, .card h3 a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .featured h2 a:hover, .card h3 a:hover {
+            text-decoration: underline;
+        }
+        .subtitle {
+            font-size: 1.08rem;
+            color: var(--muted);
+            margin: 0 0 14px;
+        }
+        .byline {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--rule);
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 24px;
+            justify-content: space-between;
         }
-        h1 { margin-bottom: 8px; font-size: 2rem; }
-        p { color: #8b949e; max-width: 460px; }
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 1.3rem;
+            line-height: 1.25;
+        }
+        .excerpt {
+            color: #333;
+            font-size: 0.95rem;
+            margin: 0 0 14px;
+        }
+        dialog {
+            border: 1px solid var(--ink);
+            border-radius: 6px;
+            padding: 24px;
+            max-width: 520px;
+            width: 92%;
+            background: var(--paper);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.92rem;
+        }
     </style>
 </head>
 <body>
-    <h1>Welcome</h1>
-    <p>Site home page.</p>
+<div class="container">
+    <header class="masthead">
+        <div class="masthead-meta">
+            <span>{{ today_str }}</span>
+            <span>Vol. CXV • Digital Edition</span>
+            <span>Ad-Supported Independent Press</span>
+        </div>
+        <h1>The Daily Chronicle</h1>
+    </header>
+
+    <nav class="nav-bar">
+        <div class="cats">
+            {% for cat in categories %}
+                <a href="{{ url_for('index', category=cat, q=search_query) }}"
+                   class="cat-link {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+        <div class="controls">
+            <form method="get" action="{{ url_for('index') }}" style="display:flex;gap:6px;">
+                <input type="hidden" name="category" value="{{ active_category }}">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search articles...">
+                <button type="submit" class="btn">Search</button>
+            </form>
+            <button type="button" class="btn accent" onclick="document.getElementById('publish-modal').showModal()">+ Write Article</button>
+        </div>
+    </nav>
+
+    {% if featured %}
+    <article class="featured">
+        <div class="kicker">Lead Story • {{ featured.category }}</div>
+        <h2><a href="{{ url_for('article_detail', article_id=featured.id) }}">{{ featured.title }}</a></h2>
+        {% if featured.subtitle %}
+            <p class="subtitle">{{ featured.subtitle }}</p>
+        {% endif %}
+        <p class="excerpt">{{ featured.body[:280] }}{% if featured.body|length > 280 %}...{% endif %}</p>
+        <div class="byline">By {{ featured.author }} • {{ featured.date }} • {{ featured.comments|length }} comment(s)</div>
+    </article>
+    {% endif %}
+
+    {% if articles %}
+    <section class="grid">
+        {% for item in articles %}
+        <article class="card">
+            <div>
+                <div class="kicker">{{ item.category }}</div>
+                <h3><a href="{{ url_for('article_detail', article_id=item.id) }}">{{ item.title }}</a></h3>
+                {% if item.subtitle %}
+                    <p class="subtitle" style="font-size:0.95rem;">{{ item.subtitle }}</p>
+                {% endif %}
+                <p class="excerpt">{{ item.body[:160] }}{% if item.body|length > 160 %}...{% endif %}</p>
+            </div>
+            <div class="byline">By {{ item.author }} • {{ item.date }}</div>
+        </article>
+        {% endfor %}
+    </section>
+    {% elif not featured %}
+        <p style="text-align:center;color:var(--muted);padding:40px 0;">No articles matched your search.</p>
+    {% endif %}
+</div>
+
+<dialog id="publish-modal">
+    <form method="post" action="{{ url_for('publish') }}">
+        <h2 style="margin-top:0;font-family:Georgia,serif;">Publish New Article</h2>
+        <div class="field">
+            <label>Headline</label>
+            <input type="text" name="title" required placeholder="Enter article headline">
+        </div>
+        <div class="field">
+            <label>Subheadline</label>
+            <input type="text" name="subtitle" placeholder="Optional deck or summary">
+        </div>
+        <div class="field" style="display:flex;gap:10px;">
+            <div style="flex:1;">
+                <label>Section</label>
+                <select name="category">
+                    <option value="Local">Local</option>
+                    <option value="Science & Tech">Science & Tech</option>
+                    <option value="Culture">Culture</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Opinion">Opinion</option>
+                </select>
+            </div>
+            <div style="flex:1;">
+                <label>Author</label>
+                <input type="text" name="author" value="Staff Writer" required>
+            </div>
+        </div>
+        <div class="field">
+            <label>Article Text</label>
+            <textarea name="body" rows="6" required placeholder="Write the full story..."></textarea>
+        </div>
+        <div class="field">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:normal;">
+                <input type="checkbox" name="featured" style="width:auto;"> Feature as Lead Story
+            </label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+            <button type="button" class="btn" style="background:#777;" onclick="document.getElementById('publish-modal').close()">Cancel</button>
+            <button type="submit" class="btn accent">Publish</button>
+        </div>
+    </form>
+</dialog>
 </body>
 </html>

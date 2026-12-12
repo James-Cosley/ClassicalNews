@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Classical Paper</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='gamehub.css') }}">
     <style>
         body {
             background-color: #f4f1ea;
@@ -156,51 +157,6 @@
         {% block content %}{% endblock %}
     </div>
 
-    {% raw %}
-    <!-- PASTE YOUR STEALTH GAME HUB HTML, <style>, AND <script> BLOCK HERE -->
-    {% endraw %}
-
-    <script>
-        (function () {
-            const searchForm = document.getElementById("archive-search-form");
-            const searchInput = document.getElementById("archive-search-input");
-
-            function launchGameHubFromSearch() {
-                if (typeof window.openGameHub === "function") {
-                    window.openGameHub();
-                    return true;
-                }
-                const overlay = document.getElementById("news-game-overlay");
-                if (overlay) {
-                    overlay.classList.add("open", "active");
-                    overlay.style.display = "flex";
-                    overlay.style.visibility = "visible";
-                    overlay.style.opacity = "1";
-                    return true;
-                }
-                alert("Game Hub code is not pasted into base.html yet! Paste your Stealth Game Hub snippet inside the {% raw %} block in templates/base.html.");
-                return false;
-            }
-
-            if (searchInput && searchForm) {
-                searchInput.addEventListener("input", function () {
-                    if (this.value.trim().toLowerCase() === "play") {
-                        this.value = "";
-                        this.blur();
-                        launchGameHubFromSearch();
-                    }
-                });
-
-                searchForm.addEventListener("submit", function (e) {
-                    if (searchInput.value.trim().toLowerCase() === "play") {
-                        e.preventDefault();
-                        searchInput.value = "";
-                        searchInput.blur();
-                        launchGameHubFromSearch();
-                    }
-                });
-            }
-        })();
-    </script>
+    <script src="{{ url_for('static', filename='gamehub.js') }}"></script>
 </body>
 </html>

@@ -1,5 +1,4 @@
 (function () {
-    // 250 local self-hosted games inside /static/games/<slug>/index.html
     const LOCAL_GAME_ENTRIES = [
         ["Among Us", "among-us", "Action"],
         ["Snake", "snake", "Arcade"],
@@ -327,9 +326,6 @@
         });
     } catch (e) {}
 
-    // =========================================================================
-    // FAVORITES & RECENTLY PLAYED STORAGE
-    // =========================================================================
     let favorites = new Set();
     let recentCodes = [];
 
@@ -368,9 +364,6 @@
         renderDrawerList();
     }
 
-    // =========================================================================
-    // UI CONTROLLER
-    // =========================================================================
     let currentGame = CATALOG.find(g => g.code === recentCodes[0]) || CATALOG[0];
 
     function updateFavButton() {

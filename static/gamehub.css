@@ -85,7 +85,6 @@
     border-color: #f85149;
 }
 
-/* Full-screen stage */
 .arc-stage {
     flex: 1;
     width: 100%;
@@ -105,7 +104,15 @@
     display: block;
 }
 
-/* Slide-over 300-Game Switcher Drawer (opens on top of current game) */
+/* Hides any top site header ("Classroom Games", navbars, banners) inside external embeds */
+.arc-stage.crop-header iframe {
+    position: absolute;
+    top: -68px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 68px);
+}
+
 .arc-drawer {
     position: fixed;
     top: 44px;

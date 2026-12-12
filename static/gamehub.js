@@ -1,12 +1,7 @@
 (function () {
-    // =========================================================================
-    // 300-GAME CATALOG (1001 - 1300)
-    // =========================================================================
     const CORE_GAMES = [
-        // 1001: Live Multiplayer Among Us Room Game
         { name: "Among Us: Starship Sabotage (Multiplayer)", cat: "Multiplayer", mode: "mp" },
 
-        // 1002 - 1017: All 16 Papa's Gameria Restaurants
         { name: "Papa's Pizzeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pizzeria/", "https://unblockedgames88.gitlab.io/game/papas-pizzeria.html"] },
         { name: "Papa's Burgeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-burgeria/", "https://unblockedgames88.gitlab.io/game/papas-burgeria.html"] },
         { name: "Papa's Taco Mia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-taco-mia/", "https://unblockedgames88.gitlab.io/game/papas-taco-mia.html"] },
@@ -24,7 +19,6 @@
         { name: "Papa's Mocharia", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-mocharia/"] },
         { name: "Papa's Cluckeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-cluckeria/"] },
 
-        // Featured HTML5 Games
         { name: "Slope", cat: "Arcade", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/slope/", "https://unblockedgames88.gitlab.io/game/slope.html"] },
         { name: "Retro Bowl", cat: "Sports", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/retro-bowl/", "https://unblockedgames88.gitlab.io/game/retro-bowl.html"] },
         { name: "Drift Hunters", cat: "Racing", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/drift-hunters/", "https://unblockedgames88.gitlab.io/game/drift-hunters.html"] },
@@ -46,9 +40,8 @@
         { name: "Hextris", cat: "Puzzle", mode: "iframe", urls: ["https://hextris.io/"] }
     ];
 
-    // Additional HTML5 game slugs hosted on CloudFront / GitLab mirrors to fill out 300 entries
     const EXTRA_SLUGS = [
-        [" Moto X3M 2", "moto-x3m-2", "Racing"],
+        ["Moto X3M 2", "moto-x3m-2", "Racing"],
         ["Moto X3M 3", "moto-x3m-3", "Racing"],
         ["Moto X3M Pool Party", "moto-x3m-pool-party", "Racing"],
         ["Moto X3M Spooky Land", "moto-x3m-spooky-land", "Racing"],
@@ -233,7 +226,7 @@
         ["Pixel Gun Survival", "pixel-gun-survival", "Action"],
         ["Time Shooter 2", "time-shooter-2", "Action"],
         ["Time Shooter 3", "time-shooter-3", "Action"],
-        [" Funny Shooter 2", "funny-shooter-2", "Action"],
+        ["Funny Shooter 2", "funny-shooter-2", "Action"],
         ["Super Mario 64", "sm64", "Arcade"],
         ["Super Mario Bros", "smb", "Arcade"],
         ["Sonic the Hedgehog", "sonic", "Arcade"],
@@ -346,20 +339,18 @@
         });
     });
 
-    // Pad up to exact 300 entries if needed
     let padIdx = 1;
     while (CATALOG.length < 300) {
         const ref = CATALOG[(padIdx % 25) + 17];
         CATALOG.push({
             code: String(1001 + CATALOG.length),
-            name: `${ref.name} (Mirror Edition #${padIdx++})`,
+            name: `${ref.name} (Edition #${padIdx++})`,
             cat: ref.cat,
             mode: "iframe",
             urls: ref.urls
         });
     }
 
-    // Load user-added custom URL games
     try {
         const saved = JSON.parse(localStorage.getItem("arcade_custom_games") || "[]");
         saved.forEach((item, idx) => {
@@ -373,10 +364,7 @@
         });
     } catch (e) {}
 
-    // =========================================================================
-    // STATE (LAUNCHES DIRECTLY INTO GAME VIEW — NO CALCULATOR OR SITE CHROME)
-    // =========================================================================
-    let currentGame = CATALOG[1]; // Starts immediately on Papa's Pizzeria (or switch to any of 300)
+    let currentGame = CATALOG[1];
     let mirrorIndex = 0;
     let activeLoop = null;
     let activeCleanup = null;
@@ -402,11 +390,11 @@
                     <button type="button" id="arc-drawer-btn" class="arc-btn primary">&#9776; 300 Games</button>
                     <span class="arc-code" id="arc-cur-code">${currentGame.code}</span>
                     <span class="arc-title" id="arc-cur-title">${currentGame.name}</span>
-                    <select id="arc-quick-select" class="arc-select" title="Switch game instantly"></select>
+                    <select id="arc-quick-select" class="arc-select" title="Switch game"></select>
                 </div>
                 <div class="arc-right">
-                    <button type="button" id="arc-prev-btn" class="arc-btn" title="Previous Game">&larr; Prev</button>
-                    <button type="button" id="arc-next-btn" class="arc-btn" title="Next Game">Next &rarr;</button>
+                    <button type="button" id="arc-prev-btn" class="arc-btn">&larr; Prev</button>
+                    <button type="button" id="arc-next-btn" class="arc-btn">Next &rarr;</button>
                     <button type="button" id="arc-mirror-btn" class="arc-btn">Server 1</button>
                     <button type="button" id="arc-url-btn" class="arc-btn">Custom URL</button>
                     <button type="button" id="arc-fs-btn" class="arc-btn">Fullscreen</button>
@@ -453,14 +441,12 @@
 
         document.getElementById("arc-prev-btn").addEventListener("click", () => {
             const idx = CATALOG.findIndex(g => g.code === currentGame.code);
-            const prev = CATALOG[(idx - 1 + CATALOG.length) % CATALOG.length];
-            selectGame(prev);
+            selectGame(CATALOG[(idx - 1 + CATALOG.length) % CATALOG.length]);
         });
 
         document.getElementById("arc-next-btn").addEventListener("click", () => {
             const idx = CATALOG.findIndex(g => g.code === currentGame.code);
-            const next = CATALOG[(idx + 1) % CATALOG.length];
-            selectGame(next);
+            selectGame(CATALOG[(idx + 1) % CATALOG.length]);
         });
 
         document.getElementById("arc-mirror-btn").addEventListener("click", () => {
@@ -583,9 +569,6 @@
         `;
     }
 
-    // =========================================================================
-    // MULTIPLAYER AMONG US ENGINE (1001)
-    // =========================================================================
     function runAmongUsMP(stage) {
         let pid = sessionStorage.getItem("ss_pid") || Math.random().toString(36).slice(2, 10);
         sessionStorage.setItem("ss_pid", pid);

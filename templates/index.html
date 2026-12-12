@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .newspaper-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+    }
+    .article-card { border-bottom: 1px solid #ccc; padding-bottom: 15px; }
+    .article-card.lead-story {
+        grid-column: 1 / -1;
+        border-bottom: 2px solid #1a1a1a;
+        padding-bottom: 25px;
+        margin-bottom: 10px;
+    }
+    .category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: bold; color: #555; }
+    .headline { font-family: 'Playfair Display', serif; margin: 5px 0; line-height: 1.15; }
+    .lead-story .headline { font-size: 2.6rem; }
+    .headline a { text-decoration: none; color: #1a1a1a; }
+    .headline a:hover { text-decoration: underline; }
+    .byline { font-style: italic; font-size: 0.85rem; color: #444; margin-bottom: 10px; }
+    .excerpt { font-size: 0.95rem; line-height: 1.6; text-align: justify; }
+    .lead-story .excerpt { column-count: 2; column-gap: 30px; }
+</style>
+
+{% if articles %}
+<div class="newspaper-grid">
+    {% for article in articles %}
+    <article class="article-card {% if loop.first %}lead-story{% endif %}">
+        <div class="category">{{ article['category'] }}</div>
+        <h2 class="headline"><a href="{{ url_for('article', article_id=article['id']) }}">{{ article['headline'] }}</a></h2>
+        {% if article['subheadline'] %}
+            <p style="font-style: italic; margin: 4px 0;">{{ article['subheadline'] }}</p>
+        {% endif %}
+        <div class="byline">
+            By <a href="{{ url_for('profile', username=article['author']) }}" class="author-link">{{ article['author'] }}</a> | {{ article['date_published'] }}
+        </div>
+        <div class="excerpt">
+            {{ article['content'][:450] }}{% if article['content']|length > 450 %}...{% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align: center; padding: 50px 0;">
+    <h2>The Presses Are Quiet</h2>
+    <p>No published editions yet. Register as the first user to claim the Editor-in-Chief desk.</p>
+</div>
+{% endif %}
+{% endblock %}

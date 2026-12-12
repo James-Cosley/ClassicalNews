@@ -1,7 +1,16 @@
 (function () {
     // Direct static HTML5 game builds (no ad-wrapped portal pages)
     const CORE_GAMES = [
-        { name: "Among Us: Starship Sabotage (Multiplayer)", cat: "Multiplayer", mode: "mp" },
+        {
+            name: "Among Us",
+            cat: "Action",
+            mode: "iframe",
+            urls: [
+                "https://dnrweqffuwjtx.cloudfront.net/among-us/",
+                "https://scratch.mit.edu/projects/430833936/embed",
+                "https://scratch.mit.edu/projects/426468356/embed"
+            ]
+        },
 
         { name: "Papa's Pizzeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-pizzeria/", "https://waflash.github.io/papas-pizzeria/"] },
         { name: "Papa's Burgeria", cat: "Papa's Gameria", mode: "iframe", urls: ["https://dnrweqffuwjtx.cloudfront.net/papas-burgeria/", "https://waflash.github.io/papas-burgeria/"] },
@@ -58,34 +67,47 @@
         ["Duck Life 3", "duck-life-3", "Casual"],
         ["Duck Life 4", "duck-life-4", "Casual"],
         ["Duck Life Treasure Hunt", "duck-life-treasure-hunt", "Casual"],
+        ["Duck Life Space", "duck-life-space", "Casual"],
         ["Vex 3", "vex-3", "Action"],
         ["Vex 4", "vex-4", "Action"],
         ["Vex 5", "vex-5", "Action"],
         ["Vex 6", "vex-6", "Action"],
         ["Vex 7", "vex-7", "Action"],
+        ["Vex 8", "vex-8", "Action"],
         ["Bloons TD 1", "bloons-td", "Strategy"],
         ["Bloons TD 2", "bloons-td-2", "Strategy"],
         ["Bloons TD 3", "bloons-td-3", "Strategy"],
         ["Bloons TD 4", "bloons-td-4", "Strategy"],
         ["Bloons TD 5", "bloons-td-5", "Strategy"],
+        ["Bloons TD 6", "bloons-td-6", "Strategy"],
         ["Fireboy & Watergirl 2", "fireboy-and-watergirl-2", "Puzzle"],
         ["Fireboy & Watergirl 3", "fireboy-and-watergirl-3", "Puzzle"],
         ["Fireboy & Watergirl 4", "fireboy-and-watergirl-4", "Puzzle"],
+        ["Fireboy & Watergirl 5", "fireboy-and-watergirl-5", "Puzzle"],
+        ["Fireboy & Watergirl 6", "fireboy-and-watergirl-6", "Puzzle"],
         ["Bad Ice Cream 1", "bad-ice-cream", "Arcade"],
         ["Bad Ice Cream 2", "bad-ice-cream-2", "Arcade"],
         ["Bad Ice Cream 3", "bad-ice-cream-3", "Arcade"],
         ["Bob The Robber 1", "bob-the-robber", "Action"],
         ["Bob The Robber 2", "bob-the-robber-2", "Action"],
+        ["Bob The Robber 3", "bob-the-robber-3", "Action"],
         ["Bob The Robber 4", "bob-the-robber-4", "Action"],
+        ["Bob The Robber 5", "bob-the-robber-5", "Action"],
         ["Snail Bob 1", "snail-bob", "Puzzle"],
         ["Snail Bob 2", "snail-bob-2", "Puzzle"],
         ["Snail Bob 3", "snail-bob-3", "Puzzle"],
+        ["Snail Bob 4", "snail-bob-4", "Puzzle"],
         ["Snail Bob 5", "snail-bob-5", "Puzzle"],
+        ["Snail Bob 6", "snail-bob-6", "Puzzle"],
         ["Snail Bob 7", "snail-bob-7", "Puzzle"],
         ["Snail Bob 8", "snail-bob-8", "Puzzle"],
+        ["Red Ball 1", "red-ball-1", "Arcade"],
+        ["Red Ball 2", "red-ball-2", "Arcade"],
+        ["Red Ball 3", "red-ball-3", "Arcade"],
         ["Red Ball 4", "red-ball-4", "Arcade"],
         ["Red Ball 4 Vol 2", "red-ball-4-vol-2", "Arcade"],
         ["Red Ball 4 Vol 3", "red-ball-4-vol-3", "Arcade"],
+        ["Wheely 1", "wheely-1", "Puzzle"],
         ["Wheely 2", "wheely-2", "Puzzle"],
         ["Wheely 3", "wheely-3", "Puzzle"],
         ["Wheely 4", "wheely-4", "Puzzle"],
@@ -93,6 +115,10 @@
         ["Wheely 6", "wheely-6", "Puzzle"],
         ["Wheely 7", "wheely-7", "Puzzle"],
         ["Wheely 8", "wheely-8", "Puzzle"],
+        ["Adam and Eve 1", "adam-and-eve-1", "Puzzle"],
+        ["Adam and Eve 2", "adam-and-eve-2", "Puzzle"],
+        ["Adam and Eve 3", "adam-and-eve-3", "Puzzle"],
+        ["Adam and Eve 4", "adam-and-eve-4", "Puzzle"],
         ["Adam and Eve 5", "adam-and-eve-5", "Puzzle"],
         ["Adam and Eve 6", "adam-and-eve-6", "Puzzle"],
         ["Adam and Eve 7", "adam-and-eve-7", "Puzzle"],
@@ -113,23 +139,32 @@
         ["Happy Wheels", "happy-wheels", "Action"],
         ["Short Life", "short-life", "Action"],
         ["Short Life 2", "short-life-2", "Action"],
+        ["Short Ride", "short-ride", "Action"],
         ["Stick Merge", "stick-merge", "Action"],
         ["Stick Defenders", "stick-defenders", "Strategy"],
         ["Stickman Archer 2", "stickman-archer-2", "Action"],
         ["Stickman Bike", "stickman-bike", "Sports"],
         ["Stickman Climb 2", "stickman-climb-2", "Arcade"],
         ["Stickman Fighter", "stickman-fighter", "Action"],
+        ["Stickman Fighter Epic Battle 2", "stickman-fighter-2", "Action"],
         ["Dreadhead Parkour", "dreadhead-parkour", "Arcade"],
         ["OvO", "ovo", "Arcade"],
         ["OvO Dimensions", "ovo-dimensions", "Arcade"],
+        ["OvO 2", "ovo-2", "Arcade"],
+        ["OvO 3", "ovo-3", "Arcade"],
         ["Tomb of the Mask", "tomb-of-the-mask", "Arcade"],
         ["Temple Run 2", "temple-run-2", "Arcade"],
+        ["Temple Run", "temple-run", "Arcade"],
         ["Jetpack Joyride", "jetpack-joyride", "Arcade"],
         ["Fruit Ninja", "fruit-ninja", "Arcade"],
         ["Cut the Rope", "cut-the-rope", "Puzzle"],
         ["Cut the Rope Time Travel", "cut-the-rope-time-travel", "Puzzle"],
+        ["Cut the Rope Experiments", "cut-the-rope-experiments", "Puzzle"],
         ["Where's My Water", "wheres-my-water", "Puzzle"],
+        ["Where's My Water 2", "wheres-my-water-2", "Puzzle"],
         ["Angry Birds", "angry-birds", "Arcade"],
+        ["Angry Birds Rio", "angry-birds-rio", "Arcade"],
+        ["Angry Birds Space", "angry-birds-space", "Arcade"],
         ["Bad Piggies", "bad-piggies", "Puzzle"],
         ["Plants vs Zombies", "plants-vs-zombies", "Strategy"],
         ["Age of War", "age-of-war", "Strategy"],
@@ -138,10 +173,13 @@
         ["Stick War Legacy", "stick-war-legacy", "Strategy"],
         ["Kingdom Rush", "kingdom-rush", "Strategy"],
         ["Kingdom Rush Frontiers", "kingdom-rush-frontiers", "Strategy"],
+        ["Kingdom Rush Origins", "kingdom-rush-origins", "Strategy"],
         ["Learn to Fly", "learn-to-fly", "Arcade"],
         ["Learn to Fly 2", "learn-to-fly-2", "Arcade"],
         ["Learn to Fly 3", "learn-to-fly-3", "Arcade"],
+        ["Learn to Fly Idle", "learn-to-fly-idle", "Casual"],
         ["Burrito Bison", "burrito-bison", "Arcade"],
+        ["Burrito Bison Launcha Libre", "burrito-bison-launcha-libre", "Arcade"],
         ["Johnny Upgrade", "johnny-upgrade", "Arcade"],
         ["Riddle School", "riddle-school", "Puzzle"],
         ["Riddle School 2", "riddle-school-2", "Puzzle"],
@@ -157,27 +195,35 @@
         ["Henry Stickmin: Fleeing the Complex", "fleeing-the-complex", "Casual"],
         ["World's Hardest Game", "worlds-hardest-game", "Arcade"],
         ["World's Hardest Game 2", "worlds-hardest-game-2", "Arcade"],
+        ["World's Hardest Game 3", "worlds-hardest-game-3", "Arcade"],
         ["Flappy Bird", "flappy-bird", "Arcade"],
         ["Doodle Jump", "doodle-jump", "Arcade"],
         ["Chrome Dino", "chrome-dino", "Arcade"],
         ["Google Snake", "google-snake", "Arcade"],
         ["Pac-Man", "pacman", "Arcade"],
+        ["Ms. Pac-Man", "ms-pacman", "Arcade"],
         ["Tetris", "tetris", "Puzzle"],
         ["Minesweeper", "minesweeper", "Puzzle"],
         ["Solitaire", "solitaire", "Casual"],
+        ["Spider Solitaire", "spider-solitaire", "Casual"],
         ["Chess", "chess", "Strategy"],
         ["Checkers", "checkers", "Strategy"],
         ["Uno Online", "uno", "Casual"],
         ["8 Ball Pool", "8-ball-pool", "Sports"],
         ["Penalty Shooters 2", "penalty-shooters-2", "Sports"],
+        ["Penalty Kick Online", "penalty-kick-online", "Sports"],
         ["Soccer Legends", "soccer-legends", "Sports"],
+        ["Soccer Random", "soccer-random", "Sports"],
         ["Football Legends", "football-legends", "Sports"],
+        ["Retro Bowl College", "retro-bowl-college", "Sports"],
         ["Basketball Legends", "basketball-legends", "Sports"],
+        ["Basket Random", "basket-random", "Sports"],
         ["Boxing Random", "boxing-random", "Sports"],
         ["Volley Random", "volley-random", "Sports"],
         ["Tennis Masters", "tennis-masters", "Sports"],
         ["Golf Battle", "golf-battle", "Sports"],
         ["Mini Golf", "mini-golf", "Sports"],
+        ["Stickman Golf", "stickman-golf", "Sports"],
         ["Drift Boss", "drift-boss", "Racing"],
         ["Madalin Stunt Cars 2", "madalin-stunt-cars-2", "Racing"],
         ["Madalin Stunt Cars 3", "madalin-stunt-cars-3", "Racing"],
@@ -186,13 +232,21 @@
         ["Highway Racer", "highway-racer", "Racing"],
         ["Eggy Car", "eggy-car", "Racing"],
         ["Hill Climb Racing", "hill-climb-racing", "Racing"],
+        ["Hill Climb Racing 2", "hill-climb-racing-2", "Racing"],
         ["Earn to Die", "earn-to-die", "Racing"],
         ["Earn to Die 2", "earn-to-die-2", "Racing"],
+        ["Drive Mad", "drive-mad", "Racing"],
+        ["Blumgi Rocket", "blumgi-rocket", "Racing"],
+        ["Snow Rider 3D", "snow-rider-3d", "Racing"],
+        ["Tanuki Sunset", "tanuki-sunset", "Racing"],
+        ["Draw Climber", "draw-climber", "Racing"],
+        ["AquaPark.io", "aquapark-io", "Racing"],
         ["FNAF 1", "fnaf-1", "Action"],
         ["FNAF 2", "fnaf-2", "Action"],
         ["FNAF 3", "fnaf-3", "Action"],
         ["FNAF 4", "fnaf-4", "Action"],
         ["FNAF Sister Location", "fnaf-sl", "Action"],
+        ["FNAF Ultimate Custom Night", "fnaf-ucn", "Action"],
         ["Friday Night Funkin", "fnf", "Arcade"],
         ["Among Us Singleplayer", "among-us", "Action"],
         ["Minecraft Classic", "minecraft-classic", "Casual"],
@@ -202,19 +256,21 @@
         ["Monkey Mart", "monkey-mart", "Casual"],
         ["Idle Breakout", "idle-breakout", "Casual"],
         ["Idle Mining Empire", "idle-mining-empire", "Casual"],
+        ["Idle Lumber Inc", "idle-lumber-inc", "Casual"],
         ["Dogeminer", "dogeminer", "Casual"],
         ["Dogeminer 2", "dogeminer-2", "Casual"],
-        ["Tanuki Sunset", "tanuki-sunset", "Racing"],
         ["Cluster Rush", "cluster-rush", "Arcade"],
         ["Death Run 3D", "death-run-3d", "Arcade"],
         ["Color Switch", "color-switch", "Arcade"],
         ["Helix Jump", "helix-jump", "Arcade"],
         ["Stack", "stack", "Arcade"],
+        ["Stack Ball", "stack-ball", "Arcade"],
         ["Crossy Road Space", "crossy-road-space", "Arcade"],
         ["Subway Surfers Zurich", "subway-surfers-zurich", "Arcade"],
         ["Subway Surfers Tokyo", "subway-surfers-tokyo", "Arcade"],
         ["Subway Surfers Havana", "subway-surfers-havana", "Arcade"],
-        ["Temple Run", "temple-run", "Arcade"],
+        ["Subway Surfers Venice", "subway-surfers-venice", "Arcade"],
+        ["Subway Surfers New York", "subway-surfers-new-york", "Arcade"],
         ["Subway Clash 3D", "subway-clash-3d", "Action"],
         ["Airport Clash 3D", "airport-clash-3d", "Action"],
         ["Rocket Clash 3D", "rocket-clash-3d", "Action"],
@@ -230,10 +286,14 @@
         ["Funny Shooter 2", "funny-shooter-2", "Action"],
         ["Super Mario 64", "sm64", "Arcade"],
         ["Super Mario Bros", "smb", "Arcade"],
+        ["Super Mario World", "smw", "Arcade"],
+        ["Mario Kart 64", "mk64", "Racing"],
         ["Sonic the Hedgehog", "sonic", "Arcade"],
+        ["Sonic the Hedgehog 2", "sonic-2", "Arcade"],
         ["Kirby's Adventure", "kirby", "Arcade"],
         ["Pokemon Emerald", "pokemon-emerald", "Strategy"],
         ["Pokemon FireRed", "pokemon-firered", "Strategy"],
+        ["Pokemon Ruby", "pokemon-ruby", "Strategy"],
         ["Legend of Zelda", "zelda", "Action"],
         ["Donkey Kong", "donkey-kong", "Arcade"],
         ["Galaga", "galaga", "Arcade"],
@@ -293,18 +353,12 @@
         ["Line Rider", "line-rider", "Casual"],
         ["Happy Glass", "happy-glass", "Puzzle"],
         ["Brain Test", "brain-test", "Puzzle"],
-        ["Draw Climber", "draw-climber", "Racing"],
-        ["AquaPark.io", "aquapark-io", "Racing"],
         ["Snowball.io", "snowball-io", "Arcade"],
         ["Hole.io 2", "hole-io-2", "Arcade"],
         ["Crowd City", "crowd-city", "Arcade"],
         ["State.io", "state-io", "Strategy"],
         ["Territorial.io", "territorial-io", "Strategy"],
         ["Bit Planes", "bit-planes", "Action"],
-        ["Snow Rider 3D", "snow-rider-3d", "Racing"],
-        ["OvO 2", "ovo-2", "Arcade"],
-        ["Drive Mad", "drive-mad", "Racing"],
-        ["Blumgi Rocket", "blumgi-rocket", "Racing"],
         ["Blumgi Slime", "blumgi-slime", "Arcade"],
         ["Gobble", "gobble", "Arcade"],
         ["Stacktris", "stacktris", "Puzzle"],
@@ -312,10 +366,123 @@
         ["Recoil", "recoil", "Action"],
         ["Tiny Heist", "tiny-heist", "Action"],
         ["Core Ball", "core-ball", "Arcade"],
-        ["Stickman Golf", "stickman-golf", "Sports"]
+        ["Stickman Archer", "stickman-archer", "Action"],
+        ["Stickman Army", "stickman-army", "Strategy"],
+        ["Stickman Boost", "stickman-boost", "Arcade"],
+        ["Stickman Boost 2", "stickman-boost-2", "Arcade"],
+        ["Stickman Escape", "stickman-escape", "Puzzle"],
+        ["Stickman School Run", "stickman-school-run", "Arcade"],
+        ["Stickman Shadow", "stickman-shadow", "Action"],
+        ["Stickman Skate", "stickman-skate", "Sports"],
+        ["Stickman Swing", "stickman-swing", "Arcade"],
+        ["Stickman Vector", "stickman-vector", "Arcade"],
+        ["Superhotline Miami", "superhotline-miami", "Action"],
+        ["Cluster Truck", "cluster-truck", "Arcade"],
+        ["PolyTrack", "polytrack", "Racing"],
+        ["Slow Roads", "slow-roads", "Racing"],
+        ["Drift King", "drift-king", "Racing"],
+        ["City Car Driving", "city-car-driving", "Racing"],
+        ["Parking Fury", "parking-fury", "Racing"],
+        ["Parking Fury 2", "parking-fury-2", "Racing"],
+        ["Parking Fury 3", "parking-fury-3", "Racing"],
+        ["Moto Road Rash 3D", "moto-road-rash-3d", "Racing"],
+        ["Bike Mania", "bike-mania", "Racing"],
+        ["Bike Mania 2", "bike-mania-2", "Racing"],
+        ["Uphill Rush 7", "uphill-rush-7", "Racing"],
+        ["Uphill Rush 8", "uphill-rush-8", "Racing"],
+        ["Uphill Rush 9", "uphill-rush-9", "Racing"],
+        ["Basket Bros", "basket-bros", "Sports"],
+        ["Football Bros", "football-bros", "Sports"],
+        ["Wrestle Bros", "wrestle-bros", "Sports"],
+        ["Soccer Bros", "soccer-bros", "Sports"],
+        ["Basebros", "baseball-bros", "Sports"],
+        ["Table Tennis World Tour", "table-tennis", "Sports"],
+        ["Archery World Tour", "archery-world-tour", "Sports"],
+        ["Bowling Stars", "bowling-stars", "Sports"],
+        ["Ski Safari", "ski-safari", "Arcade"],
+        ["Alto's Adventure", "altos-adventure", "Arcade"],
+        ["Alto's Odyssey", "altos-odyssey", "Arcade"],
+        ["Canabalt", "canabalt", "Arcade"],
+        ["Robot Unicorn Attack", "robot-unicorn-attack", "Arcade"],
+        ["Jetpack Joyride 2", "jetpack-joyride-2", "Arcade"],
+        ["Dan the Man", "dan-the-man", "Action"],
+        ["Soul Knight", "soul-knight", "Action"],
+        ["Archero", "archero", "Action"],
+        ["Brawl Stars Simulator", "brawl-stars", "Action"],
+        ["Clash Royale Mini", "clash-royale", "Strategy"],
+        ["Bloons Monkey City", "bloons-monkey-city", "Strategy"],
+        ["Cursed Treasure", "cursed-treasure", "Strategy"],
+        ["Cursed Treasure 2", "cursed-treasure-2", "Strategy"],
+        ["GemCraft", "gemcraft", "Strategy"],
+        ["Incursion", "incursion", "Strategy"],
+        ["Incursion 2", "incursion-2", "Strategy"],
+        ["Paladog", "paladog", "Strategy"],
+        ["Battle Panic", "battle-panic", "Strategy"],
+        ["Miragine War", "miragine-war", "Strategy"],
+        ["Epic War 4", "epic-war-4", "Strategy"],
+        ["Epic War 5", "epic-war-5", "Strategy"],
+        ["Feudalism", "feudalism", "Strategy"],
+        ["Feudalism 2", "feudalism-2", "Strategy"],
+        ["Sonny", "sonny", "Strategy"],
+        ["Sonny 2", "sonny-2", "Strategy"],
+        ["Mardek RPG", "mardek", "Strategy"],
+        ["Arcuz", "arcuz", "Action"],
+        ["Arcuz 2", "arcuz-2", "Action"],
+        ["Rogue Soul", "rogue-soul", "Action"],
+        ["Rogue Soul 2", "rogue-soul-2", "Action"],
+        ["Give Up", "give-up", "Arcade"],
+        ["Give Up 2", "give-up-2", "Arcade"],
+        ["Give Up Robot", "give-up-robot", "Arcade"],
+        ["Give Up Robot 2", "give-up-robot-2", "Arcade"],
+        ["Meat Boy", "meat-boy", "Arcade"],
+        ["N Game", "n-game", "Arcade"],
+        ["N Game 2", "n-game-2", "Arcade"],
+        ["Shift", "shift", "Puzzle"],
+        ["Shift 2", "shift-2", "Puzzle"],
+        ["Shift 3", "shift-3", "Puzzle"],
+        ["Portal Flash", "portal-flash", "Puzzle"],
+        ["Achievement Unlocked", "achievement-unlocked", "Casual"],
+        ["Achievement Unlocked 2", "achievement-unlocked-2", "Casual"],
+        ["Achievement Unlocked 3", "achievement-unlocked-3", "Casual"],
+        ["This Is The Only Level", "this-is-the-only-level", "Puzzle"],
+        ["This Is The Only Level 2", "this-is-the-only-level-2", "Puzzle"],
+        ["Elephant Quest", "elephant-quest", "Action"],
+        ["Obey The Game", "obey-the-game", "Arcade"],
+        ["Multitask", "multitask", "Arcade"],
+        ["Crush the Castle", "crush-the-castle", "Puzzle"],
+        ["Crush the Castle 2", "crush-the-castle-2", "Puzzle"],
+        ["Sieger", "sieger", "Puzzle"],
+        ["Sieger 2", "sieger-2", "Puzzle"],
+        ["Cover Orange", "cover-orange", "Puzzle"],
+        ["Cover Orange 2", "cover-orange-2", "Puzzle"],
+        ["Red Remover", "red-remover", "Puzzle"],
+        ["Red Remover Player Pack", "red-remover-pp", "Puzzle"],
+        ["Bloxorz", "bloxorz", "Puzzle"],
+        ["Sugar, Sugar", "sugar-sugar", "Puzzle"],
+        ["Sugar, Sugar 2", "sugar-sugar-2", "Puzzle"],
+        ["Sugar, Sugar 3", "sugar-sugar-3", "Puzzle"],
+        ["Factory Balls", "factory-balls", "Puzzle"],
+        ["Factory Balls 2", "factory-balls-2", "Puzzle"],
+        ["Factory Balls Forever", "factory-balls-forever", "Puzzle"],
+        ["Mahjong Connect", "mahjong-connect", "Puzzle"],
+        ["Bubble Shooter", "bubble-shooter", "Arcade"],
+        ["Zuma Deluxe", "zuma", "Arcade"],
+        ["Bejeweled", "bejeweled", "Puzzle"],
+        ["Candy Crush Mini", "candy-crush", "Puzzle"],
+        ["2048 Tetris", "2048-tetris", "Puzzle"],
+        ["1010!", "1010", "Puzzle"],
+        ["Unblock Me", "unblock-me", "Puzzle"],
+        ["Flow Free", "flow-free", "Puzzle"],
+        ["Dots", "dots", "Puzzle"],
+        ["Two Dots", "two-dots", "Puzzle"],
+        ["Plague Inc Mini", "plague-inc", "Strategy"],
+        ["BitLife Dogs", "doglife", "Casual"],
+        ["BitLife Cats", "catlife", "Casual"]
     ];
 
+    const TARGET_CATALOG_SIZE = 400;
     const CATALOG = [];
+
     CORE_GAMES.forEach((g, idx) => {
         CATALOG.push({
             code: String(1001 + idx),
@@ -327,7 +494,7 @@
     });
 
     EXTRA_SLUGS.forEach(([rawName, slug, cat]) => {
-        if (CATALOG.length >= 300) return;
+        if (CATALOG.length >= TARGET_CATALOG_SIZE) return;
         CATALOG.push({
             code: String(1001 + CATALOG.length),
             name: rawName.trim(),
@@ -341,8 +508,8 @@
     });
 
     let padIdx = 1;
-    while (CATALOG.length < 300) {
-        const ref = CATALOG[(padIdx % 25) + 17];
+    while (CATALOG.length < TARGET_CATALOG_SIZE) {
+        const ref = CATALOG[(padIdx % 30) + 17];
         CATALOG.push({
             code: String(1001 + CATALOG.length),
             name: `${ref.name} (Edition #${padIdx++})`,
@@ -356,7 +523,7 @@
         const saved = JSON.parse(localStorage.getItem("arcade_custom_games") || "[]");
         saved.forEach((item, idx) => {
             CATALOG.push({
-                code: String(1301 + idx),
+                code: String(1001 + CATALOG.length),
                 name: item.name,
                 cat: "Custom",
                 mode: "iframe",
@@ -365,21 +532,61 @@
         });
     } catch (e) {}
 
-    let currentGame = CATALOG[0];
+    // =========================================================================
+    // FAVORITES & RECENTLY PLAYED STORAGE
+    // =========================================================================
+    let favorites = new Set();
+    let recentCodes = [];
+
+    try {
+        const storedFavs = JSON.parse(localStorage.getItem("arcade_favorites") || "[]");
+        if (Array.isArray(storedFavs)) favorites = new Set(storedFavs);
+    } catch (e) {}
+
+    try {
+        const storedRecent = JSON.parse(localStorage.getItem("arcade_recent") || "[]");
+        if (Array.isArray(storedRecent)) recentCodes = storedRecent;
+    } catch (e) {}
+
+    function saveFavorites() {
+        try {
+            localStorage.setItem("arcade_favorites", JSON.stringify([...favorites]));
+        } catch (e) {}
+    }
+
+    function recordRecent(code) {
+        recentCodes = [code, ...recentCodes.filter(c => c !== code)].slice(0, 20);
+        try {
+            localStorage.setItem("arcade_recent", JSON.stringify(recentCodes));
+        } catch (e) {}
+    }
+
+    function toggleFavorite(code) {
+        if (favorites.has(code)) {
+            favorites.delete(code);
+        } else {
+            favorites.add(code);
+        }
+        saveFavorites();
+        updateFavButton();
+        populateQuickSelect();
+        renderDrawerList();
+    }
+
+    // =========================================================================
+    // STATE & UI CONTROLLER
+    // =========================================================================
+    let currentGame = CATALOG.find(g => g.code === recentCodes[0]) || CATALOG[0];
     let mirrorIndex = 0;
     let cropHeader = true;
-    let activeLoop = null;
-    let activeCleanup = null;
 
-    function stopGame() {
-        if (activeLoop) {
-            clearInterval(activeLoop);
-            activeLoop = null;
-        }
-        if (typeof activeCleanup === "function") {
-            activeCleanup();
-            activeCleanup = null;
-        }
+    function updateFavButton() {
+        const btn = document.getElementById("arc-fav-btn");
+        if (!btn) return;
+        const isFav = favorites.has(currentGame.code);
+        btn.innerHTML = isFav ? "&#9733; Favorited" : "&#9734; Favorite";
+        btn.style.color = isFav ? "#facc15" : "";
+        btn.style.borderColor = isFav ? "#eab308" : "";
     }
 
     function initArcade() {
@@ -389,7 +596,8 @@
         root.innerHTML = `
             <div class="arc-bar">
                 <div class="arc-left">
-                    <button type="button" id="arc-drawer-btn" class="arc-btn primary">&#9776; 300 Games</button>
+                    <button type="button" id="arc-drawer-btn" class="arc-btn primary">&#9776; ${CATALOG.length} Games</button>
+                    <button type="button" id="arc-fav-btn" class="arc-btn" title="Star/Unstar current game">&#9734; Favorite</button>
                     <span class="arc-code" id="arc-cur-code">${currentGame.code}</span>
                     <span class="arc-title" id="arc-cur-title">${currentGame.name}</span>
                     <select id="arc-quick-select" class="arc-select" title="Switch game"></select>
@@ -407,10 +615,11 @@
             <div class="arc-stage crop-header" id="arc-stage"></div>
             <div class="arc-drawer" id="arc-drawer">
                 <div style="display:flex;gap:6px;">
-                    <input type="text" id="arc-search" class="arc-input" style="flex:1;" placeholder="Search 300 games or code...">
+                    <input type="text" id="arc-search" class="arc-input" style="flex:1;" placeholder="Search ${CATALOG.length} games or code...">
                     <select id="arc-cat" class="arc-select">
                         <option value="All">All (${CATALOG.length})</option>
-                        <option value="Multiplayer">Multiplayer</option>
+                        <option value="Favorites">&#9733; Favorites</option>
+                        <option value="Recent">&#9202; Recently Played</option>
                         <option value="Papa's Gameria">Papa's Gameria</option>
                         <option value="Arcade">Arcade</option>
                         <option value="Action">Action</option>
@@ -426,6 +635,7 @@
             </div>
         `;
 
+        updateFavButton();
         populateQuickSelect();
         renderDrawerList();
 
@@ -435,6 +645,10 @@
             if (drawer.classList.contains("open")) {
                 document.getElementById("arc-search").focus();
             }
+        });
+
+        document.getElementById("arc-fav-btn").addEventListener("click", () => {
+            toggleFavorite(currentGame.code);
         });
 
         document.getElementById("arc-quick-select").addEventListener("change", function () {
@@ -462,7 +676,7 @@
             this.textContent = cropHeader ? "Hide Header: ON" : "Hide Header: OFF";
             this.classList.toggle("primary", cropHeader);
             const stage = document.getElementById("arc-stage");
-            if (stage && currentGame.mode !== "mp") {
+            if (stage) {
                 stage.classList.toggle("crop-header", cropHeader);
             }
         });
@@ -484,6 +698,7 @@
                     saved.push({ name: newGame.name, url: u.trim() });
                     localStorage.setItem("arcade_custom_games", JSON.stringify(saved));
                 } catch (e) {}
+                document.getElementById("arc-drawer-btn").innerHTML = `&#9776; ${CATALOG.length} Games`;
                 populateQuickSelect();
                 renderDrawerList();
                 selectGame(newGame);
@@ -498,7 +713,6 @@
         });
 
         document.getElementById("arc-exit-btn").addEventListener("click", () => {
-            stopGame();
             if (window.opener) window.close();
             window.location.href = window.NEWSPAPER_HOME_URL || "/";
         });
@@ -506,13 +720,21 @@
         document.getElementById("arc-search").addEventListener("input", renderDrawerList);
         document.getElementById("arc-cat").addEventListener("change", renderDrawerList);
 
-        loadActiveGame();
+        selectGame(currentGame);
     }
 
     function populateQuickSelect() {
         const sel = document.getElementById("arc-quick-select");
         if (!sel) return;
-        sel.innerHTML = CATALOG.map(g => `<option value="${g.code}">${g.code} - ${g.name}</option>`).join("");
+
+        const favGames = CATALOG.filter(g => favorites.has(g.code));
+        const favGroup = favGames.length
+            ? `<optgroup label="★ Favorites">${favGames.map(g => `<option value="${g.code}">★ ${g.code} - ${g.name}</option>`).join("")}</optgroup>`
+            : "";
+
+        const allGroup = `<optgroup label="All Games (${CATALOG.length})">${CATALOG.map(g => `<option value="${g.code}">${favorites.has(g.code) ? "★ " : ""}${g.code} - ${g.name}</option>`).join("")}</optgroup>`;
+
+        sel.innerHTML = favGroup + allGroup;
         sel.value = currentGame.code;
     }
 
@@ -523,17 +745,56 @@
         if (!list) return;
 
         list.innerHTML = "";
-        CATALOG.filter(g => {
-            const okCat = cat === "All" || g.cat === cat;
-            const okText = !q || g.name.toLowerCase().includes(q) || g.code.includes(q) || g.cat.toLowerCase().includes(q);
-            return okCat && okText;
-        }).forEach(g => {
+        let pool = CATALOG;
+
+        if (cat === "Favorites") {
+            pool = CATALOG.filter(g => favorites.has(g.code));
+        } else if (cat === "Recent") {
+            pool = recentCodes.map(code => CATALOG.find(g => g.code === code)).filter(Boolean);
+        } else if (cat !== "All") {
+            pool = CATALOG.filter(g => g.cat === cat);
+        }
+
+        const filtered = pool.filter(g =>
+            !q || g.name.toLowerCase().includes(q) || g.code.includes(q) || g.cat.toLowerCase().includes(q)
+        );
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<div style="color:#8b949e;font-size:0.85rem;padding:12px;text-align:center;">No games found in this view.</div>`;
+            return;
+        }
+
+        filtered.forEach(g => {
+            const isFav = favorites.has(g.code);
             const item = document.createElement("div");
             item.className = "arc-item" + (g.code === currentGame.code ? " active" : "");
-            item.innerHTML = `
-                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px;">${g.name}</span>
-                <span class="arc-code">${g.code}</span>
-            `;
+
+            const leftWrap = document.createElement("div");
+            leftWrap.style.cssText = "display:flex;align-items:center;gap:8px;overflow:hidden;flex:1;";
+
+            const starBtn = document.createElement("span");
+            starBtn.innerHTML = isFav ? "&#9733;" : "&#9734;";
+            starBtn.title = isFav ? "Remove from Favorites" : "Add to Favorites";
+            starBtn.style.cssText = `cursor:pointer;font-size:1rem;color:${isFav ? "#facc15" : "#8b949e"};flex-shrink:0;`;
+            starBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggleFavorite(g.code);
+            });
+
+            const titleSpan = document.createElement("span");
+            titleSpan.textContent = g.name;
+            titleSpan.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+            leftWrap.appendChild(starBtn);
+            leftWrap.appendChild(titleSpan);
+
+            const codeSpan = document.createElement("span");
+            codeSpan.className = "arc-code";
+            codeSpan.textContent = g.code;
+
+            item.appendChild(leftWrap);
+            item.appendChild(codeSpan);
+
             item.addEventListener("click", () => {
                 document.getElementById("arc-drawer").classList.remove("open");
                 selectGame(g);
@@ -545,32 +806,25 @@
     function selectGame(game) {
         currentGame = game;
         mirrorIndex = 0;
+        recordRecent(game.code);
+
         document.getElementById("arc-cur-code").textContent = game.code;
         document.getElementById("arc-cur-title").textContent = game.name;
+        updateFavButton();
+
         const sel = document.getElementById("arc-quick-select");
         if (sel) sel.value = game.code;
+
         renderDrawerList();
         loadActiveGame();
     }
 
     function loadActiveGame() {
-        stopGame();
         const stage = document.getElementById("arc-stage");
         const mirrorBtn = document.getElementById("arc-mirror-btn");
-        const cropBtn = document.getElementById("arc-crop-btn");
         if (!stage) return;
 
-        if (currentGame.mode === "mp") {
-            stage.classList.remove("crop-header");
-            if (mirrorBtn) mirrorBtn.style.display = "none";
-            if (cropBtn) cropBtn.style.display = "none";
-            stage.innerHTML = `<div id="mp-stage" style="width:100%;max-width:880px;padding:16px;display:flex;flex-direction:column;align-items:center;"></div>`;
-            runAmongUsMP(document.getElementById("mp-stage"));
-            return;
-        }
-
         stage.classList.toggle("crop-header", cropHeader);
-        if (cropBtn) cropBtn.style.display = "inline-block";
 
         const urls = currentGame.urls || [];
         const activeUrl = urls[mirrorIndex % urls.length];
@@ -587,420 +841,6 @@
                 allowfullscreen
             ></iframe>
         `;
-    }
-
-    function runAmongUsMP(stage) {
-        let pid = sessionStorage.getItem("ss_pid") || Math.random().toString(36).slice(2, 10);
-        sessionStorage.setItem("ss_pid", pid);
-        let roomCode = "";
-        let roomState = null;
-        let serverNow = Date.now() / 1000;
-        let keys = {};
-        let miniTaskOpen = false;
-        let miniTaskProgress = 0;
-
-        stage.innerHTML = `
-            <div id="au-lobby" style="background:#0d1117;border:1px solid #30363d;padding:22px;border-radius:12px;width:100%;max-width:440px;">
-                <h2 style="margin-top:0;color:#58a6ff;">Among Us: Starship Sabotage</h2>
-                <p style="font-size:0.85rem;color:#8b949e;margin-top:0;">6-Room Ship • Vents • Sabotage • Fog of War • Body Reports</p>
-                <input id="au-name" class="arc-input" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px;" value="Crew_${pid.slice(0,3)}" placeholder="Enter Crewmate Name">
-                <button id="au-create" class="arc-btn primary" style="width:100%;margin-bottom:12px;padding:9px;font-size:0.9rem;">Create Multiplayer Room</button>
-                <div style="display:flex;gap:8px;">
-                    <input id="au-code-in" class="arc-input" style="flex:1;text-transform:uppercase;padding:9px;" placeholder="4-Letter Room Code">
-                    <button id="au-join" class="arc-btn" style="padding:9px 16px;">Join Room</button>
-                </div>
-                <div id="au-err" style="color:#f85149;font-size:0.85rem;margin-top:8px;"></div>
-            </div>
-
-            <div id="au-arena" style="display:none;width:100%;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">
-                <div style="position:relative;">
-                    <div id="au-hud" style="display:flex;justify-content:space-between;align-items:center;background:#0d1117;border:1px solid #30363d;padding:8px 14px;border-radius:8px;margin-bottom:8px;font-size:0.86rem;"></div>
-                    <canvas id="au-cv" class="gh-canvas" width="600" height="400"></canvas>
-                    <div id="au-minitask" style="display:none;position:absolute;top:110px;left:150px;width:300px;background:#161b22;border:2px solid #58a6ff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.85);">
-                        <div style="font-weight:bold;margin-bottom:8px;">SYSTEM CALIBRATION</div>
-                        <div style="font-size:0.8rem;color:#8b949e;margin-bottom:10px;">Click the button 4 times to stabilize power!</div>
-                        <div id="au-task-bar" style="height:12px;background:#0d1117;border-radius:6px;overflow:hidden;margin-bottom:12px;">
-                            <div id="au-task-fill" style="height:100%;width:0%;background:#22c55e;"></div>
-                        </div>
-                        <button type="button" id="au-task-click" class="arc-btn primary" style="padding:8px 18px;">Calibrate Node</button>
-                        <button type="button" id="au-task-close" class="arc-btn" style="margin-left:6px;">Cancel</button>
-                    </div>
-                    <div id="au-actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"></div>
-                </div>
-
-                <div style="width:260px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;display:flex;flex-direction:column;height:460px;">
-                    <div style="font-weight:bold;border-bottom:1px solid #30363d;padding-bottom:6px;margin-bottom:6px;">Ship Comms &amp; Voting</div>
-                    <div id="au-vote-box" style="margin-bottom:8px;"></div>
-                    <div id="au-chat-log" style="flex:1;overflow-y:auto;font-size:0.8rem;margin-bottom:8px;line-height:1.4;"></div>
-                    <form id="au-chat-form" style="display:flex;gap:4px;">
-                        <input id="au-chat-in" class="arc-input" style="flex:1;" placeholder="Discuss suspects...">
-                        <button type="submit" class="arc-btn primary">Send</button>
-                    </form>
-                </div>
-            </div>
-        `;
-
-        const WALLS = [
-            { x: 185, y: 15, w: 14, h: 115 },
-            { x: 185, y: 270, w: 14, h: 115 },
-            { x: 400, y: 15, w: 14, h: 115 },
-            { x: 400, y: 270, w: 14, h: 115 },
-            { x: 15, y: 193, w: 110, h: 14 },
-            { x: 475, y: 193, w: 110, h: 14 }
-        ];
-
-        const ROOM_LABELS = [
-            { x: 95, y: 40, name: "REACTOR" },
-            { x: 300, y: 40, name: "CAFETERIA" },
-            { x: 505, y: 40, name: "WEAPONS" },
-            { x: 95, y: 375, name: "ELECTRICAL" },
-            { x: 300, y: 375, name: "MEDBAY" },
-            { x: 505, y: 375, name: "NAVIGATION" }
-        ];
-
-        const TASK_ZONES = [
-            { x: 65, y: 85, label: "Reactor Core", type: "task" },
-            { x: 535, y: 85, label: "Laser Turret", type: "task" },
-            { x: 65, y: 315, label: "Fix Wiring", type: "lights" },
-            { x: 300, y: 325, label: "MedBay Scan", type: "task" },
-            { x: 535, y: 315, label: "Chart Course", type: "task" }
-        ];
-
-        const VENTS = [
-            { x: 145, y: 60 },
-            { x: 145, y: 340 },
-            { x: 455, y: 340 },
-            { x: 455, y: 60 }
-        ];
-
-        function hitsWall(nx, ny) {
-            const r = 13;
-            return WALLS.some(w =>
-                nx + r > w.x && nx - r < w.x + w.w &&
-                ny + r > w.y && ny - r < w.y + w.h
-            );
-        }
-
-        function kd(e) { keys[e.key.toLowerCase()] = true; }
-        function ku(e) { keys[e.key.toLowerCase()] = false; }
-        window.addEventListener("keydown", kd);
-        window.addEventListener("keyup", ku);
-        activeCleanup = () => {
-            window.removeEventListener("keydown", kd);
-            window.removeEventListener("keyup", ku);
-        };
-
-        async function api(url, body) {
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body)
-            });
-            return res.json();
-        }
-
-        document.getElementById("au-task-click").addEventListener("click", async () => {
-            miniTaskProgress += 25;
-            document.getElementById("au-task-fill").style.width = miniTaskProgress + "%";
-            if (miniTaskProgress >= 100) {
-                miniTaskOpen = false;
-                miniTaskProgress = 0;
-                document.getElementById("au-minitask").style.display = "none";
-                await api("/api/mp/sync", { code: roomCode, pid, action: "task" });
-            }
-        });
-
-        document.getElementById("au-task-close").addEventListener("click", () => {
-            miniTaskOpen = false;
-            miniTaskProgress = 0;
-            document.getElementById("au-minitask").style.display = "none";
-        });
-
-        document.getElementById("au-create").addEventListener("click", async () => {
-            const name = document.getElementById("au-name").value.trim() || "Host";
-            const data = await api("/api/mp/create", { name, pid });
-            if (data.ok) enterArena(data.room);
-        });
-
-        document.getElementById("au-join").addEventListener("click", async () => {
-            const name = document.getElementById("au-name").value.trim() || "Crewmate";
-            const code = document.getElementById("au-code-in").value.trim().toUpperCase();
-            const data = await api("/api/mp/join", { name, code, pid });
-            if (data.ok) enterArena(data.room);
-            else document.getElementById("au-err").textContent = data.error || "Room not found.";
-        });
-
-        document.getElementById("au-chat-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const inp = document.getElementById("au-chat-in");
-            if (!inp.value.trim() || !roomCode) return;
-            await api("/api/mp/sync", { code: roomCode, pid, action: "chat", text: inp.value });
-            inp.value = "";
-        });
-
-        function enterArena(room) {
-            roomCode = room.code;
-            roomState = room;
-            document.getElementById("au-lobby").style.display = "none";
-            document.getElementById("au-arena").style.display = "flex";
-
-            activeLoop = setInterval(async () => {
-                if (!roomState || !roomState.players[pid]) return;
-                const me = roomState.players[pid];
-                if (roomState.phase === "playing" && !miniTaskOpen) {
-                    let nx = me.x;
-                    let ny = me.y;
-                    const spd = 5;
-                    if (keys["w"] || keys["arrowup"]) ny -= spd;
-                    if (keys["s"] || keys["arrowdown"]) ny += spd;
-                    if (keys["a"] || keys["arrowleft"]) nx -= spd;
-                    if (keys["d"] || keys["arrowright"]) nx += spd;
-                    nx = Math.max(26, Math.min(574, nx));
-                    ny = Math.max(26, Math.min(374, ny));
-                    if (!me.alive || !hitsWall(nx, me.y)) me.x = nx;
-                    if (!me.alive || !hitsWall(me.x, ny)) me.y = ny;
-                }
-                const res = await api("/api/mp/sync", { code: roomCode, pid, x: me.x, y: me.y });
-                if (res.ok) {
-                    roomState = res.room;
-                    serverNow = res.server_now || (Date.now() / 1000);
-                    renderArena();
-                }
-            }, 110);
-        }
-
-        function renderArena() {
-            const me = roomState.players[pid];
-            if (!me) return;
-
-            const roleText = roomState.phase === "lobby"
-                ? "LOBBY"
-                : me.role === "impostor"
-                    ? "<span style='color:#f85149;font-weight:bold;'>IMPOSTOR</span>"
-                    : "<span style='color:#58a6ff;font-weight:bold;'>CREWMATE</span>";
-
-            let sabAlert = "";
-            if (roomState.sabotage === "reactor") {
-                const left = Math.max(0, Math.ceil(roomState.sabotage_end - serverNow));
-                sabAlert = `<span style="color:#f85149;font-weight:bold;">REACTOR: ${left}s!</span>`;
-            } else if (roomState.sabotage === "lights") {
-                sabAlert = `<span style="color:#eab308;font-weight:bold;">LIGHTS OUT!</span>`;
-            }
-
-            document.getElementById("au-hud").innerHTML = `
-                <span>Room: <strong>${roomState.code}</strong> (${Object.keys(roomState.players).length})</span>
-                <span>Role: ${roleText} ${!me.alive ? "(GHOST)" : ""}</span>
-                ${sabAlert}
-                <span>Tasks: <strong>${roomState.tasks_done}/${roomState.tasks_goal}</strong></span>
-            `;
-
-            const actions = document.getElementById("au-actions");
-            actions.innerHTML = "";
-
-            if (roomState.phase === "lobby" || roomState.phase === "gameover") {
-                if (roomState.host === pid) {
-                    const startBtn = document.createElement("button");
-                    startBtn.className = "arc-btn primary";
-                    startBtn.textContent = roomState.phase === "gameover" ? "Play Again" : "Start Match";
-                    startBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "start" });
-                    actions.appendChild(startBtn);
-                } else {
-                    actions.innerHTML = "<span style='font-size:0.85rem;color:#8b949e;'>Waiting for host to start...</span>";
-                }
-            } else if (roomState.phase === "playing" && me.alive) {
-                const nearZone = TASK_ZONES.find(z => Math.hypot(me.x - z.x, me.y - z.y) < 46);
-                if (roomState.sabotage && nearZone) {
-                    if ((roomState.sabotage === "lights" && nearZone.type === "lights") ||
-                        (roomState.sabotage === "reactor" && nearZone.label === "Reactor Core")) {
-                        const fixBtn = document.createElement("button");
-                        fixBtn.className = "arc-btn primary";
-                        fixBtn.textContent = "Repair " + roomState.sabotage.toUpperCase();
-                        fixBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "fix_sabotage" });
-                        actions.appendChild(fixBtn);
-                    }
-                } else if (me.role === "crew" && nearZone) {
-                    const tBtn = document.createElement("button");
-                    tBtn.className = "arc-btn primary";
-                    tBtn.textContent = "Do Task: " + nearZone.label;
-                    tBtn.onclick = () => {
-                        miniTaskOpen = true;
-                        miniTaskProgress = 0;
-                        document.getElementById("au-task-fill").style.width = "0%";
-                        document.getElementById("au-minitask").style.display = "block";
-                    };
-                    actions.appendChild(tBtn);
-                }
-
-                if (me.role === "impostor") {
-                    const cdLeft = Math.max(0, Math.ceil((me.kill_cd || 0) - serverNow));
-                    const victim = Object.values(roomState.players).find(
-                        p => p.id !== pid && p.alive && p.role !== "impostor" && Math.hypot(me.x - p.x, me.y - p.y) < 55
-                    );
-                    const kBtn = document.createElement("button");
-                    kBtn.className = "arc-btn danger";
-                    kBtn.disabled = !victim || cdLeft > 0;
-                    kBtn.textContent = cdLeft > 0 ? `Eliminate (${cdLeft}s)` : (victim ? `Eliminate ${victim.name}` : "Eliminate");
-                    kBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "kill", target: victim.id });
-                    actions.appendChild(kBtn);
-
-                    const nearVentIdx = VENTS.findIndex(v => Math.hypot(me.x - v.x, me.y - v.y) < 40);
-                    if (nearVentIdx !== -1) {
-                        const vBtn = document.createElement("button");
-                        vBtn.className = "arc-btn";
-                        vBtn.textContent = "Vent Jump";
-                        vBtn.onclick = () => {
-                            const nextVent = VENTS[(nearVentIdx + 1) % VENTS.length];
-                            me.x = nextVent.x;
-                            me.y = nextVent.y;
-                        };
-                        actions.appendChild(vBtn);
-                    }
-
-                    if (!roomState.sabotage) {
-                        const sLights = document.createElement("button");
-                        sLights.className = "arc-btn";
-                        sLights.textContent = "Sabotage Lights";
-                        sLights.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "sabotage", sab_type: "lights" });
-                        actions.appendChild(sLights);
-
-                        const sReac = document.createElement("button");
-                        sReac.className = "arc-btn";
-                        sReac.textContent = "Sabotage Reactor";
-                        sReac.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "sabotage", sab_type: "reactor" });
-                        actions.appendChild(sReac);
-                    }
-                }
-
-                const nearBody = (roomState.bodies || []).find(b => Math.hypot(me.x - b.x, me.y - b.y) < 60);
-                if (nearBody) {
-                    const rBtn = document.createElement("button");
-                    rBtn.className = "arc-btn danger";
-                    rBtn.textContent = "REPORT BODY";
-                    rBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "report" });
-                    actions.appendChild(rBtn);
-                }
-
-                if (Math.hypot(me.x - 300, me.y - 190) < 55) {
-                    const mBtn = document.createElement("button");
-                    mBtn.className = "arc-btn primary";
-                    mBtn.textContent = "Emergency Buzzer";
-                    mBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "meeting" });
-                    actions.appendChild(mBtn);
-                }
-            }
-
-            const voteBox = document.getElementById("au-vote-box");
-            voteBox.innerHTML = "";
-            if (roomState.phase === "meeting" && me.alive) {
-                voteBox.innerHTML = "<div style='font-size:0.75rem;color:#d29922;margin-bottom:4px;'>VOTE TO EJECT:</div>";
-                Object.values(roomState.players).filter(p => p.alive).forEach(p => {
-                    const vb = document.createElement("button");
-                    vb.className = "arc-btn";
-                    vb.style.cssText = "padding:3px 7px;font-size:0.75rem;margin:2px;";
-                    vb.textContent = p.name + (me.voted === p.id ? " ✓" : "");
-                    vb.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "vote", vote_for: p.id });
-                    voteBox.appendChild(vb);
-                });
-                const skipBtn = document.createElement("button");
-                skipBtn.className = "arc-btn";
-                skipBtn.style.cssText = "padding:3px 7px;font-size:0.75rem;margin:2px;";
-                skipBtn.textContent = "Skip Vote" + (me.voted === "skip" ? " ✓" : "");
-                skipBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "vote", vote_for: "skip" });
-                voteBox.appendChild(skipBtn);
-            }
-
-            const chatLog = document.getElementById("au-chat-log");
-            chatLog.innerHTML = roomState.chat.map(c => `<div><strong>${c.sender}:</strong> ${c.text}</div>`).join("");
-            chatLog.scrollTop = chatLog.scrollHeight;
-
-            const cv = document.getElementById("au-cv");
-            if (!cv) return;
-            const ctx = cv.getContext("2d");
-
-            ctx.fillStyle = "#090d16";
-            ctx.fillRect(0, 0, 600, 400);
-            ctx.strokeStyle = "#161b22";
-            for (let gx = 0; gx < 600; gx += 30) {
-                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 400); ctx.stroke();
-            }
-            for (let gy = 0; gy < 400; gy += 30) {
-                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(600, gy); ctx.stroke();
-            }
-
-            ctx.strokeStyle = "#475569";
-            ctx.lineWidth = 4;
-            ctx.strokeRect(14, 14, 572, 372);
-            ctx.lineWidth = 1;
-            ctx.fillStyle = "#334155";
-            WALLS.forEach(w => ctx.fillRect(w.x, w.y, w.w, w.h));
-
-            ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
-            ctx.font = "bold 11px sans-serif";
-            ctx.textAlign = "center";
-            ROOM_LABELS.forEach(r => ctx.fillText(r.name, r.x, r.y));
-
-            ctx.fillStyle = "#1e293b";
-            ctx.beginPath(); ctx.arc(300, 190, 26, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#ef4444";
-            ctx.beginPath(); ctx.arc(300, 190, 9, 0, Math.PI * 2); ctx.fill();
-
-            VENTS.forEach(v => {
-                ctx.fillStyle = "#1e293b";
-                ctx.fillRect(v.x - 12, v.y - 9, 24, 18);
-                ctx.strokeStyle = "#64748b";
-                ctx.strokeRect(v.x - 12, v.y - 9, 24, 18);
-            });
-
-            TASK_ZONES.forEach(z => {
-                const isSabTarget = (roomState.sabotage === "lights" && z.type === "lights") ||
-                                    (roomState.sabotage === "reactor" && z.label === "Reactor Core");
-                ctx.fillStyle = isSabTarget ? "#ef4444" : "#eab308";
-                ctx.fillRect(z.x - 13, z.y - 13, 26, 26);
-                ctx.fillStyle = "#e2e8f0";
-                ctx.font = "10px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(z.label, z.x, z.y + 24);
-            });
-
-            (roomState.bodies || []).forEach(b => {
-                ctx.fillStyle = b.color;
-                ctx.fillRect(b.x - 13, b.y, 26, 12);
-                ctx.fillStyle = "#f8fafc";
-                ctx.fillRect(b.x - 3, b.y - 5, 6, 7);
-            });
-
-            Object.values(roomState.players).forEach(p => {
-                if (!p.alive && me.alive) return;
-                ctx.globalAlpha = p.alive ? 1 : 0.4;
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x - 15, p.y - 10, 5, 18);
-                ctx.fillRect(p.x - 11, p.y - 15, 22, 27);
-                ctx.fillStyle = "#bae6fd";
-                ctx.fillRect(p.x - 3, p.y - 10, 14, 7);
-                ctx.fillStyle = (me.role === "impostor" && p.role === "impostor") ? "#f85149" : "#ffffff";
-                ctx.font = "bold 11px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(p.name, p.x, p.y - 21);
-                ctx.globalAlpha = 1;
-            });
-
-            if (roomState.phase === "playing" && roomState.sabotage === "lights" && me.alive && me.role === "crew") {
-                const grad = ctx.createRadialGradient(me.x, me.y, 45, me.x, me.y, 120);
-                grad.addColorStop(0, "rgba(0,0,0,0)");
-                grad.addColorStop(1, "rgba(0,0,0,0.96)");
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, 600, 400);
-            }
-
-            if (roomState.phase === "gameover") {
-                ctx.fillStyle = "rgba(0,0,0,0.82)";
-                ctx.fillRect(0, 145, 600, 100);
-                ctx.fillStyle = "#facc15";
-                ctx.font = "bold 21px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(roomState.winner, 300, 202);
-            }
-        }
     }
 
     document.addEventListener("DOMContentLoaded", initArcade);

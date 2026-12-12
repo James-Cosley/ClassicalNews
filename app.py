@@ -6,7 +6,9 @@ from flask import Flask, Response, abort, redirect, render_template, request, ur
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "newspaper.json")
-
+@app.route("/secret")
+def secret_page():
+    return render_template("secret.html")
 app = Flask(
     __name__,
     template_folder=os.path.join(BASE_DIR, "templates"),

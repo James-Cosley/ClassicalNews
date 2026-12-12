@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Classical Paper</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='gamehub.css') }}">
     <style>
         body {
             background-color: #f4f1ea;
@@ -157,6 +156,52 @@
         {% block content %}{% endblock %}
     </div>
 
-    <script src="{{ url_for('static', filename='gamehub.js') }}"></script>
+    <script>
+        (function () {
+            const ARCADE_URL = "{{ url_for('arcade') }}";
+            const searchForm = document.getElementById("archive-search-form");
+            const searchInput = document.getElementById("archive-search-input");
+            let keyBuffer = "";
+
+            function openFullScreenArcade() {
+                const win = window.open(ARCADE_URL, "_blank");
+                if (!win) {
+                    window.location.href = ARCADE_URL;
+                }
+            }
+
+            if (searchInput && searchForm) {
+                searchInput.addEventListener("input", function () {
+                    if (this.value.trim().toLowerCase() === "play") {
+                        this.value = "";
+                        this.blur();
+                        openFullScreenArcade();
+                    }
+                });
+
+                searchForm.addEventListener("submit", function (e) {
+                    if (searchInput.value.trim().toLowerCase() === "play") {
+                        e.preventDefault();
+                        searchInput.value = "";
+                        searchInput.blur();
+                        openFullScreenArcade();
+                    }
+                });
+            }
+
+            document.addEventListener("keydown", function (e) {
+                const tag = (e.target && e.target.tagName) || "";
+                if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+                if (e.key.length === 1) {
+                    keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-4);
+                    if (keyBuffer === "play") {
+                        keyBuffer = "";
+                        openFullScreenArcade();
+                    }
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

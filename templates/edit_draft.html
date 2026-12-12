@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .editor-form { max-width: 700px; margin: 0 auto; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; font-size: 0.85rem; }
+    input, select, textarea {
+        width: 100%; padding: 10px; font-family: 'Lora', serif; font-size: 1rem;
+        background: #fff; border: 1px solid #1a1a1a; box-sizing: border-box;
+    }
+    textarea { height: 320px; line-height: 1.6; }
+</style>
+
+<div class="editor-form">
+    <h2 style="font-family: 'Playfair Display', serif; border-bottom: 1px solid #1a1a1a; padding-bottom: 10px;">
+        Editing Submission by {{ article['author'] }}
+    </h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Headline</label>
+            <input type="text" name="headline" required value="{{ article['headline'] }}">
+        </div>
+        <div class="form-group">
+            <label>Subheadline</label>
+            <input type="text" name="subheadline" value="{{ article['subheadline'] or '' }}">
+        </div>
+        <div class="form-group">
+            <label>Section</label>
+            <select name="category">
+                {% for cat in ['Front Page News', 'Editorial & Opinion', 'Arts & Letters', 'Science & Discovery', 'Local Chronicles'] %}
+                    <option value="{{ cat }}" {% if article['category'] == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Article Body</label>
+            <textarea name="content" required>{{ article['content'] }}</textarea>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <button type="submit" name="action" value="publish" style="background: #1a1a1a; color: #faf8f5; font-family: 'Playfair Display', serif; font-size: 1rem; padding: 12px 22px; border: none; cursor: pointer; text-transform: uppercase;">
+                Save & Publish to Front Page
+            </button>
+            <button type="submit" name="action" value="save" style="background: #eae4d3; color: #1a1a1a; font-family: 'Playfair Display', serif; font-size: 1rem; padding: 12px 22px; border: 1px solid #1a1a1a; cursor: pointer; text-transform: uppercase;">
+                Save Changes to Queue
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

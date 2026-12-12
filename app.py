@@ -115,18 +115,22 @@ def mp_create():
         "winner": "",
         "updated": time.time(),
         "tasks_done": 0,
-        "tasks_goal": 5,
+        "tasks_goal": 6,
+        "sabotage": None,
+        "sabotage_end": 0,
+        "bodies": [],
         "chat": [{"sender": "SYSTEM", "text": f"{name} opened room {code}."}],
         "players": {
             pid: {
                 "id": pid,
                 "name": name,
                 "color": CREW_COLORS[0],
-                "x": 250,
-                "y": 175,
+                "x": 300,
+                "y": 190,
                 "role": "crew",
                 "alive": True,
                 "voted": None,
+                "kill_cd": 0,
                 "last_seen": time.time(),
             }
         },
@@ -153,14 +157,15 @@ def mp_join():
             "id": pid,
             "name": name,
             "color": avail[0],
-            "x": 230 + random.randint(-30, 30),
-            "y": 175 + random.randint(-25, 25),
+            "x": 300 + random.randint(-35, 35),
+            "y": 190 + random.randint(-25, 25),
             "role": "crew",
             "alive": room["phase"] == "lobby",
             "voted": None,
+            "kill_cd": 0,
             "last_seen": time.time(),
         }
-        room["chat"].append({"sender": "SYSTEM", "text": f"{name} joined the ship."})
+        room["chat"].append({"sender": "SYSTEM", "text": f"{name} boarded the ship."})
 
     room["updated"] = time.time()
     return jsonify({"ok": True, "room": room, "pid": pid})
@@ -180,9 +185,9 @@ def mp_sync():
     player = room["players"][pid]
     player["last_seen"] = now
 
-    if "x" in data and "y" in data and room["phase"] == "playing" and player["alive"]:
-        player["x"] = max(20, min(480, float(data["x"])))
-        player["y"] = max(20, min(330, float(data["y"])))
+    if "x" in data and "y" in data and room["phase"] == "playing":
+        player["x"] = max(24, min(576, float(data["x"])))
+        player["y"] = max(24, min(376, float(data["y"])))
 
     action = data.get("action")
 
@@ -193,13 +198,17 @@ def mp_sync():
             p_obj["role"] = "impostor" if p_id == imp_id else "crew"
             p_obj["alive"] = True
             p_obj["voted"] = None
-            p_obj["x"] = 250 + random.randint(-35, 35)
-            p_obj["y"] = 175 + random.randint(-25, 25)
+            p_obj["kill_cd"] = now + 8
+            p_obj["x"] = 300 + random.randint(-40, 40)
+            p_obj["y"] = 190 + random.randint(-30, 30)
         room["phase"] = "playing"
         room["winner"] = ""
+        room["sabotage"] = None
+        room["sabotage_end"] = 0
+        room["bodies"] = []
         room["tasks_done"] = 0
         room["tasks_goal"] = max(4, len(pids) * 3)
-        room["chat"].append({"sender": "SYSTEM", "text": "Mission started! Complete tasks or find the Impostor."})
+        room["chat"].append({"sender": "SYSTEM", "text": "Mission started! Complete tasks or eject the Impostor."})
 
     elif action == "task" and room["phase"] == "playing" and player["alive"] and player["role"] == "crew":
         room["tasks_done"] = min(room["tasks_goal"], room["tasks_done"] + 1)
@@ -208,24 +217,46 @@ def mp_sync():
             room["winner"] = "Crewmates Win! All ship tasks completed."
 
     elif action == "kill" and room["phase"] == "playing" and player["alive"] and player["role"] == "impostor":
-        target_id = data.get("target")
-        target = room["players"].get(target_id)
-        if target and target["alive"] and target["role"] != "impostor":
-            target["alive"] = False
-            room["chat"].append({"sender": "ALERT", "text": f"{target['name']} was eliminated!"})
+        if now >= player.get("kill_cd", 0):
+            target_id = data.get("target")
+            target = room["players"].get(target_id)
+            if target and target["alive"] and target["role"] != "impostor":
+                target["alive"] = False
+                player["kill_cd"] = now + 15
+                room["bodies"].append({"x": target["x"], "y": target["y"], "color": target["color"], "name": target["name"]})
+                room["chat"].append({"sender": "ALERT", "text": "A crewmate went silent..."})
 
-    elif action == "meeting" and room["phase"] == "playing" and player["alive"]:
+    elif action == "sabotage" and room["phase"] == "playing" and player["alive"] and player["role"] == "impostor":
+        if not room["sabotage"]:
+            sab_type = data.get("sab_type") or "lights"
+            room["sabotage"] = sab_type
+            room["sabotage_end"] = now + 35
+            label = "LIGHTS OUT (Fix Electrical)" if sab_type == "lights" else "REACTOR MELTDOWN (Fix Reactor)"
+            room["chat"].append({"sender": "SABOTAGE", "text": label})
+
+    elif action == "fix_sabotage" and room["phase"] == "playing" and player["alive"]:
+        if room["sabotage"]:
+            room["sabotage"] = None
+            room["sabotage_end"] = 0
+            room["chat"].append({"sender": "SYSTEM", "text": f"{player['name']} repaired the sabotage!"})
+
+    elif action in ("meeting", "report") and room["phase"] == "playing" and player["alive"]:
         room["phase"] = "meeting"
+        room["sabotage"] = None
+        room["bodies"] = []
         for p_obj in room["players"].values():
             p_obj["voted"] = None
-        room["chat"].append({"sender": "MEETING", "text": f"{player['name']} called an Emergency Meeting!"})
+            p_obj["x"] = 300 + random.randint(-35, 35)
+            p_obj["y"] = 190 + random.randint(-25, 25)
+        banner = f"{player['name']} reported a body!" if action == "report" else f"{player['name']} hit the Emergency Buzzer!"
+        room["chat"].append({"sender": "MEETING", "text": banner})
 
     elif action == "chat":
         msg = (data.get("text") or "").strip()[:140]
         if msg:
             tag = player["name"] if player["alive"] else f"{player['name']} (Ghost)"
             room["chat"].append({"sender": tag, "text": msg})
-            room["chat"] = room["chat"][-30:]
+            room["chat"] = room["chat"][-35:]
 
     elif action == "vote" and room["phase"] == "meeting" and player["alive"]:
         player["voted"] = data.get("vote_for") or "skip"
@@ -242,7 +273,13 @@ def mp_sync():
                 room["chat"].append({"sender": "VOTE", "text": f"{ejected['name']} was ejected ({role_label})."})
             else:
                 room["chat"].append({"sender": "VOTE", "text": "No one was ejected (Skipped)."})
+            for p_obj in room["players"].values():
+                p_obj["kill_cd"] = now + 10
             room["phase"] = "playing"
+
+    if room["phase"] == "playing" and room["sabotage"] == "reactor" and now > room["sabotage_end"]:
+        room["phase"] = "gameover"
+        room["winner"] = "Impostor Wins! Reactor Meltdown."
 
     if room["phase"] in ("playing", "meeting"):
         alive_imps = [p for p in room["players"].values() if p["alive"] and p["role"] == "impostor"]
@@ -254,7 +291,7 @@ def mp_sync():
             room["phase"] = "gameover"
             room["winner"] = "Impostor Wins! Crewmates outnumbered."
 
-    return jsonify({"ok": True, "room": room})
+    return jsonify({"ok": True, "room": room, "server_now": now})
 
 
 @app.route("/")

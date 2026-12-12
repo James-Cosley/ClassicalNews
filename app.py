@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, Response, render_template
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,7 +18,13 @@ def index():
 
 @app.route("/ads.txt")
 def ads_txt():
-    return send_from_directory(BASE_DIR, "ads.txt", mimetype="text/plain")
+    ads_path = os.path.join(BASE_DIR, "ads.txt")
+    if os.path.isfile(ads_path):
+        with open(ads_path, "r", encoding="utf-8") as f:
+            content = f.read()
+    else:
+        content = "google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n"
+    return Response(content, mimetype="text/plain")
 
 
 if __name__ == "__main__":

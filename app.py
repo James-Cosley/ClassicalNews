@@ -6,9 +6,8 @@ from flask import Flask, Response, abort, redirect, render_template, request, ur
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "newspaper.json")
-@app.route("/secret")
-def secret_page():
-    return render_template("secret.html")
+
+# 1. Create the Flask 'app' instance FIRST
 app = Flask(
     __name__,
     template_folder=os.path.join(BASE_DIR, "templates"),
@@ -91,6 +90,7 @@ def save_articles(articles):
         json.dump(articles, f, indent=2, ensure_ascii=False)
 
 
+# 2. Define all @app.route(...) handlers AFTER 'app' is created
 @app.route("/")
 def index():
     articles = load_articles()
@@ -200,6 +200,11 @@ def delete_article(article_id):
     articles = [a for a in load_articles() if a["id"] != article_id]
     save_articles(articles)
     return redirect(url_for("index"))
+
+
+@app.route("/secret")
+def secret_page():
+    return render_template("secret.html")
 
 
 @app.route("/ads.txt")

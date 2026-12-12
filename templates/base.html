@@ -84,4 +84,35 @@
                 <span>{{ today if today else 'ESTABLISHED EDITION' }}</span>
                 <div class="nav-group">
                     {% if session.get('user_id') %}
-                        <span>Welcome, <a href="{{ url_for('profile', username=session['username']) }}" class="author-link">{{ session['username'] }}</a>
+                        <span>Welcome, <a href="{{ url_for('profile', username=session['username']) }}" class="author-link">{{ session['username'] }}</a></span>
+                        <a href="{{ url_for('write') }}" class="nav-link primary">+ WRITE STORY</a>
+                        <a href="{{ url_for('my_submissions') }}" class="nav-link">MY SUBMISSIONS</a>
+                        <a href="{{ url_for('edit_bio') }}" class="nav-link">EDIT BIO</a>
+                        {% if session.get('is_editor') %}
+                            <a href="{{ url_for('desk') }}" class="nav-link">NEWSROOM DESK</a>
+                        {% endif %}
+                        <a href="{{ url_for('logout') }}" class="nav-link">SIGN OUT</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="nav-link">SIGN IN</a>
+                        <a href="{{ url_for('register') }}" class="nav-link primary">REGISTER TO WRITE</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="flash-msg">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% raw %}
+    <!-- PASTE YOUR STEALTH GAME HUB HTML, <style>, AND <script> BLOCK BETWEEN THESE RAW TAGS -->
+    {% endraw %}
+</body>
+</html>

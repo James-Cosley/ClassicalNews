@@ -118,98 +118,24 @@
         }
 
         const NEWSPAPER_URL = "{{ url_for('index') }}";
-
-       const DEFAULT_EMBEDS = [
-            {
-                name: "Space Waves",
-                url: "https://www.crazygames.com/embed/space-waves"
-            },
-            {
-                name: "Papa's Pizzeria",
-                url: "https://www.crazygames.com/embed/papas-pizzeria"
-            },
-            {
-                name: "Papa's Burgeria",
-                url: "https://www.crazygames.com/embed/papas-burgeria"
-            },
-            {
-                name: "Papa's Taco Mia",
-                url: "https://www.crazygames.com/embed/papas-taco-mia"
-            },
-            {
-                name: "Papa's Freezeria",
-                url: "https://www.crazygames.com/embed/papas-freezeria"
-            },
-            {
-                name: "Papa's Pancakeria",
-                url: "https://www.crazygames.com/embed/papas-pancakeria"
-            },
-            {
-                name: "Papa's Wingeria",
-                url: "https://www.crazygames.com/embed/papas-wingeria"
-            },
-            {
-                name: "Papa's Hot Doggeria",
-                url: "https://www.crazygames.com/embed/papas-hot-doggeria"
-            },
-            {
-                name: "Papa's Cupcakeria",
-                url: "https://www.crazygames.com/embed/papas-cupcakeria"
-            },
-            {
-                name: "Papa's Pastaria",
-                url: "https://www.crazygames.com/embed/papas-pastaria"
-            },
-            {
-                name: "Papa's Donuteria",
-                url: "https://www.crazygames.com/embed/papas-donuteria"
-            },
-            {
-                name: "Papa's Cheeseria",
-                url: "https://www.crazygames.com/embed/papas-cheeseria"
-            },
-            {
-                name: "Papa's Bakeria",
-                url: "https://www.crazygames.com/embed/papas-bakeria"
-            },
-            {
-                name: "Papa's Sushiria",
-                url: "https://www.crazygames.com/embed/papas-sushiria"
-            },
-            {
-                name: "Papa's Scooperia",
-                url: "https://www.crazygames.com/embed/papas-scooperia"
-            },
-            {
-                name: "Papa Louie: When Pizzas Attack",
-                url: "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack"
-            },
-            {
-                name: "Papa Louie 2: When Burgers Attack",
-                url: "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack"
-            },
-            {
-                name: "Papa Louie 3: When Sundaes Attack",
-                url: "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack"
-            },
-            {
-                name: "Papas Burgeria",
-                url: "https://html5.gamemonetize.co/uw4s71zy0s3jxo6hckel04mw9rbopba8/"
-            }
-        ];
-
-        let embeds = [...DEFAULT_EMBEDS];
-        try {
-            const saved = JSON.parse(localStorage.getItem("secret_custom_embeds") || "[]");
-            if (Array.isArray(saved)) {
-                embeds = embeds.concat(saved);
-            }
-        } catch (e) {}
-
+        let embeds = [];
         let currentIndex = 0;
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
+
+        function formatNameFromUrl(url) {
+            try {
+                const parsed = new URL(url);
+                const parts = parsed.pathname.split("/").filter(Boolean);
+                const slug = parts[parts.length - 1] || "New Game";
+                return slug
+                    .replace(/-/g, " ")
+                    .replace(/\b\w/g, char => char.toUpperCase());
+            } catch (e) {
+                return "New Game";
+            }
+        }
 
         function renderMenu() {
             selectEl.innerHTML = embeds
@@ -219,9 +145,17 @@
         }
 
         function loadEmbed(index) {
+            if (!embeds.length) return;
             currentIndex = (index + embeds.length) % embeds.length;
             selectEl.value = String(currentIndex);
             frameEl.src = embeds[currentIndex].url;
+        }
+
+        async function initEmbeds() {
+            const res = await fetch("/api/embeds");
+            embeds = await res.json();
+            renderMenu();
+            loadEmbed(0);
         }
 
         document.getElementById("newspaper-btn").addEventListener("click", () => {
@@ -249,8 +183,8 @@
             frameEl.src = currentSrc;
         });
 
-        document.getElementById("add-btn").addEventListener("click", () => {
-            const rawInput = prompt("Paste a link or iframe embed URL (https://...):");
+        document.getElementById("add-btn").addEventListener("click", async () => {
+            const rawInput = prompt("Paste a CrazyGames link or iframe embed URL (https://...):");
             if (!rawInput) return;
 
             const srcMatch = rawInput.match(/src=["']([^"']+)["']/i);
@@ -262,18 +196,21 @@
                 return;
             }
 
-            const title = (prompt("Title:", `Feature ${embeds.length + 1}`) || `Feature ${embeds.length + 1}`).trim();
-            const newEntry = { name: title, url: cleanUrl };
-            embeds.push(newEntry);
+            const autoTitle = formatNameFromUrl(cleanUrl);
+            const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
 
-            try {
-                const saved = JSON.parse(localStorage.getItem("secret_custom_embeds") || "[]");
-                saved.push(newEntry);
-                localStorage.setItem("secret_custom_embeds", JSON.stringify(saved));
-            } catch (e) {}
+            const res = await fetch("/api/embeds", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: title, url: cleanUrl })
+            });
 
-            renderMenu();
-            loadEmbed(embeds.length - 1);
+            if (res.ok) {
+                embeds = await res.json();
+                renderMenu();
+                const newIdx = embeds.findIndex(e => e.url === cleanUrl);
+                loadEmbed(newIdx >= 0 ? newIdx : embeds.length - 1);
+            }
         });
 
         document.getElementById("fs-btn").addEventListener("click", () => {
@@ -283,8 +220,7 @@
             }
         });
 
-        renderMenu();
-        loadEmbed(0);
+        initEmbeds();
     </script>
 </body>
 </html>

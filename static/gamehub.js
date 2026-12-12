@@ -365,7 +365,7 @@
         });
     } catch (e) {}
 
-    let currentGame = CATALOG[1];
+    let currentGame = CATALOG[0];
     let mirrorIndex = 0;
     let cropHeader = true;
     let activeLoop = null;
@@ -564,7 +564,7 @@
             stage.classList.remove("crop-header");
             if (mirrorBtn) mirrorBtn.style.display = "none";
             if (cropBtn) cropBtn.style.display = "none";
-            stage.innerHTML = `<div id="mp-stage" style="width:100%;max-width:860px;padding:16px;display:flex;flex-direction:column;align-items:center;"></div>`;
+            stage.innerHTML = `<div id="mp-stage" style="width:100%;max-width:880px;padding:16px;display:flex;flex-direction:column;align-items:center;"></div>`;
             runAmongUsMP(document.getElementById("mp-stage"));
             return;
         }
@@ -594,43 +594,92 @@
         sessionStorage.setItem("ss_pid", pid);
         let roomCode = "";
         let roomState = null;
+        let serverNow = Date.now() / 1000;
         let keys = {};
+        let miniTaskOpen = false;
+        let miniTaskProgress = 0;
 
         stage.innerHTML = `
-            <div id="au-lobby" style="background:#0d1117;border:1px solid #30363d;padding:20px;border-radius:10px;width:100%;max-width:420px;">
-                <h3 style="margin-top:0;">Among Us: Starship Sabotage (Multiplayer)</h3>
-                <input id="au-name" class="arc-input" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:8px;" value="Crew_${pid.slice(0,3)}" placeholder="Your Name">
-                <button id="au-create" class="arc-btn primary" style="width:100%;margin-bottom:12px;padding:8px;">Create Multiplayer Room</button>
+            <div id="au-lobby" style="background:#0d1117;border:1px solid #30363d;padding:22px;border-radius:12px;width:100%;max-width:440px;">
+                <h2 style="margin-top:0;color:#58a6ff;">Among Us: Starship Sabotage</h2>
+                <p style="font-size:0.85rem;color:#8b949e;margin-top:0;">6-Room Ship • Vents • Sabotage • Fog of War • Body Reports</p>
+                <input id="au-name" class="arc-input" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px;" value="Crew_${pid.slice(0,3)}" placeholder="Enter Crewmate Name">
+                <button id="au-create" class="arc-btn primary" style="width:100%;margin-bottom:12px;padding:9px;font-size:0.9rem;">Create Multiplayer Room</button>
                 <div style="display:flex;gap:8px;">
-                    <input id="au-code-in" class="arc-input" style="flex:1;text-transform:uppercase;padding:8px;" placeholder="4-Letter Room Code">
-                    <button id="au-join" class="arc-btn" style="padding:8px 14px;">Join Room</button>
+                    <input id="au-code-in" class="arc-input" style="flex:1;text-transform:uppercase;padding:9px;" placeholder="4-Letter Room Code">
+                    <button id="au-join" class="arc-btn" style="padding:9px 16px;">Join Room</button>
                 </div>
                 <div id="au-err" style="color:#f85149;font-size:0.85rem;margin-top:8px;"></div>
             </div>
-            <div id="au-arena" style="display:none;width:100%;gap:14px;flex-wrap:wrap;justify-content:center;">
-                <div>
-                    <div id="au-hud" style="display:flex;justify-content:space-between;background:#0d1117;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-size:0.85rem;"></div>
-                    <canvas id="au-cv" class="gh-canvas" width="500" height="350"></canvas>
+
+            <div id="au-arena" style="display:none;width:100%;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">
+                <div style="position:relative;">
+                    <div id="au-hud" style="display:flex;justify-content:space-between;align-items:center;background:#0d1117;border:1px solid #30363d;padding:8px 14px;border-radius:8px;margin-bottom:8px;font-size:0.86rem;"></div>
+                    <canvas id="au-cv" class="gh-canvas" width="600" height="400"></canvas>
+                    <div id="au-minitask" style="display:none;position:absolute;top:110px;left:150px;width:300px;background:#161b22;border:2px solid #58a6ff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.85);">
+                        <div style="font-weight:bold;margin-bottom:8px;">SYSTEM CALIBRATION</div>
+                        <div style="font-size:0.8rem;color:#8b949e;margin-bottom:10px;">Click the button 4 times to stabilize power!</div>
+                        <div id="au-task-bar" style="height:12px;background:#0d1117;border-radius:6px;overflow:hidden;margin-bottom:12px;">
+                            <div id="au-task-fill" style="height:100%;width:0%;background:#22c55e;"></div>
+                        </div>
+                        <button type="button" id="au-task-click" class="arc-btn primary" style="padding:8px 18px;">Calibrate Node</button>
+                        <button type="button" id="au-task-close" class="arc-btn" style="margin-left:6px;">Cancel</button>
+                    </div>
                     <div id="au-actions" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"></div>
                 </div>
-                <div style="width:240px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;display:flex;flex-direction:column;height:410px;">
-                    <div style="font-weight:bold;border-bottom:1px solid #30363d;padding-bottom:6px;margin-bottom:6px;">Comms &amp; Voting</div>
+
+                <div style="width:260px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:10px;display:flex;flex-direction:column;height:460px;">
+                    <div style="font-weight:bold;border-bottom:1px solid #30363d;padding-bottom:6px;margin-bottom:6px;">Ship Comms &amp; Voting</div>
                     <div id="au-vote-box" style="margin-bottom:8px;"></div>
-                    <div id="au-chat-log" style="flex:1;overflow-y:auto;font-size:0.8rem;margin-bottom:8px;"></div>
+                    <div id="au-chat-log" style="flex:1;overflow-y:auto;font-size:0.8rem;margin-bottom:8px;line-height:1.4;"></div>
                     <form id="au-chat-form" style="display:flex;gap:4px;">
-                        <input id="au-chat-in" class="arc-input" style="flex:1;" placeholder="Chat...">
-                        <button type="submit" class="arc-btn">Send</button>
+                        <input id="au-chat-in" class="arc-input" style="flex:1;" placeholder="Discuss suspects...">
+                        <button type="submit" class="arc-btn primary">Send</button>
                     </form>
                 </div>
             </div>
         `;
 
-        const TASK_ZONES = [
-            { x: 70, y: 70, label: "Wiring" },
-            { x: 430, y: 70, label: "Shields" },
-            { x: 70, y: 280, label: "Engine" },
-            { x: 430, y: 280, label: "Nav" }
+        const WALLS = [
+            { x: 185, y: 15, w: 14, h: 115 },
+            { x: 185, y: 270, w: 14, h: 115 },
+            { x: 400, y: 15, w: 14, h: 115 },
+            { x: 400, y: 270, w: 14, h: 115 },
+            { x: 15, y: 193, w: 110, h: 14 },
+            { x: 475, y: 193, w: 110, h: 14 }
         ];
+
+        const ROOM_LABELS = [
+            { x: 95, y: 40, name: "REACTOR" },
+            { x: 300, y: 40, name: "CAFETERIA" },
+            { x: 505, y: 40, name: "WEAPONS" },
+            { x: 95, y: 375, name: "ELECTRICAL" },
+            { x: 300, y: 375, name: "MEDBAY" },
+            { x: 505, y: 375, name: "NAVIGATION" }
+        ];
+
+        const TASK_ZONES = [
+            { x: 65, y: 85, label: "Reactor Core", type: "task" },
+            { x: 535, y: 85, label: "Laser Turret", type: "task" },
+            { x: 65, y: 315, label: "Fix Wiring", type: "lights" },
+            { x: 300, y: 325, label: "MedBay Scan", type: "task" },
+            { x: 535, y: 315, label: "Chart Course", type: "task" }
+        ];
+
+        const VENTS = [
+            { x: 145, y: 60 },
+            { x: 145, y: 340 },
+            { x: 455, y: 340 },
+            { x: 455, y: 60 }
+        ];
+
+        function hitsWall(nx, ny) {
+            const r = 13;
+            return WALLS.some(w =>
+                nx + r > w.x && nx - r < w.x + w.w &&
+                ny + r > w.y && ny - r < w.y + w.h
+            );
+        }
 
         function kd(e) { keys[e.key.toLowerCase()] = true; }
         function ku(e) { keys[e.key.toLowerCase()] = false; }
@@ -649,6 +698,23 @@
             });
             return res.json();
         }
+
+        document.getElementById("au-task-click").addEventListener("click", async () => {
+            miniTaskProgress += 25;
+            document.getElementById("au-task-fill").style.width = miniTaskProgress + "%";
+            if (miniTaskProgress >= 100) {
+                miniTaskOpen = false;
+                miniTaskProgress = 0;
+                document.getElementById("au-minitask").style.display = "none";
+                await api("/api/mp/sync", { code: roomCode, pid, action: "task" });
+            }
+        });
+
+        document.getElementById("au-task-close").addEventListener("click", () => {
+            miniTaskOpen = false;
+            miniTaskProgress = 0;
+            document.getElementById("au-minitask").style.display = "none";
+        });
 
         document.getElementById("au-create").addEventListener("click", async () => {
             const name = document.getElementById("au-name").value.trim() || "Host";
@@ -681,36 +747,56 @@
             activeLoop = setInterval(async () => {
                 if (!roomState || !roomState.players[pid]) return;
                 const me = roomState.players[pid];
-                if (roomState.phase === "playing" && me.alive) {
-                    if (keys["w"] || keys["arrowup"]) me.y = Math.max(25, me.y - 4);
-                    if (keys["s"] || keys["arrowdown"]) me.y = Math.min(325, me.y + 4);
-                    if (keys["a"] || keys["arrowleft"]) me.x = Math.max(25, me.x - 4);
-                    if (keys["d"] || keys["arrowright"]) me.x = Math.min(475, me.x + 4);
+                if (roomState.phase === "playing" && !miniTaskOpen) {
+                    let nx = me.x;
+                    let ny = me.y;
+                    const spd = 5;
+                    if (keys["w"] || keys["arrowup"]) ny -= spd;
+                    if (keys["s"] || keys["arrowdown"]) ny += spd;
+                    if (keys["a"] || keys["arrowleft"]) nx -= spd;
+                    if (keys["d"] || keys["arrowright"]) nx += spd;
+                    nx = Math.max(26, Math.min(574, nx));
+                    ny = Math.max(26, Math.min(374, ny));
+                    if (!me.alive || !hitsWall(nx, me.y)) me.x = nx;
+                    if (!me.alive || !hitsWall(me.x, ny)) me.y = ny;
                 }
                 const res = await api("/api/mp/sync", { code: roomCode, pid, x: me.x, y: me.y });
                 if (res.ok) {
                     roomState = res.room;
+                    serverNow = res.server_now || (Date.now() / 1000);
                     renderArena();
                 }
-            }, 140);
+            }, 110);
         }
 
         function renderArena() {
             const me = roomState.players[pid];
             if (!me) return;
+
             const roleText = roomState.phase === "lobby"
                 ? "LOBBY"
                 : me.role === "impostor"
                     ? "<span style='color:#f85149;font-weight:bold;'>IMPOSTOR</span>"
                     : "<span style='color:#58a6ff;font-weight:bold;'>CREWMATE</span>";
+
+            let sabAlert = "";
+            if (roomState.sabotage === "reactor") {
+                const left = Math.max(0, Math.ceil(roomState.sabotage_end - serverNow));
+                sabAlert = `<span style="color:#f85149;font-weight:bold;">REACTOR: ${left}s!</span>`;
+            } else if (roomState.sabotage === "lights") {
+                sabAlert = `<span style="color:#eab308;font-weight:bold;">LIGHTS OUT!</span>`;
+            }
+
             document.getElementById("au-hud").innerHTML = `
                 <span>Room: <strong>${roomState.code}</strong> (${Object.keys(roomState.players).length})</span>
-                <span>Role: ${roleText}</span>
-                <span>Tasks: ${roomState.tasks_done}/${roomState.tasks_goal}</span>
+                <span>Role: ${roleText} ${!me.alive ? "(GHOST)" : ""}</span>
+                ${sabAlert}
+                <span>Tasks: <strong>${roomState.tasks_done}/${roomState.tasks_goal}</strong></span>
             `;
 
             const actions = document.getElementById("au-actions");
             actions.innerHTML = "";
+
             if (roomState.phase === "lobby" || roomState.phase === "gameover") {
                 if (roomState.host === pid) {
                     const startBtn = document.createElement("button");
@@ -722,31 +808,85 @@
                     actions.innerHTML = "<span style='font-size:0.85rem;color:#8b949e;'>Waiting for host to start...</span>";
                 }
             } else if (roomState.phase === "playing" && me.alive) {
-                const nearTask = TASK_ZONES.find(z => Math.hypot(me.x - z.x, me.y - z.y) < 48);
-                if (me.role === "crew" && nearTask) {
+                const nearZone = TASK_ZONES.find(z => Math.hypot(me.x - z.x, me.y - z.y) < 46);
+                if (roomState.sabotage && nearZone) {
+                    if ((roomState.sabotage === "lights" && nearZone.type === "lights") ||
+                        (roomState.sabotage === "reactor" && nearZone.label === "Reactor Core")) {
+                        const fixBtn = document.createElement("button");
+                        fixBtn.className = "arc-btn primary";
+                        fixBtn.textContent = "Repair " + roomState.sabotage.toUpperCase();
+                        fixBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "fix_sabotage" });
+                        actions.appendChild(fixBtn);
+                    }
+                } else if (me.role === "crew" && nearZone) {
                     const tBtn = document.createElement("button");
                     tBtn.className = "arc-btn primary";
-                    tBtn.textContent = "Do " + nearTask.label + " Task";
-                    tBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "task" });
+                    tBtn.textContent = "Do Task: " + nearZone.label;
+                    tBtn.onclick = () => {
+                        miniTaskOpen = true;
+                        miniTaskProgress = 0;
+                        document.getElementById("au-task-fill").style.width = "0%";
+                        document.getElementById("au-minitask").style.display = "block";
+                    };
                     actions.appendChild(tBtn);
                 }
+
                 if (me.role === "impostor") {
+                    const cdLeft = Math.max(0, Math.ceil((me.kill_cd || 0) - serverNow));
                     const victim = Object.values(roomState.players).find(
                         p => p.id !== pid && p.alive && p.role !== "impostor" && Math.hypot(me.x - p.x, me.y - p.y) < 55
                     );
-                    if (victim) {
-                        const kBtn = document.createElement("button");
-                        kBtn.className = "arc-btn danger";
-                        kBtn.textContent = "Eliminate " + victim.name;
-                        kBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "kill", target: victim.id });
-                        actions.appendChild(kBtn);
+                    const kBtn = document.createElement("button");
+                    kBtn.className = "arc-btn danger";
+                    kBtn.disabled = !victim || cdLeft > 0;
+                    kBtn.textContent = cdLeft > 0 ? `Eliminate (${cdLeft}s)` : (victim ? `Eliminate ${victim.name}` : "Eliminate");
+                    kBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "kill", target: victim.id });
+                    actions.appendChild(kBtn);
+
+                    const nearVentIdx = VENTS.findIndex(v => Math.hypot(me.x - v.x, me.y - v.y) < 40);
+                    if (nearVentIdx !== -1) {
+                        const vBtn = document.createElement("button");
+                        vBtn.className = "arc-btn";
+                        vBtn.textContent = "Vent Jump";
+                        vBtn.onclick = () => {
+                            const nextVent = VENTS[(nearVentIdx + 1) % VENTS.length];
+                            me.x = nextVent.x;
+                            me.y = nextVent.y;
+                        };
+                        actions.appendChild(vBtn);
+                    }
+
+                    if (!roomState.sabotage) {
+                        const sLights = document.createElement("button");
+                        sLights.className = "arc-btn";
+                        sLights.textContent = "Sabotage Lights";
+                        sLights.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "sabotage", sab_type: "lights" });
+                        actions.appendChild(sLights);
+
+                        const sReac = document.createElement("button");
+                        sReac.className = "arc-btn";
+                        sReac.textContent = "Sabotage Reactor";
+                        sReac.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "sabotage", sab_type: "reactor" });
+                        actions.appendChild(sReac);
                     }
                 }
-                const mBtn = document.createElement("button");
-                mBtn.className = "arc-btn";
-                mBtn.textContent = "Emergency Meeting";
-                mBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "meeting" });
-                actions.appendChild(mBtn);
+
+                const nearBody = (roomState.bodies || []).find(b => Math.hypot(me.x - b.x, me.y - b.y) < 60);
+                if (nearBody) {
+                    const rBtn = document.createElement("button");
+                    rBtn.className = "arc-btn danger";
+                    rBtn.textContent = "REPORT BODY";
+                    rBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "report" });
+                    actions.appendChild(rBtn);
+                }
+
+                if (Math.hypot(me.x - 300, me.y - 190) < 55) {
+                    const mBtn = document.createElement("button");
+                    mBtn.className = "arc-btn primary";
+                    mBtn.textContent = "Emergency Buzzer";
+                    mBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "meeting" });
+                    actions.appendChild(mBtn);
+                }
             }
 
             const voteBox = document.getElementById("au-vote-box");
@@ -761,6 +901,12 @@
                     vb.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "vote", vote_for: p.id });
                     voteBox.appendChild(vb);
                 });
+                const skipBtn = document.createElement("button");
+                skipBtn.className = "arc-btn";
+                skipBtn.style.cssText = "padding:3px 7px;font-size:0.75rem;margin:2px;";
+                skipBtn.textContent = "Skip Vote" + (me.voted === "skip" ? " ✓" : "");
+                skipBtn.onclick = () => api("/api/mp/sync", { code: roomCode, pid, action: "vote", vote_for: "skip" });
+                voteBox.appendChild(skipBtn);
             }
 
             const chatLog = document.getElementById("au-chat-log");
@@ -770,41 +916,89 @@
             const cv = document.getElementById("au-cv");
             if (!cv) return;
             const ctx = cv.getContext("2d");
-            ctx.fillStyle = "#030712";
-            ctx.fillRect(0, 0, 500, 350);
-            ctx.strokeStyle = "#30363d";
-            ctx.strokeRect(20, 20, 460, 310);
+
+            ctx.fillStyle = "#090d16";
+            ctx.fillRect(0, 0, 600, 400);
+            ctx.strokeStyle = "#161b22";
+            for (let gx = 0; gx < 600; gx += 30) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 400); ctx.stroke();
+            }
+            for (let gy = 0; gy < 400; gy += 30) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(600, gy); ctx.stroke();
+            }
+
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(14, 14, 572, 372);
+            ctx.lineWidth = 1;
+            ctx.fillStyle = "#334155";
+            WALLS.forEach(w => ctx.fillRect(w.x, w.y, w.w, w.h));
+
+            ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
+            ctx.font = "bold 11px sans-serif";
+            ctx.textAlign = "center";
+            ROOM_LABELS.forEach(r => ctx.fillText(r.name, r.x, r.y));
+
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath(); ctx.arc(300, 190, 26, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ef4444";
+            ctx.beginPath(); ctx.arc(300, 190, 9, 0, Math.PI * 2); ctx.fill();
+
+            VENTS.forEach(v => {
+                ctx.fillStyle = "#1e293b";
+                ctx.fillRect(v.x - 12, v.y - 9, 24, 18);
+                ctx.strokeStyle = "#64748b";
+                ctx.strokeRect(v.x - 12, v.y - 9, 24, 18);
+            });
 
             TASK_ZONES.forEach(z => {
-                ctx.fillStyle = "#eab308";
-                ctx.fillRect(z.x - 14, z.y - 14, 28, 28);
-                ctx.fillStyle = "#fff";
-                ctx.font = "11px sans-serif";
+                const isSabTarget = (roomState.sabotage === "lights" && z.type === "lights") ||
+                                    (roomState.sabotage === "reactor" && z.label === "Reactor Core");
+                ctx.fillStyle = isSabTarget ? "#ef4444" : "#eab308";
+                ctx.fillRect(z.x - 13, z.y - 13, 26, 26);
+                ctx.fillStyle = "#e2e8f0";
+                ctx.font = "10px sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText(z.label, z.x, z.y + 26);
+                ctx.fillText(z.label, z.x, z.y + 24);
+            });
+
+            (roomState.bodies || []).forEach(b => {
+                ctx.fillStyle = b.color;
+                ctx.fillRect(b.x - 13, b.y, 26, 12);
+                ctx.fillStyle = "#f8fafc";
+                ctx.fillRect(b.x - 3, b.y - 5, 6, 7);
             });
 
             Object.values(roomState.players).forEach(p => {
-                if (!p.alive && p.id !== pid) return;
+                if (!p.alive && me.alive) return;
                 ctx.globalAlpha = p.alive ? 1 : 0.4;
                 ctx.fillStyle = p.color;
-                ctx.fillRect(p.x - 12, p.y - 15, 24, 28);
+                ctx.fillRect(p.x - 15, p.y - 10, 5, 18);
+                ctx.fillRect(p.x - 11, p.y - 15, 22, 27);
                 ctx.fillStyle = "#bae6fd";
-                ctx.fillRect(p.x - 4, p.y - 9, 14, 7);
-                ctx.fillStyle = "#fff";
+                ctx.fillRect(p.x - 3, p.y - 10, 14, 7);
+                ctx.fillStyle = (me.role === "impostor" && p.role === "impostor") ? "#f85149" : "#ffffff";
                 ctx.font = "bold 11px sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText(p.name, p.x, p.y - 20);
+                ctx.fillText(p.name, p.x, p.y - 21);
                 ctx.globalAlpha = 1;
             });
 
+            if (roomState.phase === "playing" && roomState.sabotage === "lights" && me.alive && me.role === "crew") {
+                const grad = ctx.createRadialGradient(me.x, me.y, 45, me.x, me.y, 120);
+                grad.addColorStop(0, "rgba(0,0,0,0)");
+                grad.addColorStop(1, "rgba(0,0,0,0.96)");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 600, 400);
+            }
+
             if (roomState.phase === "gameover") {
-                ctx.fillStyle = "rgba(0,0,0,0.8)";
-                ctx.fillRect(0, 125, 500, 90);
+                ctx.fillStyle = "rgba(0,0,0,0.82)";
+                ctx.fillRect(0, 145, 600, 100);
                 ctx.fillStyle = "#facc15";
-                ctx.font = "bold 19px sans-serif";
+                ctx.font = "bold 21px sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText(roomState.winner, 250, 178);
+                ctx.fillText(roomState.winner, 300, 202);
             }
         }
     }

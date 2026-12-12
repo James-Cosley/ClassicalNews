@@ -1,11 +1,12 @@
 from datetime import datetime
 from functools import wraps
+import os
 import sqlite3
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
-app.secret_key = "change-this-to-a-random-secret-key"
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-to-a-random-secret-key")
 DB_NAME = "newspaper.db"
 
 
@@ -47,6 +48,10 @@ def init_db():
                 FOREIGN KEY (user_id) REFERENCES users (id)
             )
         """)
+
+
+# Run on startup so Gunicorn/production servers always initialize tables
+init_db()
 
 
 def get_db_connection():
@@ -92,6 +97,10 @@ def register():
         username = request.form["username"].strip()
         password = request.form["password"]
         bio = request.form.get("bio", "").strip()
+
+        if not username or not password:
+            flash("Username and password are required.")
+            return redirect(url_for("register"))
 
         conn = get_db_connection()
         existing_user = conn.execute(
@@ -193,10 +202,10 @@ def edit_bio():
 @login_required
 def write():
     if request.method == "POST":
-        headline = request.form["headline"]
-        subheadline = request.form["subheadline"]
+        headline = request.form["headline"].strip()
+        subheadline = request.form.get("subheadline", "").strip()
         category = request.form["category"]
-        content = request.form["content"]
+        content = request.form["content"].strip()
         date_published = datetime.now().strftime("%B %d, %Y")
         status = "published" if session.get("is_editor") else "pending"
 
@@ -258,10 +267,10 @@ def edit_draft(article_id):
         return redirect(url_for("desk"))
 
     if request.method == "POST":
-        headline = request.form["headline"]
-        subheadline = request.form["subheadline"]
+        headline = request.form["headline"].strip()
+        subheadline = request.form.get("subheadline", "").strip()
         category = request.form["category"]
-        content = request.form["content"]
+        content = request.form["content"].strip()
         action = request.form.get("action")
 
         if action == "publish":
@@ -375,5 +384,4 @@ def delete_comment(comment_id, article_id):
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)

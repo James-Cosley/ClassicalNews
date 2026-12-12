@@ -156,21 +156,29 @@
         {% block content %}{% endblock %}
     </div>
 
+    {% raw %}
+    <!-- PASTE YOUR STEALTH GAME HUB HTML, <style>, AND <script> BLOCK HERE -->
+    {% endraw %}
+
     <script>
         (function () {
             const searchForm = document.getElementById("archive-search-form");
             const searchInput = document.getElementById("archive-search-input");
 
             function launchGameHubFromSearch() {
-                if (typeof openGameHub === "function") {
-                    openGameHub();
+                if (typeof window.openGameHub === "function") {
+                    window.openGameHub();
                     return true;
                 }
                 const overlay = document.getElementById("news-game-overlay");
                 if (overlay) {
+                    overlay.classList.add("open", "active");
                     overlay.style.display = "flex";
+                    overlay.style.visibility = "visible";
+                    overlay.style.opacity = "1";
                     return true;
                 }
+                alert("Game Hub code is not pasted into base.html yet! Paste your Stealth Game Hub snippet inside the {% raw %} block in templates/base.html.");
                 return false;
             }
 
@@ -194,9 +202,5 @@
             }
         })();
     </script>
-
-    {% raw %}
-    <!-- PASTE YOUR STEALTH GAME HUB HTML, <style>, AND <script> BLOCK HERE -->
-    {% endraw %}
 </body>
 </html>

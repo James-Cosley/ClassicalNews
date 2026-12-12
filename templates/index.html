@@ -1,72 +1,41 @@
-{% extends 'base.html' %}
-
-{% block content %}
-<style>
-    .newspaper-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 25px;
-    }
-    .article-card { border-bottom: 1px solid #ccc; padding-bottom: 15px; }
-    .article-card.lead-story {
-        grid-column: 1 / -1;
-        border-bottom: 2px solid #1a1a1a;
-        padding-bottom: 25px;
-        margin-bottom: 10px;
-    }
-    .category { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: bold; color: #555; }
-    .headline { font-family: 'Playfair Display', serif; margin: 5px 0; line-height: 1.15; }
-    .lead-story .headline { font-size: 2.6rem; }
-    .headline a { text-decoration: none; color: #1a1a1a; }
-    .headline a:hover { text-decoration: underline; }
-    .byline { font-style: italic; font-size: 0.85rem; color: #444; margin-bottom: 10px; }
-    .excerpt { font-size: 0.95rem; line-height: 1.6; text-align: justify; }
-    .lead-story .excerpt { column-count: 2; column-gap: 30px; }
-    .search-banner {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid #1a1a1a;
-        padding-bottom: 10px;
-        margin-bottom: 20px;
-        font-size: 0.95rem;
-    }
-</style>
-
-{% if search_query %}
-<div class="search-banner">
-    <span>Showing <strong>{{ articles|length }}</strong> archive result{{ '' if articles|length == 1 else 's' }} for <em>"{{ search_query }}"</em></span>
-    <a href="{{ url_for('index') }}" class="nav-link">CLEAR SEARCH</a>
-</div>
-{% endif %}
-
-{% if articles %}
-<div class="newspaper-grid">
-    {% for article in articles %}
-    <article class="article-card {% if loop.first and not search_query %}lead-story{% endif %}">
-        <div class="category">{{ article['category'] }}</div>
-        <h2 class="headline"><a href="{{ url_for('article', article_id=article['id']) }}">{{ article['headline'] }}</a></h2>
-        {% if article['subheadline'] %}
-            <p style="font-style: italic; margin: 4px 0;">{{ article['subheadline'] }}</p>
-        {% endif %}
-        <div class="byline">
-            By <a href="{{ url_for('profile', username=article['author']) }}" class="author-link">{{ article['author'] }}</a> | {{ article['date_published'] }}
-        </div>
-        <div class="excerpt">
-            {{ article['content'][:450] }}{% if article['content']|length > 450 %}...{% endif %}
-        </div>
-    </article>
-    {% endfor %}
-</div>
-{% else %}
-<div style="text-align: center; padding: 50px 0;">
-    {% if search_query %}
-        <h2>No Matching Dispatches Found</h2>
-        <p>No published articles matched <strong>"{{ search_query }}"</strong>. <a href="{{ url_for('index') }}" class="author-link">Return to the front page</a>.</p>
-    {% else %}
-        <h2>The Presses Are Quiet</h2>
-        <p>No published editions yet. Register as the first user to claim the Editor-in-Chief desk.</p>
-    {% endif %}
-</div>
-{% endif %}
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0d1117;
+            color: #f0f6fc;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+        }
+        h1 { margin-bottom: 8px; font-size: 2rem; }
+        p { color: #8b949e; margin-bottom: 24px; max-width: 460px; }
+        .launch-btn {
+            background: #1f6feb;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: 1px solid #388bfd;
+        }
+        .launch-btn:hover { background: #388bfd; }
+    </style>
+</head>
+<body>
+    <h1>Self-Hosted Arcade</h1>
+    <p>All 250 games run locally from your own server with favorites, history, and zero external ads.</p>
+    <a href="/arcade" class="launch-btn">Launch Arcade (250 Games)</a>
+</body>
+</html>

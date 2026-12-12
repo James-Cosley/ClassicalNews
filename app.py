@@ -81,13 +81,26 @@ def editor_required(f):
 
 @app.route("/")
 def index():
+    query = request.args.get("q", "").strip()
     conn = get_db_connection()
-    articles = conn.execute(
-        "SELECT * FROM articles WHERE status = 'published' ORDER BY id DESC"
-    ).fetchall()
+
+    if query:
+        like_term = f"%{query}%"
+        articles = conn.execute(
+            """SELECT * FROM articles
+               WHERE status = 'published'
+                 AND (headline LIKE ? OR subheadline LIKE ? OR content LIKE ? OR author LIKE ? OR category LIKE ?)
+               ORDER BY id DESC""",
+            (like_term, like_term, like_term, like_term, like_term),
+        ).fetchall()
+    else:
+        articles = conn.execute(
+            "SELECT * FROM articles WHERE status = 'published' ORDER BY id DESC"
+        ).fetchall()
+
     conn.close()
     today = datetime.now().strftime("%A, %B %d, %Y").upper()
-    return render_template("index.html", articles=articles, today=today)
+    return render_template("index.html", articles=articles, today=today, search_query=query)
 
 
 @app.route("/register", methods=("GET", "POST"))

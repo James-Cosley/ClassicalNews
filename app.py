@@ -6,6 +6,7 @@ from flask import Flask, Response, jsonify, render_template, request, redirect, 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "newspaper.json")
+GAMES_FILE = os.path.join(BASE_DIR, "games.json")
 
 app = Flask(
     __name__,
@@ -46,6 +47,27 @@ DEFAULT_ARTICLES = [
     },
 ]
 
+DEFAULT_EMBEDS = [
+    {"name": "Space Waves", "url": "https://www.crazygames.com/embed/space-waves"},
+    {"name": "Papa's Pizzeria", "url": "https://www.crazygames.com/embed/papas-pizzeria"},
+    {"name": "Papa's Burgeria", "url": "https://www.crazygames.com/embed/papas-burgeria"},
+    {"name": "Papa's Taco Mia", "url": "https://www.crazygames.com/embed/papas-taco-mia"},
+    {"name": "Papa's Freezeria", "url": "https://www.crazygames.com/embed/papas-freezeria"},
+    {"name": "Papa's Pancakeria", "url": "https://www.crazygames.com/embed/papas-pancakeria"},
+    {"name": "Papa's Wingeria", "url": "https://www.crazygames.com/embed/papas-wingeria"},
+    {"name": "Papa's Hot Doggeria", "url": "https://www.crazygames.com/embed/papas-hot-doggeria"},
+    {"name": "Papa's Cupcakeria", "url": "https://www.crazygames.com/embed/papas-cupcakeria"},
+    {"name": "Papa's Pastaria", "url": "https://www.crazygames.com/embed/papas-pastaria"},
+    {"name": "Papa's Donuteria", "url": "https://www.crazygames.com/embed/papas-donuteria"},
+    {"name": "Papa's Cheeseria", "url": "https://www.crazygames.com/embed/papas-cheeseria"},
+    {"name": "Papa's Bakeria", "url": "https://www.crazygames.com/embed/papas-bakeria"},
+    {"name": "Papa's Sushiria", "url": "https://www.crazygames.com/embed/papas-sushiria"},
+    {"name": "Papa's Scooperia", "url": "https://www.crazygames.com/embed/papas-scooperia"},
+    {"name": "Papa Louie When Pizzas Attack", "url": "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack"},
+    {"name": "Papa Louie 2 When Burgers Attack", "url": "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack"},
+    {"name": "Papa Louie 3 When Sundaes Attack", "url": "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack"},
+]
+
 
 def load_articles():
     if not os.path.isfile(DATA_FILE):
@@ -64,7 +86,23 @@ def save_articles(articles):
         json.dump(articles, f, indent=2, ensure_ascii=False)
 
 
-# Single root route: URL stays strictly at "/"
+def load_embeds():
+    if not os.path.isfile(GAMES_FILE):
+        save_embeds(DEFAULT_EMBEDS)
+        return list(DEFAULT_EMBEDS)
+    try:
+        with open(GAMES_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else list(DEFAULT_EMBEDS)
+    except Exception:
+        return list(DEFAULT_EMBEDS)
+
+
+def save_embeds(embeds):
+    with open(GAMES_FILE, "w", encoding="utf-8") as f:
+        json.dump(embeds, f, indent=2, ensure_ascii=False)
+
+
 @app.route("/")
 def index():
     articles = load_articles()
@@ -84,7 +122,6 @@ def index():
     )
 
 
-# Background API endpoints (called via JS fetch so the URL bar never changes)
 @app.route("/api/articles", methods=["GET"])
 def api_get_articles():
     return jsonify(load_articles())
@@ -157,9 +194,29 @@ def api_delete_article(article_id):
     return jsonify({"articles": articles})
 
 
+@app.route("/api/embeds", methods=["GET"])
+def api_get_embeds():
+    return jsonify(load_embeds())
+
+
+@app.route("/api/embeds", methods=["POST"])
+def api_add_embed():
+    data = request.get_json(silent=True) or {}
+    name = data.get("name", "").strip()
+    url = data.get("url", "").strip()
+    if not name or not url.startswith("http"):
+        return jsonify({"error": "Valid name and URL required"}), 400
+
+    embeds = load_embeds()
+    if not any(e["url"] == url for e in embeds):
+        embeds.append({"name": name, "url": url})
+        save_embeds(embeds)
+
+    return jsonify(embeds)
+
+
 @app.route("/api/hope-view", methods=["GET"])
 def api_hope_fragment():
-    # Serves the HTML of hope.html in the background without navigating to /hope
     return render_template("hope.html")
 
 
@@ -174,7 +231,6 @@ def ads_txt():
     return Response(content, mimetype="text/plain")
 
 
-# Catch-all so any manual sub-path automatically resets to "/"
 @app.route("/<path:subpath>")
 def catch_all(subpath):
     return redirect(url_for("index"))

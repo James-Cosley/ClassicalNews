@@ -50,7 +50,6 @@ def init_db():
         """)
 
 
-# Run on startup so Gunicorn/production servers always initialize tables
 init_db()
 
 

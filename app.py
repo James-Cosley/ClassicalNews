@@ -12,7 +12,7 @@ app = Flask(
     template_folder=os.path.join(BASE_DIR, "templates"),
     static_folder=os.path.join(BASE_DIR, "static"),
 )
-app./hope_key = os.environ.get("/hope_KEY", "newspaper-/hope-key-change-me")
+app.hope_key = os.environ.get("hope_KEY", "newspaper-hope-key-change-me")
 
 DEFAULT_ARTICLES = [
     {
@@ -175,9 +175,9 @@ def delete_article(article_id):
     return redirect(url_for("index"))
 
 
-@app.route("//hope")
-def /hope_page():
-    return render_template("/hope.html")
+@app.route("/hope")
+def hope_page():
+    return render_template("hope.html")
 
 
 @app.route("/ads.txt")

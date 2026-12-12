@@ -22,12 +22,28 @@
     .byline { font-style: italic; font-size: 0.85rem; color: #444; margin-bottom: 10px; }
     .excerpt { font-size: 0.95rem; line-height: 1.6; text-align: justify; }
     .lead-story .excerpt { column-count: 2; column-gap: 30px; }
+    .search-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #1a1a1a;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+    }
 </style>
+
+{% if search_query %}
+<div class="search-banner">
+    <span>Showing <strong>{{ articles|length }}</strong> archive result{{ '' if articles|length == 1 else 's' }} for <em>"{{ search_query }}"</em></span>
+    <a href="{{ url_for('index') }}" class="nav-link">CLEAR SEARCH</a>
+</div>
+{% endif %}
 
 {% if articles %}
 <div class="newspaper-grid">
     {% for article in articles %}
-    <article class="article-card {% if loop.first %}lead-story{% endif %}">
+    <article class="article-card {% if loop.first and not search_query %}lead-story{% endif %}">
         <div class="category">{{ article['category'] }}</div>
         <h2 class="headline"><a href="{{ url_for('article', article_id=article['id']) }}">{{ article['headline'] }}</a></h2>
         {% if article['subheadline'] %}
@@ -44,8 +60,13 @@
 </div>
 {% else %}
 <div style="text-align: center; padding: 50px 0;">
-    <h2>The Presses Are Quiet</h2>
-    <p>No published editions yet. Register as the first user to claim the Editor-in-Chief desk.</p>
+    {% if search_query %}
+        <h2>No Matching Dispatches Found</h2>
+        <p>No published articles matched <strong>"{{ search_query }}"</strong>. <a href="{{ url_for('index') }}" class="author-link">Return to the front page</a>.</p>
+    {% else %}
+        <h2>The Presses Are Quiet</h2>
+        <p>No published editions yet. Register as the first user to claim the Editor-in-Chief desk.</p>
+    {% endif %}
 </div>
 {% endif %}
 {% endblock %}

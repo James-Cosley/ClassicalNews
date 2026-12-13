@@ -142,6 +142,7 @@ DEFAULT_POLL = {
 }
 
 BASE_EMBEDS = [
+    {"name": "Among Us Online", "url": "https://amongus-online.net/game/amongus", "thumb": "https://amongus-online.net/favicon.ico"},
     {"name": "Imposter Online", "url": "https://imposter.app/online/", "thumb": "https://imposter.app/favicon.ico"},
     {"name": "Basket Random", "url": "https://www.twoplayergames.org/embed/basket-random", "thumb": "https://images.twoplayergames.org/files/games/other/Basket_Random/Basket_Random.jpg"},
     {"name": "Soccer Random", "url": "https://www.twoplayergames.org/embed/soccer-random", "thumb": "https://images.twoplayergames.org/files/games/other/Soccer_Random/Soccer_Random.jpg"},
@@ -169,8 +170,7 @@ BASE_EMBEDS = [
 ]
 
 
-def fetch_ad_eligible_games(limit=500):
-    feed_url = f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"
+def fetch_feed_query(feed_url):
     req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
     results = []
     try:
@@ -185,16 +185,36 @@ def fetch_ad_eligible_games(limit=500):
                         results.append({"name": title, "url": embed_url, "thumb": thumb_url})
     except Exception:
         pass
-    return results[:limit]
+    return results
+
+
+def fetch_ad_eligible_games(limit=1000):
+    results = []
+    # Fetch targeted GTA New York & GTA-style browser games first so they sit near the top
+    for keyword in ("gta new york", "gta 6", "gta"):
+        results.extend(
+            fetch_feed_query(
+                f"https://gamemonetize.com/feed.php?format=0&num=40&type=html5&name={urllib.parse.quote(keyword)}"
+            )
+        )
+    # Fetch 1,000+ general HTML5 games across pages/categories
+    results.extend(fetch_feed_query(f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"))
+    for cat in ("Action", "Racing", "Shooting", "Arcade", "Sports"):
+        results.extend(
+            fetch_feed_query(f"https://gamemonetize.com/feed.php?format=0&num=200&type=html5&category={cat}")
+        )
+    return results
 
 
 def build_initial_embeds():
     embeds = list(BASE_EMBEDS)
     seen_urls = {e["url"] for e in embeds}
-    for game in fetch_ad_eligible_games(500):
+    for game in fetch_ad_eligible_games(1000):
         if game["url"] not in seen_urls:
             embeds.append(game)
             seen_urls.add(game["url"])
+        if len(embeds) >= 1050:
+            break
     return embeds
 
 
@@ -239,7 +259,23 @@ def load_embeds():
     try:
         with open(GAMES_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, list) else build_initial_embeds()
+            if isinstance(data, list):
+                # Automatically top up if games.json still has fewer than 900 games
+                if len(data) < 900:
+                    seen_urls = {e["url"] for e in data}
+                    for pinned in BASE_EMBEDS:
+                        if pinned["url"] not in seen_urls:
+                            data.insert(0, pinned)
+                            seen_urls.add(pinned["url"])
+                    for game in fetch_ad_eligible_games(1000):
+                        if game["url"] not in seen_urls:
+                            data.append(game)
+                            seen_urls.add(game["url"])
+                        if len(data) >= 1050:
+                            break
+                    save_embeds(data)
+                return data
+            return build_initial_embeds()
     except Exception:
         return build_initial_embeds()
 

@@ -173,13 +173,13 @@ BASE_EMBEDS = [
 ]
 
 
-def fetch_ad_eligible_games(limit=200):
-    """Fetches up to 200 authorized HTML5 games + thumbnails from the public GameMonetize catalog feed."""
+def fetch_ad_eligible_games(limit=500):
+    """Fetches up to 500 authorized HTML5 games + thumbnails from the public GameMonetize catalog feed."""
     feed_url = f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"
     req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
     results = []
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
             if isinstance(raw, list):
                 for item in raw:
@@ -200,7 +200,7 @@ def fetch_ad_eligible_games(limit=200):
 def build_initial_embeds():
     embeds = list(BASE_EMBEDS)
     seen_urls = {e["url"] for e in embeds}
-    for game in fetch_ad_eligible_games(200):
+    for game in fetch_ad_eligible_games(500):
         if game["url"] not in seen_urls:
             embeds.append(game)
             seen_urls.add(game["url"])
@@ -360,7 +360,7 @@ def api_add_embed():
 def api_sync_catalog():
     embeds = load_embeds()
     seen_urls = {e["url"] for e in embeds}
-    for game in fetch_ad_eligible_games(200):
+    for game in fetch_ad_eligible_games(500):
         if game["url"] not in seen_urls:
             embeds.append(game)
             seen_urls.add(game["url"])

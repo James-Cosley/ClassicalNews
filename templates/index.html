@@ -10,21 +10,51 @@
          crossorigin="anonymous"></script>
 
     <style>
+        :root {
+            --bg: #0d1117;
+            --card: #161b22;
+            --border: #30363d;
+            --text: #f0f6fc;
+            --muted: #8b949e;
+            --accent: #58a6ff;
+            --btn-bg: #21262d;
+        }
+        body.sepia-theme {
+            --bg: #f4ecd8;
+            --card: #fbf6ea;
+            --border: #d5c7a9;
+            --text: #2b2418;
+            --muted: #6e624d;
+            --accent: #1d4ed8;
+            --btn-bg: #ebe0c7;
+        }
         * { box-sizing: border-box; }
         body {
             margin: 0;
             min-height: 100vh;
-            background: #0d1117;
-            color: #f0f6fc;
+            background: var(--bg);
+            color: var(--text);
             font-family: system-ui, -apple-system, sans-serif;
             padding: 16px;
+            transition: background 0.2s ease, color 0.2s ease;
         }
         .view { display: none; width: 100%; }
         .view.active { display: flex; flex-direction: column; align-items: center; }
 
+        .newspaper-layout {
+            width: 100%;
+            max-width: 1140px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 16px;
+            align-items: start;
+        }
+        @media (max-width: 920px) {
+            .newspaper-layout { grid-template-columns: 1fr; }
+        }
         .container {
             width: 100%;
-            max-width: 900px;
+            max-width: 1140px;
         }
         .toolbar {
             width: 100%;
@@ -35,15 +65,15 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 14px;
-            background: #161b22;
-            border: 1px solid #30363d;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 8px;
             padding: 10px 14px;
         }
         #view-newspaper .toolbar,
         #view-article .toolbar,
         #view-policy .toolbar {
-            max-width: 900px;
+            max-width: 1140px;
         }
         .toolbar-group {
             display: flex;
@@ -52,9 +82,9 @@
             gap: 8px;
         }
         .btn {
-            background: #21262d;
-            color: #f0f6fc;
-            border: 1px solid #30363d;
+            background: var(--btn-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
             border-radius: 6px;
             padding: 6px 12px;
             font-size: 0.85rem;
@@ -62,16 +92,15 @@
             cursor: pointer;
             white-space: nowrap;
         }
-        .btn:hover { background: #30363d; }
-        .btn.primary { background: #1f6feb; border-color: #388bfd; }
-        .btn.primary:hover { background: #388bfd; }
-        .btn.danger { background: #da3633; border-color: #f85149; }
-        .btn.active-cat { background: #1f6feb; border-color: #388bfd; }
+        .btn:hover { opacity: 0.88; }
+        .btn.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
+        .btn.danger { background: #da3633; border-color: #f85149; color: #fff; }
+        .btn.active-cat { background: #1f6feb; border-color: #388bfd; color: #fff; }
 
         .select {
-            background: #0d1117;
-            color: #f0f6fc;
-            border: 1px solid #30363d;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
             border-radius: 6px;
             padding: 6px 10px;
             font-size: 0.85rem;
@@ -79,16 +108,16 @@
             max-width: 240px;
         }
         .card {
-            background: #161b22;
-            border: 1px solid #30363d;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 20px;
+            padding: 18px;
             margin-bottom: 14px;
         }
-        .meta { color: #8b949e; font-size: 0.85rem; margin-bottom: 8px; }
+        .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
         .badge {
-            background: #1f6feb33;
-            color: #58a6ff;
+            background: #1f6feb28;
+            color: var(--accent);
             border: 1px solid #1f6feb;
             padding: 2px 8px;
             border-radius: 12px;
@@ -96,9 +125,9 @@
             font-weight: 600;
         }
         input, textarea {
-            background: #0d1117;
-            color: #f0f6fc;
-            border: 1px solid #30363d;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
             border-radius: 6px;
             padding: 8px 10px;
             font-family: inherit;
@@ -110,7 +139,90 @@
             gap: 10px;
         }
 
-        /* Server Switcher Bar */
+        /* Breaking News Ticker */
+        .ticker-wrap {
+            width: 100%;
+            max-width: 1140px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+        }
+        .ticker-label {
+            background: #da3633;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .ticker-text {
+            font-size: 0.88rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Daily 5-Letter Word Puzzle */
+        .wordle-grid {
+            display: grid;
+            grid-template-rows: repeat(5, 36px);
+            gap: 5px;
+            margin: 10px 0;
+        }
+        .wordle-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+        .wordle-cell {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+        }
+        .wordle-cell.correct { background: #238636; color: #fff; border-color: #2ea043; }
+        .wordle-cell.present { background: #9e6a03; color: #fff; border-color: #d29922; }
+        .wordle-cell.absent { background: #30363d; color: #8b949e; }
+
+        /* Poll Bars */
+        .poll-opt {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .poll-bar-fill {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            background: #1f6feb33;
+            z-index: 0;
+        }
+        .poll-opt-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Arcade Server Switcher & Cards */
         .server-bar {
             width: 100%;
             max-width: 1220px;
@@ -120,8 +232,8 @@
             align-items: center;
             gap: 10px;
             margin-bottom: 14px;
-            background: #161b22;
-            border: 1px solid #30363d;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 8px;
             padding: 10px 14px;
         }
@@ -130,8 +242,14 @@
             flex-wrap: wrap;
             gap: 6px;
         }
-
-        /* Games Home Grid */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3fb950;
+            margin-right: 5px;
+        }
         .games-grid {
             width: 100%;
             max-width: 1220px;
@@ -140,19 +258,33 @@
             gap: 14px;
         }
         .game-card {
-            background: #161b22;
-            border: 1px solid #30363d;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 8px;
             overflow: hidden;
             cursor: pointer;
             transition: transform 0.14s ease, border-color 0.14s ease;
             display: flex;
             flex-direction: column;
+            position: relative;
         }
         .game-card:hover {
             transform: translateY(-3px);
-            border-color: #58a6ff;
+            border-color: var(--accent);
         }
+        .fav-star {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(13, 17, 23, 0.78);
+            color: #8b949e;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            z-index: 2;
+        }
+        .fav-star.active { color: #f1e05a; border-color: #f1e05a; }
         .game-thumb-wrap {
             width: 100%;
             aspect-ratio: 16 / 10;
@@ -186,7 +318,6 @@
         .game-card-title {
             font-size: 0.88rem;
             font-weight: 600;
-            color: #f0f6fc;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -194,7 +325,7 @@
         .play-pill {
             font-size: 0.72rem;
             font-weight: 700;
-            color: #58a6ff;
+            color: var(--accent);
             background: #1f6feb22;
             border: 1px solid #1f6feb55;
             padding: 2px 7px;
@@ -202,7 +333,7 @@
             flex-shrink: 0;
         }
 
-        /* Stage + Front Commercial Interstitial + Right Sidebar Ad */
+        /* Stage + Theater Mode + Study Split + Right Sidebar Ad */
         .feature-stage {
             width: 100%;
             max-width: 1220px;
@@ -211,12 +342,35 @@
             align-items: flex-start;
             gap: 160px;
         }
+        .feature-stage.theater-mode {
+            max-width: 100%;
+            gap: 0;
+        }
+        .feature-stage.theater-mode .frame-wrap {
+            max-width: 100%;
+            height: calc(100vh - 95px);
+            aspect-ratio: auto;
+        }
+        .study-pane {
+            display: none;
+            width: 45%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .feature-stage.study-split {
+            gap: 16px;
+        }
+        .feature-stage.study-split .study-pane {
+            display: block;
+        }
         .frame-wrap {
             flex: 1;
             max-width: 900px;
             aspect-ratio: 4 / 3;
             background: #000;
-            border: 1px solid #30363d;
+            border: 1px solid var(--border);
             border-radius: 8px;
             overflow: hidden;
             position: relative;
@@ -231,6 +385,7 @@
             position: absolute;
             inset: 0;
             background: #0d1117;
+            color: #f0f6fc;
             display: none;
             flex-direction: column;
             align-items: center;
@@ -239,13 +394,11 @@
             text-align: center;
             z-index: 10;
         }
-        .preroll-overlay.active {
-            display: flex;
-        }
+        .preroll-overlay.active { display: flex; }
         .preroll-box {
             width: 100%;
             max-width: 360px;
-            min-height: 260px;
+            min-height: 240px;
             background: #161b22;
             border: 1px solid #30363d;
             border-radius: 8px;
@@ -260,110 +413,140 @@
         .sidebar-ad {
             width: 160px;
             min-height: 600px;
-            background: #161b22;
-            border: 1px solid #30363d;
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 8px;
             padding: 12px;
             text-align: center;
-            color: #8b949e;
+            color: var(--muted);
             font-size: 0.8rem;
             display: none;
             flex-shrink: 0;
         }
-        .sidebar-ad.visible {
-            display: block;
-        }
+        .sidebar-ad.visible { display: block; }
         .footer-links {
             width: 100%;
-            max-width: 1220px;
+            max-width: 1140px;
             margin-top: 18px;
             padding: 14px;
-            border-top: 1px solid #30363d;
+            border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            color: #8b949e;
+            color: var(--muted);
             font-size: 0.85rem;
         }
-        #view-newspaper .footer-links {
-            max-width: 900px;
-        }
         .footer-links a {
-            color: #58a6ff;
+            color: var(--accent);
             text-decoration: none;
             cursor: pointer;
             margin-left: 12px;
         }
-        .footer-links a:hover {
-            text-decoration: underline;
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .toolbar, .ticker-wrap, .sidebar-ad, #view-feature { display: none !important; }
         }
         @media (max-width: 1180px) {
-            .feature-stage {
-                flex-direction: column;
-                align-items: center;
-                gap: 160px;
-            }
-            .sidebar-ad.visible {
-                width: 100%;
-                max-width: 728px;
-                min-height: 90px;
-            }
+            .feature-stage { flex-direction: column; align-items: center; gap: 160px; }
+            .sidebar-ad.visible { width: 100%; max-width: 728px; min-height: 90px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- VIEW 1 (DEFAULT): Newspaper Feed -->
+    <!-- VIEW 1 (DEFAULT): Newspaper Feed + Community Sidebar -->
     <div id="view-newspaper" class="view active">
         <div class="toolbar">
             <div>
-                <strong style="font-size: 1.1rem;">The Daily Chronicle</strong>
+                <strong style="font-size: 1.15rem; font-family: Georgia, serif;">The Daily Chronicle</strong>
                 <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
             </div>
-            <div style="display: flex; gap: 8px;">
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button>
+                <button type="button" class="btn" onclick="window.print()">Print Edition</button>
                 <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
             </div>
         </div>
 
-        <div class="container">
-            <div id="publish-box" class="card" style="display: none;">
-                <h3 style="margin-top: 0;">Publish New Story</h3>
-                <form id="publish-form" class="form-grid">
-                    <input type="text" id="pub-title" placeholder="Headline" required>
-                    <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <input type="text" id="pub-category" placeholder="Category (e.g. Local, Science)" value="Local" style="flex: 1;">
-                        <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
-                    </div>
-                    <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
-                    <label style="font-size: 0.85rem; color: #8b949e;">
-                        <input type="checkbox" id="pub-featured"> Set as Featured Story
-                    </label>
-                    <div style="display: flex; gap: 8px;">
-                        <button type="submit" class="btn primary">Publish</button>
-                        <button type="button" class="btn" onclick="togglePublishBox()">Cancel</button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="toolbar">
-                <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
-                <input type="text" id="search-input" placeholder="Search headlines..." oninput="handleNewsSearch()">
-            </div>
-
-            <div id="articles-container"></div>
-
-            <footer class="footer-links">
-                <span>&copy; 2026 The Daily Chronicle</span>
-                <div>
-                    <a onclick="switchView('policy')">About</a>
-                    <a onclick="switchView('policy')">Privacy Policy</a>
-                    <a onclick="switchView('policy')">Contact</a>
-                </div>
-            </footer>
+        <div class="ticker-wrap">
+            <span class="ticker-label">Breaking</span>
+            <div class="ticker-text" id="news-ticker">Loading latest local headlines...</div>
         </div>
+
+        <div class="newspaper-layout">
+            <div>
+                <div id="publish-box" class="card" style="display: none;">
+                    <h3 style="margin-top: 0;">Publish New Story</h3>
+                    <form id="publish-form" class="form-grid">
+                        <input type="text" id="pub-title" placeholder="Headline" required>
+                        <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <input type="text" id="pub-category" placeholder="Category (e.g. Local, Science)" value="Local" style="flex: 1;">
+                            <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
+                        </div>
+                        <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
+                        <label style="font-size: 0.85rem; color: var(--muted);">
+                            <input type="checkbox" id="pub-featured"> Set as Featured Story
+                        </label>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="submit" class="btn primary">Publish</button>
+                            <button type="button" class="btn" onclick="togglePublishBox()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="toolbar" style="margin-bottom: 14px;">
+                    <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                    <input type="text" id="search-input" placeholder="Search headlines..." oninput="handleNewsSearch()">
+                </div>
+
+                <div id="articles-container"></div>
+            </div>
+
+            <!-- Right Newspaper Sidebar: Weather, Word of the Day, Daily Mini-Wordle & Campus Poll -->
+            <aside>
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>LOCAL FORECAST &bull; RAMONA, CA</strong></div>
+                    <div style="font-size: 1.35rem; font-weight: 700;">68&deg;F &bull; Clear Skies</div>
+                    <div class="meta" style="margin: 4px 0 0;">High 72&deg;F / Low 44&deg;F &bull; Light West Breeze</div>
+                </div>
+
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>WORD OF THE DAY</strong></div>
+                    <div style="font-size: 1.1rem; font-weight: 700;">Perspicacious <span class="meta">(adj.)</span></div>
+                    <p style="font-size: 0.85rem; margin: 6px 0 0; line-height: 1.45;">
+                        Having a ready insight into and understanding of things; mentally sharp and observant.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>DAILY 5-LETTER PUZZLE</strong></div>
+                    <div id="wordle-grid" class="wordle-grid"></div>
+                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                        <input type="text" id="wordle-input" maxlength="5" placeholder="5-letter word" style="width: 100%; text-transform: uppercase;">
+                        <button type="button" class="btn primary" onclick="submitWordleGuess()">Guess</button>
+                    </div>
+                    <div class="meta" id="wordle-status" style="margin: 6px 0 0;">Guess today's 5-letter newsroom word.</div>
+                </div>
+
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>READER POLL</strong></div>
+                    <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
+                    <div id="poll-options"></div>
+                </div>
+            </aside>
+        </div>
+
+        <footer class="footer-links">
+            <span>&copy; 2026 The Daily Chronicle</span>
+            <div>
+                <a onclick="switchView('policy')">About</a>
+                <a onclick="switchView('policy')">Privacy Policy</a>
+                <a onclick="switchView('policy')">Contact</a>
+            </div>
+        </footer>
     </div>
 
     <!-- VIEW 2: Single Article Detail -->
@@ -372,7 +555,7 @@
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
             </div>
-            <button type="button" class="btn danger" id="delete-article-btn">Delete Story</button>
+            <button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button>
         </div>
         <div class="container">
             <div id="article-detail-card" class="card"></div>
@@ -395,27 +578,33 @@
             <div class="toolbar-group">
                 <strong style="font-size: 1.05rem; margin-right: 4px;">Arcade</strong>
                 <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
-                <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 170px;" oninput="handleGameSearch()">
+                <button type="button" class="btn" onclick="playRandomGame()">Random Game</button>
+                <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
                 <select id="embed-select" class="select" title="Choose game"></select>
                 <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
             </div>
             <div class="toolbar-group">
-                <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
+                <button type="button" class="btn primary" id="add-btn">+ Add URL</button>
+                <button type="button" class="btn" onclick="exportSaveData()">Export Saves</button>
+                <button type="button" class="btn" onclick="importSaveData()">Import Saves</button>
+                <button type="button" class="btn" id="study-btn" style="display: none;" onclick="toggleStudySplit()">Study Notes</button>
+                <button type="button" class="btn" id="theater-btn" style="display: none;" onclick="toggleTheaterMode()">Theater</button>
                 <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
-                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open in Tab</button>
+                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open Tab</button>
                 <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
                 <button type="button" class="btn" onclick="switchView('newspaper')">Newspaper &rarr;</button>
             </div>
         </div>
 
-        <!-- 4 Server Selector Bar (Each server holds 1/4 of the catalog) -->
+        <!-- 4 Server Selector Bar -->
         <div class="server-bar" id="server-bar">
             <div class="server-tabs" id="server-tabs">
-                <button type="button" class="btn active-cat" data-server="1" onclick="setServer(1)">Server 1</button>
-                <button type="button" class="btn" data-server="2" onclick="setServer(2)">Server 2</button>
-                <button type="button" class="btn" data-server="3" onclick="setServer(3)">Server 3</button>
-                <button type="button" class="btn" data-server="4" onclick="setServer(4)">Server 4</button>
+                <button type="button" class="btn active-cat" data-server="1" onclick="setServer(1)"><span class="status-dot"></span>Server 1</button>
+                <button type="button" class="btn" data-server="2" onclick="setServer(2)"><span class="status-dot"></span>Server 2</button>
+                <button type="button" class="btn" data-server="3" onclick="setServer(3)"><span class="status-dot"></span>Server 3</button>
+                <button type="button" class="btn" data-server="4" onclick="setServer(4)"><span class="status-dot"></span>Server 4</button>
+                <button type="button" class="btn" data-server="fav" onclick="setServer('fav')">Favorites</button>
                 <button type="button" class="btn" data-server="0" onclick="setServer(0)">All Servers</button>
             </div>
             <span class="meta" id="server-count-label" style="margin: 0;"></span>
@@ -426,8 +615,12 @@
 
         <!-- Active Game Stage -->
         <div class="feature-stage" id="game-player-panel" style="display: none;">
+            <div class="study-pane" id="study-pane">
+                <h3 style="margin-top: 0;">Study &amp; Scratchpad Notes</h3>
+                <textarea id="study-notes-box" rows="18" style="width: 100%;" placeholder="Type class notes, formulas, or reading summaries here..."></textarea>
+            </div>
+
             <div class="frame-wrap" id="game-box">
-                <!-- Pre-game sponsor screen shown only for authorized ad-eligible games -->
                 <div id="preroll-overlay" class="preroll-overlay">
                     <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8b949e;">
                         Advertisement &bull; Game Loading
@@ -448,7 +641,6 @@
                 </iframe>
             </div>
 
-            <!-- Right-side ad container: ONLY displayed on GameMonetize / GameDistribution, hidden in fullscreen -->
             <aside id="sidebar-ad-slot" class="sidebar-ad">
                 <div style="margin-bottom: 10px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em;">
                     Advertisement
@@ -457,7 +649,7 @@
             </aside>
         </div>
 
-        <footer class="footer-links">
+        <footer class="footer-links" style="max-width: 1220px;">
             <span>&copy; 2026 The Daily Chronicle</span>
             <div>
                 <a onclick="switchView('newspaper')">Newspaper</a>
@@ -479,17 +671,17 @@
         <div class="container">
             <div class="card">
                 <h2 style="margin-top: 0;">About The Daily Chronicle</h2>
-                <p style="line-height: 1.6; color: #c9d1d9;">
+                <p style="line-height: 1.6;">
                     The Daily Chronicle is an independent digital publication featuring community news, science and technology reporting, opinion pieces, and interactive web features.
                 </p>
 
                 <h3>Privacy Policy</h3>
-                <p style="line-height: 1.6; color: #c9d1d9;">
+                <p style="line-height: 1.6;">
                     Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet. Users may opt out of personalized advertising by visiting Google Ads Settings.
                 </p>
 
                 <h3>Contact</h3>
-                <p style="line-height: 1.6; color: #c9d1d9; margin-bottom: 0;">
+                <p style="line-height: 1.6; margin-bottom: 0;">
                     For editorial inquiries, corrections, or site questions, please contact the editorial desk via the comments section on any published story.
                 </p>
             </div>
@@ -503,12 +695,25 @@
 
         let allArticles = {{ all_articles | tojson | safe }};
         let embeds = {{ all_embeds | tojson | safe }};
+        let pollData = {{ poll_data | tojson | safe }};
         let activeCategory = "All";
         let activeArticleId = null;
-        let activeServer = 1; // 1..4 for quarters, 0 for all
+        let activeServer = 1;
         let currentIndex = 0;
         let prerollTimer = null;
         let pendingGameUrl = "";
+
+        const FAV_KEY = "dc_arcade_favorites";
+        const CUSTOM_EMBEDS_KEY = "dc_custom_embeds";
+        let favoriteUrls = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+
+        // Merge any custom local embeds saved in localStorage
+        const localSavedEmbeds = JSON.parse(localStorage.getItem(CUSTOM_EMBEDS_KEY) || "[]");
+        localSavedEmbeds.forEach(item => {
+            if (!embeds.some(e => e.url === item.url)) {
+                embeds.push(item);
+            }
+        });
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
@@ -519,9 +724,7 @@
         const prerollOverlayEl = document.getElementById("preroll-overlay");
         const prerollSkipBtn = document.getElementById("preroll-skip-btn");
 
-        const playerControls = ["games-home-btn", "prev-btn", "next-btn", "reload-btn", "open-tab-btn", "fs-btn"];
-
-        // Only authorized webmaster distributors allow monetization alongside embeds
+        const playerControls = ["games-home-btn", "prev-btn", "next-btn", "study-btn", "theater-btn", "reload-btn", "open-tab-btn", "fs-btn"];
         const APPROVED_AD_HOSTS = ["gamemonetize.co", "gamedistribution.com"];
 
         function isApprovedForAds(url) {
@@ -533,6 +736,96 @@
             }
         }
 
+        function toggleTheme() {
+            document.body.classList.toggle("sepia-theme");
+        }
+
+        // --- Breaking News Ticker ---
+        let tickerIdx = 0;
+        function updateTicker() {
+            const tickerEl = document.getElementById("news-ticker");
+            if (!allArticles.length) return;
+            const art = allArticles[tickerIdx % allArticles.length];
+            tickerEl.textContent = `${art.title} — (${art.category} • By ${art.author})`;
+            tickerIdx++;
+        }
+        updateTicker();
+        setInterval(updateTicker, 5000);
+
+        // --- Daily 5-Letter Word Puzzle ---
+        const DAILY_WORDS = ["PRESS", "MEDIA", "SCOOP", "PRINT", "GLOBE", "STORY"];
+        const targetWord = DAILY_WORDS[new Date().getDate() % DAILY_WORDS.length];
+        let wordleGuesses = [];
+
+        function renderWordleGrid() {
+            const grid = document.getElementById("wordle-grid");
+            let html = "";
+            for (let r = 0; r < 5; r++) {
+                const guess = wordleGuesses[r] || "";
+                html += `<div class="wordle-row">`;
+                for (let c = 0; c < 5; c++) {
+                    const ch = guess[c] || "";
+                    let cls = "";
+                    if (guess) {
+                        if (ch === targetWord[c]) cls = "correct";
+                        else if (targetWord.includes(ch)) cls = "present";
+                        else cls = "absent";
+                    }
+                    html += `<div class="wordle-cell ${cls}">${ch}</div>`;
+                }
+                html += `</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function submitWordleGuess() {
+            const input = document.getElementById("wordle-input");
+            const guess = (input.value || "").trim().toUpperCase();
+            if (guess.length !== 5 || wordleGuesses.length >= 5) return;
+            wordleGuesses.push(guess);
+            input.value = "";
+            renderWordleGrid();
+            const statusEl = document.getElementById("wordle-status");
+            if (guess === targetWord) {
+                statusEl.textContent = `Solved in ${wordleGuesses.length}/5!`;
+            } else if (wordleGuesses.length >= 5) {
+                statusEl.textContent = `Word was ${targetWord}. Try again tomorrow!`;
+            }
+        }
+        renderWordleGrid();
+
+        // --- Reader Poll ---
+        function renderPoll() {
+            document.getElementById("poll-question").textContent = pollData.question;
+            const totalVotes = (pollData.options || []).reduce((sum, o) => sum + (o.votes || 0), 0) || 1;
+            document.getElementById("poll-options").innerHTML = (pollData.options || []).map(opt => {
+                const pct = Math.round(((opt.votes || 0) / totalVotes) * 100);
+                return `
+                    <div class="poll-opt" onclick="votePoll('${opt.id}')">
+                        <div class="poll-bar-fill" style="width: ${pct}%;"></div>
+                        <div class="poll-opt-content">
+                            <span>${escapeHtml(opt.label)}</span>
+                            <span>${pct}% (${opt.votes})</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function votePoll(optionId) {
+            const res = await fetch("/api/poll/vote", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ option_id: optionId })
+            });
+            if (res.ok) {
+                pollData = await res.json();
+                renderPoll();
+            }
+        }
+        renderPoll();
+
+        // --- Preroll & Sidebar Ad Logic ---
         function clearPrerollTimer() {
             if (prerollTimer) {
                 clearInterval(prerollTimer);
@@ -576,9 +869,10 @@
 
         function updateSidebarAdState(targetUrl) {
             const isFullscreen = Boolean(document.fullscreenElement);
+            const isTheater = playerPanelEl.classList.contains("theater-mode");
             const approved = isApprovedForAds(targetUrl);
 
-            if (approved && !isFullscreen && playerPanelEl.style.display !== "none") {
+            if (approved && !isFullscreen && !isTheater && playerPanelEl.style.display !== "none") {
                 sidebarAdEl.classList.add("visible");
                 adContainerEl.innerHTML = `
                     <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
@@ -596,6 +890,17 @@
                 updateSidebarAdState(embeds[currentIndex].url);
             }
         });
+
+        function toggleTheaterMode() {
+            playerPanelEl.classList.toggle("theater-mode");
+            if (embeds[currentIndex]) {
+                updateSidebarAdState(embeds[currentIndex].url);
+            }
+        }
+
+        function toggleStudySplit() {
+            playerPanelEl.classList.toggle("study-split");
+        }
 
         function switchView(viewName) {
             document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
@@ -616,6 +921,7 @@
         function showGamesLobby() {
             clearPrerollTimer();
             prerollOverlayEl.classList.remove("active");
+            playerPanelEl.classList.remove("theater-mode", "study-split");
             frameEl.src = "";
             playerPanelEl.style.display = "none";
             lobbyEl.style.display = "grid";
@@ -659,15 +965,36 @@
             const searchEl = document.getElementById("search-input");
             const rawQuery = searchEl.value.trim().toLowerCase();
 
-            // Secret trigger: typing "play" opens the Games Arcade
-            if (rawQuery === "play") {
+            // Secret search commands: play, play1..play4
+            if (rawQuery === "play" || /^play[1-4]$/.test(rawQuery)) {
+                const targetSrv = rawQuery.length === 5 ? Number(rawQuery[4]) : 1;
                 searchEl.value = "";
                 renderFeed();
                 switchView("feature");
+                setServer(targetSrv);
                 return;
             }
 
             renderFeed();
+        }
+
+        function estimateReadMinutes(text) {
+            const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+            return Math.max(1, Math.ceil(words / 200));
+        }
+
+        async function reactArticle(e, id, kind) {
+            e.stopPropagation();
+            const res = await fetch(`/api/article/${id}/react`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kind })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                allArticles = data.articles;
+                renderFeed();
+            }
         }
 
         function renderFeed() {
@@ -688,18 +1015,34 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(a => `
-                <div class="card" style="cursor: pointer;" onclick="openArticle('${a.id}')">
-                    <div class="meta">
-                        <span class="badge">${a.category || "Local"}</span>
-                        ${a.featured ? '<span class="badge" style="margin-left:4px;">Featured</span>' : ''}
-                        &bull; By ${a.author} &bull; ${a.date}
+            container.innerHTML = filtered.map(a => {
+                const r = a.reactions || { likes: 0, fire: 0 };
+                const mins = estimateReadMinutes(a.body);
+                return `
+                    <div class="card" style="cursor: pointer;" onclick="openArticle('${a.id}')">
+                        <div class="meta">
+                            <span class="badge">${a.category || "Local"}</span>
+                            ${a.featured ? '<span class="badge" style="margin-left:4px;">Featured</span>' : ''}
+                            &bull; By ${a.author} &bull; ${a.date} &bull; ${mins} min read
+                        </div>
+                        <h2 style="margin: 6px 0;">${a.title}</h2>
+                        ${a.subtitle ? `<p style="margin: 4px 0 10px; opacity: 0.9;">${a.subtitle}</p>` : ''}
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <span style="color: var(--accent); font-size: 0.85rem; font-weight: 600;">
+                                Read full story (${(a.comments || []).length} comments) &rarr;
+                            </span>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="reactArticle(event, '${a.id}', 'likes')">
+                                    Like (${r.likes || 0})
+                                </button>
+                                <button type="button" class="btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="reactArticle(event, '${a.id}', 'fire')">
+                                    Trending (${r.fire || 0})
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <h2 style="margin: 6px 0;">${a.title}</h2>
-                    ${a.subtitle ? `<p style="color: #c9d1d9; margin: 4px 0 10px;">${a.subtitle}</p>` : ''}
-                    <span style="color: #58a6ff; font-size: 0.85rem; font-weight: 600;">Read full story (${(a.comments || []).length} comments) &rarr;</span>
-                </div>
-            `).join("");
+                `;
+            }).join("");
         }
 
         function openArticle(id) {
@@ -710,15 +1053,15 @@
             document.getElementById("article-detail-card").innerHTML = `
                 <div class="meta"><span class="badge">${article.category}</span> &bull; By ${article.author} &bull; ${article.date}</div>
                 <h1 style="margin: 8px 0;">${article.title}</h1>
-                ${article.subtitle ? `<p style="color: #8b949e; font-size: 1.05rem;">${article.subtitle}</p>` : ''}
-                <hr style="border: 0; border-top: 1px solid #30363d; margin: 16px 0;">
-                <div style="line-height: 1.6; white-space: pre-line;">${article.body}</div>
+                ${article.subtitle ? `<p style="color: var(--muted); font-size: 1.05rem;">${article.subtitle}</p>` : ''}
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+                <div style="line-height: 1.65; white-space: pre-line;">${article.body}</div>
             `;
 
             const comments = article.comments || [];
             document.getElementById("comments-list").innerHTML = comments.length
                 ? comments.map(c => `
-                    <div style="border-bottom: 1px solid #30363d; padding: 8px 0;">
+                    <div style="border-bottom: 1px solid var(--border); padding: 8px 0;">
                         <div class="meta"><strong>${c.author}</strong> &bull; ${c.date}</div>
                         <div>${c.text}</div>
                     </div>
@@ -777,7 +1120,18 @@
 
         document.getElementById("delete-article-btn").addEventListener("click", async () => {
             if (!activeArticleId) return;
-            const res = await fetch(`/api/article/${activeArticleId}/delete`, { method: "POST" });
+            const pin = prompt("Enter Admin PIN to delete this story:");
+            if (!pin) return;
+
+            const res = await fetch(`/api/article/${activeArticleId}/delete`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ pin })
+            });
+            if (res.status === 403) {
+                alert("Incorrect Admin PIN.");
+                return;
+            }
             const data = await res.json();
             if (data.articles) {
                 allArticles = data.articles;
@@ -788,15 +1142,13 @@
             }
         });
 
-        // --- 4-Server Games Lobby & Player Controls ---
+        // --- 4-Server Arcade Logic ---
         function formatNameFromUrl(url) {
             try {
                 const parsed = new URL(url);
                 const parts = parsed.pathname.split("/").filter(Boolean);
                 const slug = parts[parts.length - 1] || "New Game";
-                return slug
-                    .replace(/-/g, " ")
-                    .replace(/\b\w/g, char => char.toUpperCase());
+                return slug.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
             } catch (e) {
                 return "New Game";
             }
@@ -810,9 +1162,60 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function toggleFavorite(e, url) {
+            e.stopPropagation();
+            if (favoriteUrls.has(url)) {
+                favoriteUrls.delete(url);
+            } else {
+                favoriteUrls.add(url);
+            }
+            localStorage.setItem(FAV_KEY, JSON.stringify([...favoriteUrls]));
+            renderGamesLobby();
+        }
+
+        function playRandomGame() {
+            const pool = getFilteredGames();
+            if (!pool.length) return;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            loadEmbed(pick.idx);
+        }
+
+        function exportSaveData() {
+            const payload = JSON.stringify(localStorage);
+            const blob = new Blob([payload], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "daily-chronicle-saves.json";
+            a.click();
+        }
+
+        function importSaveData() {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".json";
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(k, v));
+                        favoriteUrls = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+                        renderGamesLobby();
+                        alert("Save data restored!");
+                    } catch (err) {
+                        alert("Invalid save file.");
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
         function getServerSliceRange(serverNum) {
             const total = embeds.length;
-            if (serverNum === 0 || total === 0) {
+            if (serverNum === 0 || serverNum === "fav" || total === 0) {
                 return { start: 0, end: total };
             }
             const quarter = Math.ceil(total / 4);
@@ -821,10 +1224,10 @@
             return { start, end };
         }
 
-        function setServer(serverNum) {
-            activeServer = serverNum;
+        function setServer(serverId) {
+            activeServer = serverId;
             document.querySelectorAll("#server-tabs .btn").forEach(btn => {
-                btn.classList.toggle("active-cat", Number(btn.dataset.server) === serverNum);
+                btn.classList.toggle("active-cat", String(btn.dataset.server) === String(serverId));
             });
             renderEmbedMenu();
             renderGamesLobby();
@@ -837,7 +1240,9 @@
             return embeds
                 .map((item, idx) => ({ item, idx }))
                 .filter(({ item, idx }) => {
-                    const inServer = idx >= start && idx < end;
+                    const inServer = activeServer === "fav"
+                        ? favoriteUrls.has(item.url)
+                        : (idx >= start && idx < end);
                     const matchesText = !filterText || item.name.toLowerCase().includes(filterText);
                     return inServer && matchesText;
                 });
@@ -845,17 +1250,22 @@
 
         function renderGamesLobby() {
             const filtered = getFilteredGames();
-            const label = activeServer === 0 ? "All Servers" : `Server ${activeServer}`;
+            const label = activeServer === 0
+                ? "All Servers"
+                : activeServer === "fav"
+                    ? "Favorites"
+                    : `Server ${activeServer}`;
             document.getElementById("server-count-label").textContent =
                 `${label}: Showing ${filtered.length} of ${embeds.length} total games`;
 
             if (!filtered.length) {
-                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games match your search in ${label}.</p></div>`;
+                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games found in ${label}.</p></div>`;
                 return;
             }
 
             lobbyEl.innerHTML = filtered.map(({ item, idx }) => {
                 const safeName = escapeHtml(item.name);
+                const isFav = favoriteUrls.has(item.url);
                 const thumbHtml = item.thumb
                     ? `<img src="${escapeHtml(item.thumb)}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                        <div class="game-thumb-fallback" style="display: none;">${safeName}</div>`
@@ -863,6 +1273,7 @@
 
                 return `
                     <div class="game-card" onclick="loadEmbed(${idx})">
+                        <button type="button" class="fav-star ${isFav ? "active" : ""}" onclick="toggleFavorite(event, '${escapeHtml(item.url)}')" title="Favorite">&#9733;</button>
                         <div class="game-thumb-wrap">
                             ${thumbHtml}
                         </div>
@@ -938,10 +1349,17 @@
             const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
             const thumb = (prompt("Thumbnail Image URL (optional):", "") || "").trim();
 
+            const newEntry = { name: title, url: cleanUrl, thumb: thumb };
+            const existingCustom = JSON.parse(localStorage.getItem(CUSTOM_EMBEDS_KEY) || "[]");
+            if (!existingCustom.some(e => e.url === cleanUrl)) {
+                existingCustom.push(newEntry);
+                localStorage.setItem(CUSTOM_EMBEDS_KEY, JSON.stringify(existingCustom));
+            }
+
             const res = await fetch("/api/embeds", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: title, url: cleanUrl, thumb: thumb })
+                body: JSON.stringify(newEntry)
             });
 
             if (res.ok) {

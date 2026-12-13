@@ -21,48 +21,123 @@ app.secret_key = os.environ.get("SECRET_KEY", "newspaper-secret-key-change-me")
 
 DEFAULT_ARTICLES = [
     {
-        "id": "welcome-edition",
-        "title": "The Daily Chronicle Launches Digital Edition",
-        "subtitle": "Local news, campus updates, arts, and opinion delivered fresh every morning.",
-        "category": "Local",
+        "id": "classical-model-cahs",
+        "title": "How the Classical Academy Model Prepares Students for College and Beyond",
+        "subtitle": "A closer look at Socratic seminars, hybrid schedules, and independent study at CAHS.",
+        "category": "Campus News",
         "author": "Editorial Board",
         "date": datetime.now().strftime("%B %d, %Y"),
         "featured": True,
-        "reactions": {"likes": 14, "fire": 6},
+        "reactions": {"likes": 24, "fire": 11},
         "body": (
-            "Welcome to the new digital edition of The Daily Chronicle.\n\n"
-            "Readers can browse stories by section, filter breaking headlines, react to stories, and publish "
-            "new articles directly from the newsroom desk at the top of the front page.\n\n"
-            "Our editorial team is committed to delivering accurate reporting on community events, technology, "
-            "and student achievements throughout the week."
+            "At Classical Academy High School, the daily rhythm looks noticeably different from a traditional comprehensive high school. Rather than spending seven hours a day moving from one lecture hall to the next, Caimans navigate a hybrid university-style schedule that blends studio instruction with dedicated independent study days. For students, parents, and educators alike, this structure has become the defining hallmark of the CAHS academic experience.\n\n"
+            "On studio days, classrooms operate less like passive lecture spaces and more like collaborative workshops. Teachers introduce core concepts in literature, history, mathematics, and laboratory sciences, then challenge students to unpack those ideas through discussion and Socratic questioning. Instead of memorizing isolated facts for a Friday quiz, students are expected to defend their reasoning with textual evidence, ask thoughtful follow-up questions, and listen carefully to competing perspectives. By the time juniors and seniors reach upper-division humanities and AP coursework, leading a forty-five-minute seminar discussion feels second nature.\n\n"
+            "Equally important is what happens on independent study days. Without a teacher standing at the front of the room every forty-five minutes, students must learn how to build their own schedules, prioritize long-term assignments, and troubleshoot difficult problem sets on their own. At first, transitioning into that level of autonomy can be an adjustment, especially for incoming freshmen used to constant reminders. Over time, however, that independence pays major dividends. Graduates frequently report that their freshman year of college feels familiar because they already know how to manage a syllabus, block out study hours, and reach out to instructors during office hours when they need guidance.\n\n"
+            "The hybrid framework also opens doors outside the classroom. Because coursework is structured around weekly milestones rather than rigid daily seat time, CAHS students have greater flexibility to pursue dual-enrollment community college classes, part-time internships, competitive athletics, and volunteer leadership across North County. Whether a student is building a robotics prototype, rehearsing for a spring theater production, or shadowing a local healthcare clinic, the schedule rewards self-direction and personal accountability.\n\n"
+            "Of course, success in a classical hybrid environment requires active partnership between students, families, and faculty. Advisors and academic counselors work closely with each student to ensure they are striking the right balance between rigor and wellness, helping them choose pathways that align with their post-graduation goals.\n\n"
+            "As CAHS News launches its digital edition for the school year, our editorial staff will continue highlighting the classrooms, clubs, and student voices that make this campus unique. Whether you are checking in between studio blocks or catching up on campus announcements from home, welcome to the new home for Caiman journalism."
         ),
         "comments": [],
     },
     {
-        "id": "science-fair-2026",
-        "title": "Student Robotics Team Unveils Autonomous Rover Prototype",
-        "subtitle": "Built from scratch over six months using custom sensors and Python navigation.",
-        "category": "Science & Tech",
-        "author": "Maya Lin",
+        "id": "socratic-seminars-cahs",
+        "title": "Inside Socratic Seminars: Why Asking Better Questions Matters More Than Quick Answers",
+        "subtitle": "How CAHS humanities classes turn classic texts into lively, student-led debates.",
+        "category": "Academics",
+        "author": "Elena Morales",
         "date": datetime.now().strftime("%B %d, %Y"),
         "featured": False,
-        "reactions": {"likes": 9, "fire": 4},
+        "reactions": {"likes": 19, "fire": 8},
         "body": (
-            "After months of late-afternoon testing in the engineering lab, the robotics club demonstrated "
-            "its latest autonomous rover prototype this week.\n\n"
-            "Using ultrasonic distance sensors and a Python pathfinding script, the rover successfully navigated "
-            "an outdoor obstacle course without manual remote input."
+            "Walk past a humanities classroom at Classical Academy High School on a Tuesday morning, and you probably will not see rows of desks facing a whiteboard. Instead, you are likely to see twenty-five students arranged in a circle, annotated copies of Plato, Shakespeare, or the Federalist Papers open on their laps, debating an open-ended question without raising their hands.\n\n"
+            "Welcome to the Socratic seminar, a cornerstone of classical education that places inquiry at the center of learning. Named after the ancient Greek philosopher Socrates—who taught by asking probing questions rather than delivering speeches—the seminar format challenges students to wrestle with complex ethical, historical, and literary dilemmas together.\n\n"
+            "Unlike a traditional debate where the goal is simply to 'win' an argument against an opponent, a Socratic seminar is a collaborative search for deeper understanding. Before stepping into the circle, students spend days reading primary sources closely, highlighting key passages, and drafting their own interpretive questions. Once the discussion begins, the teacher steps back to observe while students take ownership of the conversation. A single question—such as whether civic duty ever outweighs personal conscience in Sophocles' Antigone—can spark forty minutes of nuanced analysis, with students citing specific lines to support or refine one another's points.\n\n"
+            "For many students, participating in seminars transforms how they read and communicate. Quieter students discover that their written notes and thoughtful observations carry real weight when the room pauses to listen. Meanwhile, vocal students learn the discipline of making space for peers and backing up bold claims with concrete evidence rather than rhetoric.\n\n"
+            "'At first, it feels intimidating because there isn't a single multiple-choice answer key at the back of the book,' explained one junior humanities student. 'Once you realize everyone is trying to figure out the text together, you stop worrying about sounding perfect and start listening much closer to what other people notice.'\n\n"
+            "Those habits extend well beyond English and history classes. Whether analyzing primary data in a science lab or collaborating on a group engineering design, the ability to ask clear questions, evaluate assumptions, and articulate ideas respectfully is one of the most practical skills a student can carry forward. In an era dominated by quick headlines and snap judgments, the Socratic circle reminds us that slow, careful conversation is still one of the best ways to think."
+        ),
+        "comments": [],
+    },
+    {
+        "id": "caiman-stem-prototypes",
+        "title": "Caiman Engineering and Coding Students Turn Classroom Theory into Real-World Prototypes",
+        "subtitle": "From autonomous sensors to web development, STEM electives are booming on campus.",
+        "category": "Science & Tech",
+        "author": "Marcus Chen",
+        "date": datetime.now().strftime("%B %d, %Y"),
+        "featured": False,
+        "reactions": {"likes": 21, "fire": 12},
+        "body": (
+            "Inside the STEM and computer science labs at Classical Academy High School, textbooks are only the starting point. Across engineering, robotics, and programming courses, students are spending their studio hours wiring microcontrollers, debugging Python scripts, and testing physical prototypes designed to solve practical everyday problems.\n\n"
+            "Over the past several years, interest in hands-on technical electives has grown steadily among Caimans. Rather than treating science and mathematics as abstract subjects confined to worksheets, project-based STEM units ask students to apply physics, algebra, and logic directly to working builds. In introductory coding classes, students learn how algorithms break down complex tasks into clean, repeatable steps—building everything from interactive data visualizers to browser-based tools. In hardware and robotics tracks, teams design custom chassis, calibrate ultrasonic and infrared sensors, and iterate through dozens of test runs when a mechanism fails to behave as predicted.\n\n"
+            "Failure, instructors emphasize, is an essential part of the engineering loop. When a bridge truss buckles under load testing or a line of code throws an unexpected syntax error, students are encouraged to document what went wrong, isolate the variable, and engineer a stronger revision. That iterative mindset mirrors real software and hardware engineering teams, where testing and debugging take up far more time than initial drafting.\n\n"
+            "Students also bring those technical skills into extracurricular competitions and campus projects. From coding custom web applications for student organizations to competing in regional robotics challenges against schools across San Diego County, CAHS tech students are proving that high schoolers can build legitimate, functional systems when given the right tools and mentorship.\n\n"
+            "As computing and engineering continue to reshape every career field—from medicine and environmental science to digital media—early fluency in coding and systems thinking gives students a major head start. Whether a student plans to major in computer science or simply wants to understand how the technology in their pocket works under the hood, the campus STEM labs have become one of the most dynamic spaces on campus."
+        ),
+        "comments": [],
+    },
+    {
+        "id": "campus-arts-balance",
+        "title": "Balancing Studio Days, Rehearsals, and Community Service: How Caimans Manage Full Schedules",
+        "subtitle": "Student leaders share practical routines for thriving in a busy semester.",
+        "category": "Campus Life",
+        "author": "Sofia Alvarez",
+        "date": datetime.now().strftime("%B %d, %Y"),
+        "featured": False,
+        "reactions": {"likes": 16, "fire": 7},
+        "body": (
+            "Ask any active student at Classical Academy High School what their week looks like, and you will quickly hear a list that stretches far beyond standard homework. Between choir and theater rehearsals, visual arts portfolios, ASB event planning, and off-campus volunteer shifts, Caimans pack a remarkable amount of activity into a single week.\n\n"
+            "Because the school's hybrid schedule includes dedicated independent study blocks, students have the freedom to pursue creative passions and community leadership without sacrificing academic focus—provided they stay organized. Student leaders say the secret is treating independent days with the same structure as studio days.\n\n"
+            "'If you wake up on an independent day without a written plan, it is really easy to lose two hours before you even open your laptop,' noted a senior ASB officer. 'Blocking out morning hours for your hardest assignments leaves the afternoon completely guilt-free for rehearsal, practice, or volunteering.'\n\n"
+            "Campus arts programs in particular thrive on that flexibility. Theater productions, studio art exhibitions, and musical ensembles rely on months of steady preparation, teamwork, and creative risk-taking. Students who participate in performing and visual arts often point out that rehearsals teach time management and poise under pressure just as effectively as any exam.\n\n"
+            "Equally central to campus culture is community service. Many CAHS students spend their off-studio hours tutoring younger students, assisting at local food pantries, or supporting youth sports leagues around North County. Those experiences connect classroom lessons in ethics and citizenship to tangible needs right in their own neighborhood.\n\n"
+            "For underclassmen looking to get more involved this semester, student leaders offer simple advice: start with one club, arts program, or service project that genuinely excites you, keep a consistent weekly planner, and lean on teachers and peers when schedules get busy."
+        ),
+        "comments": [],
+    },
+    {
+        "id": "caiman-athletics-season",
+        "title": "Caiman Athletics Focuses on Grit, Team Chemistry, and Academic Balance This Season",
+        "subtitle": "Student-athletes reflect on representing CAHS on the field, court, and track.",
+        "category": "Sports",
+        "author": "Jordan Patel",
+        "date": datetime.now().strftime("%B %d, %Y"),
+        "featured": False,
+        "reactions": {"likes": 22, "fire": 10},
+        "body": (
+            "Across fields, gyms, and cross-country trails throughout North County, Caiman student-athletes are putting in early-morning and late-afternoon hours to represent Classical Academy High School. While scoreboard wins and playoff appearances always draw excitement from the bleachers, coaches and captains say the deeper mission of Caiman athletics is building character, resilience, and lifelong wellness habits.\n\n"
+            "Competing at the varsity and junior varsity levels demands serious discipline. Student-athletes must balance tournament travel and daily conditioning with rigorous classical coursework—often completing reading annotations on bus rides or organizing study groups before practice. Rather than hurting their grades, many athletes say sports actually sharpen their academic focus by forcing them to use every spare study block efficiently.\n\n"
+            "Team culture is another point of pride. Because CAHS brings together students from diverse neighborhoods and academic tracks, athletic teams quickly become tight-knit communities where upperclassmen mentor incoming freshmen and teammates push one another to improve every week. Whether encouraging a runner during the final stretch of a 5K race or celebrating a defensive stop on the court, Caiman squads emphasize sportsmanship and mutual accountability.\n\n"
+            "Physical wellness also plays a vital role in managing high school stress. Regular cardiovascular training, strength conditioning, and recovery routines give students a healthy outlet away from screens and textbooks, improving sleep quality and concentration during studio days.\n\n"
+            "With packed home games and league matchups ahead, students, families, and faculty are encouraged to come out, wear school colors, and support Caiman teams all season long."
+        ),
+        "comments": [],
+    },
+    {
+        "id": "student-journalism-editorial",
+        "title": "Why Student Journalism Matters in a Digital World",
+        "subtitle": "A note from the CAHS News editorial desk on curiosity, accuracy, and community voice.",
+        "category": "Opinion",
+        "author": "Editorial Board",
+        "date": datetime.now().strftime("%B %d, %Y"),
+        "featured": False,
+        "reactions": {"likes": 18, "fire": 9},
+        "body": (
+            "In a media landscape overflowing with twenty-second video clips and automated feeds, why does a high school newspaper still matter? At CAHS News, we believe the answer is simple: local stories deserve thoughtful, human storytelling.\n\n"
+            "National headlines rarely capture what is actually happening inside our own hallways—the late-afternoon robotics test that finally worked, the freshman stepping onto a stage for their first monologue, the cross-country team grinding through mile repeats, or the debates unfolding inside a Tuesday humanities seminar. If student writers do not document those moments, they go unrecorded.\n\n"
+            "Good journalism also trains essential civic habits. Reporting a story requires more than having an opinion; it requires interviewing multiple sources, verifying facts, quoting people accurately, and writing clearly enough that any reader can follow the narrative. Those are the exact same skills that make citizens informed voters, reliable teammates, and thoughtful neighbors.\n\n"
+            "As we expand CAHS News online, our goal is to build an open, welcoming platform for student voices across every grade level. Whether you are passionate about campus sports, science and technology, arts reviews, or local community features, there is a place for your byline here. Thank you for reading, commenting, and supporting student journalism at Classical Academy High School."
         ),
         "comments": [],
     },
 ]
 
 DEFAULT_POLL = {
-    "question": "What should our next weekend special section cover?",
+    "question": "What should our next CAHS News special feature cover?",
     "options": [
-        {"id": "opt1", "label": "Local Dining & Coffee Guide", "votes": 18},
-        {"id": "opt2", "label": "High School Sports Preview", "votes": 24},
-        {"id": "opt3", "label": "Tech & Coding Tutorials", "votes": 15},
+        {"id": "opt1", "label": "Studio Day Study Spots & Coffee Guide", "votes": 18},
+        {"id": "opt2", "label": "Caiman Varsity Sports Preview", "votes": 24},
+        {"id": "opt3", "label": "STEM Club & Coding Showcases", "votes": 15},
     ],
 }
 
@@ -200,7 +275,7 @@ def api_publish():
     data = request.get_json(silent=True) or request.form
     title = data.get("title", "").strip()
     subtitle = data.get("subtitle", "").strip()
-    category = data.get("category", "Local").strip() or "Local"
+    category = data.get("category", "Campus News").strip() or "Campus News"
     author = data.get("author", "Staff Writer").strip() or "Staff Writer"
     body = data.get("body", "").strip()
     featured = bool(data.get("featured") in (True, "on", "true"))

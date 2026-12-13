@@ -139,6 +139,29 @@
             gap: 10px;
         }
 
+        /* Editorial Ad Slot Styling */
+        .ad-slot-banner {
+            width: 100%;
+            max-width: 1140px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .ad-slot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .ad-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
         /* Breaking News Ticker */
         .ticker-wrap {
             width: 100%;
@@ -398,11 +421,11 @@
         .preroll-box {
             width: 100%;
             max-width: 360px;
-            min-height: 240px;
+            min-height: 250px;
             background: #161b22;
             border: 1px solid #30363d;
             border-radius: 8px;
-            padding: 18px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -446,7 +469,7 @@
         }
         @media print {
             body { background: #fff !important; color: #000 !important; }
-            .toolbar, .ticker-wrap, .sidebar-ad, #view-feature { display: none !important; }
+            .toolbar, .ticker-wrap, .sidebar-ad, .ad-slot-banner, .ad-slot-card, #view-feature { display: none !important; }
         }
         @media (max-width: 1180px) {
             .feature-stage { flex-direction: column; align-items: center; gap: 160px; }
@@ -475,6 +498,20 @@
             <div class="ticker-text" id="news-ticker">Loading latest Classical Academy headlines...</div>
         </div>
 
+        <!-- AD SLOT 1: Top Leaderboard Banner (Uncomment after AdSense approval) -->
+        <!--
+        <div class="ad-slot-banner">
+            <div class="ad-label">Advertisement</div>
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-8959255234600715"
+                 data-ad-slot="YOUR_TOP_BANNER_SLOT_ID"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+        -->
+
         <div class="newspaper-layout">
             <div>
                 <div id="publish-box" class="card" style="display: none;">
@@ -502,10 +539,11 @@
                     <input type="text" id="search-input" placeholder="Search headlines..." oninput="handleNewsSearch()">
                 </div>
 
+                <!-- AD SLOT 2 (In-Feed Native Slot) is automatically injected after every 3rd article in renderFeed() -->
                 <div id="articles-container"></div>
             </div>
 
-            <!-- Right Newspaper Sidebar: Weather, Word of the Day, Daily Mini-Wordle & Campus Poll -->
+            <!-- Right Newspaper Sidebar: Weather, Word of the Day, Daily Mini-Wordle, Poll & Sidebar Ad -->
             <aside>
                 <div class="card">
                     <div class="meta" style="margin-bottom: 4px;"><strong>CAMPUS FORECAST &bull; NORTH COUNTY</strong></div>
@@ -536,6 +574,20 @@
                     <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
                     <div id="poll-options"></div>
                 </div>
+
+                <!-- AD SLOT 3: Right-Sidebar Display Box (Uncomment after AdSense approval) -->
+                <!--
+                <div class="ad-slot-card">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-8959255234600715"
+                         data-ad-slot="YOUR_SIDEBAR_SLOT_ID"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                </div>
+                -->
             </aside>
         </div>
 
@@ -559,6 +611,20 @@
         </div>
         <div class="container">
             <div id="article-detail-card" class="card"></div>
+
+            <!-- Article Bottom Display Slot (Uncomment after AdSense approval) -->
+            <!--
+            <div class="ad-slot-card">
+                <div class="ad-label">Advertisement</div>
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-8959255234600715"
+                     data-ad-slot="YOUR_ARTICLE_BOTTOM_SLOT_ID"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+            -->
 
             <div class="card">
                 <h3 style="margin-top: 0;">Reader Comments</h3>
@@ -693,6 +759,14 @@
             window.history.replaceState(null, "", "/");
         }
 
+        // Toggle this to true once Google AdSense approves cahsnews.com and you add your slot IDs below
+        const ADSENSE_APPROVED = false;
+        const AD_SLOTS = {
+            inFeed: "YOUR_IN_FEED_SLOT_ID",
+            preroll300x250: "YOUR_PREROLL_300X250_SLOT_ID",
+            arcade160x600: "YOUR_ARCADE_160X600_SLOT_ID"
+        };
+
         let allArticles = {{ all_articles | tojson | safe }};
         let embeds = {{ all_embeds | tojson | safe }};
         let pollData = {{ poll_data | tojson | safe }};
@@ -721,6 +795,7 @@
         const sidebarAdEl = document.getElementById("sidebar-ad-slot");
         const adContainerEl = document.getElementById("ad-container");
         const prerollOverlayEl = document.getElementById("preroll-overlay");
+        const prerollAdSlotEl = document.getElementById("preroll-ad-slot");
         const prerollSkipBtn = document.getElementById("preroll-skip-btn");
 
         const playerControls = ["games-home-btn", "prev-btn", "next-btn", "study-btn", "theater-btn", "reload-btn", "open-tab-btn", "fs-btn"];
@@ -733,6 +808,20 @@
             } catch (e) {
                 return false;
             }
+        }
+
+        function pushAdSenseUnit(container, slotId, styleStr = "display:block", format = "auto") {
+            if (!ADSENSE_APPROVED) return;
+            container.innerHTML = `
+                <ins class="adsbygoogle"
+                     style="${styleStr}"
+                     data-ad-client="ca-pub-8959255234600715"
+                     data-ad-slot="${slotId}"
+                     ${format ? `data-ad-format="${format}" data-full-width-responsive="true"` : ""}></ins>
+            `;
+            try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (e) {}
         }
 
         function toggleTheme() {
@@ -835,6 +924,7 @@
         function finishPreroll() {
             clearPrerollTimer();
             prerollOverlayEl.classList.remove("active");
+            prerollAdSlotEl.innerHTML = "Sponsor Message (300x250)";
             if (pendingGameUrl) {
                 frameEl.src = pendingGameUrl;
                 pendingGameUrl = "";
@@ -852,6 +942,13 @@
 
             frameEl.src = "";
             pendingGameUrl = targetUrl;
+
+            if (ADSENSE_APPROVED) {
+                pushAdSenseUnit(prerollAdSlotEl, AD_SLOTS.preroll300x250, "display:inline-block;width:300px;height:250px", "");
+            } else {
+                prerollAdSlotEl.innerHTML = "Sponsor Message (300x250)";
+            }
+
             let secondsLeft = 5;
             prerollSkipBtn.textContent = `Skip Ad (${secondsLeft}s)`;
             prerollOverlayEl.classList.add("active");
@@ -873,11 +970,15 @@
 
             if (approved && !isFullscreen && !isTheater && playerPanelEl.style.display !== "none") {
                 sidebarAdEl.classList.add("visible");
-                adContainerEl.innerHTML = `
-                    <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
-                        Advertisement<br>(160x600)
-                    </div>
-                `;
+                if (ADSENSE_APPROVED) {
+                    pushAdSenseUnit(adContainerEl, AD_SLOTS.arcade160x600, "display:inline-block;width:160px;height:600px", "");
+                } else {
+                    adContainerEl.innerHTML = `
+                        <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
+                            Advertisement<br>(160x600)
+                        </div>
+                    `;
+                }
             } else {
                 sidebarAdEl.classList.remove("visible");
                 adContainerEl.innerHTML = "";
@@ -1014,10 +1115,11 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(a => {
+            let html = "";
+            filtered.forEach((a, idx) => {
                 const r = a.reactions || { likes: 0, fire: 0 };
                 const mins = estimateReadMinutes(a.body);
-                return `
+                html += `
                     <div class="card" style="cursor: pointer;" onclick="openArticle('${a.id}')">
                         <div class="meta">
                             <span class="badge">${a.category || "Campus News"}</span>
@@ -1041,7 +1143,32 @@
                         </div>
                     </div>
                 `;
-            }).join("");
+
+                // Insert a clean In-Feed Ad Slot after every 3rd story when approved
+                if (ADSENSE_APPROVED && (idx + 1) % 3 === 0 && idx < filtered.length - 1) {
+                    html += `
+                        <div class="ad-slot-card">
+                            <div class="ad-label">Advertisement</div>
+                            <ins class="adsbygoogle"
+                                 style="display:block"
+                                 data-ad-client="ca-pub-8959255234600715"
+                                 data-ad-slot="${AD_SLOTS.inFeed}"
+                                 data-ad-format="auto"
+                                 data-full-width-responsive="true"></ins>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = html;
+
+            if (ADSENSE_APPROVED) {
+                container.querySelectorAll("ins.adsbygoogle").forEach(() => {
+                    try {
+                        (window.adsbygoogle = window.adsbygoogle || []).push({});
+                    } catch (e) {}
+                });
+            }
         }
 
         function openArticle(id) {

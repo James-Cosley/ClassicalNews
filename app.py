@@ -318,6 +318,14 @@ def api_add_embed():
     return jsonify(embeds)
 
 
+@app.route("/googleca3cd7bccb481806.html")
+def google_site_verification():
+    return Response(
+        "google-site-verification: googleca3cd7bccb481806.html",
+        mimetype="text/html",
+    )
+
+
 @app.route("/ads.txt")
 def ads_txt():
     ads_path = os.path.join(BASE_DIR, "ads.txt")

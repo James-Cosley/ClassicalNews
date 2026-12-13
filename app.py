@@ -1,5 +1,6 @@
 import json
 import os
+import urllib.request
 import uuid
 from datetime import datetime
 from flask import Flask, Response, jsonify, render_template, request, redirect, url_for
@@ -47,7 +48,8 @@ DEFAULT_ARTICLES = [
     },
 ]
 
-DEFAULT_EMBEDS = [
+# Original games (No ads shown on CrazyGames or Imposter Online)
+BASE_EMBEDS = [
     {"name": "Imposter Online", "url": "https://imposter.app/online/"},
     {"name": "Space Waves", "url": "https://www.crazygames.com/embed/space-waves"},
     {"name": "Papa's Pizzeria", "url": "https://www.crazygames.com/embed/papas-pizzeria"},
@@ -71,6 +73,35 @@ DEFAULT_EMBEDS = [
 ]
 
 
+def fetch_ad_eligible_games(limit=200):
+    """Fetches up to 200 authorized HTML5 games from the public GameMonetize catalog feed."""
+    feed_url = f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"
+    req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
+    results = []
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+            if isinstance(raw, list):
+                for item in raw:
+                    title = str(item.get("title", "")).strip()
+                    embed_url = str(item.get("url", "")).strip()
+                    if title and embed_url.startswith("http"):
+                        results.append({"name": title, "url": embed_url})
+    except Exception:
+        pass
+    return results[:limit]
+
+
+def build_initial_embeds():
+    embeds = list(BASE_EMBEDS)
+    seen_urls = {e["url"] for e in embeds}
+    for game in fetch_ad_eligible_games(200):
+        if game["url"] not in seen_urls:
+            embeds.append(game)
+            seen_urls.add(game["url"])
+    return embeds
+
+
 def load_articles():
     if not os.path.isfile(DATA_FILE):
         save_articles(DEFAULT_ARTICLES)
@@ -90,14 +121,15 @@ def save_articles(articles):
 
 def load_embeds():
     if not os.path.isfile(GAMES_FILE):
-        save_embeds(DEFAULT_EMBEDS)
-        return list(DEFAULT_EMBEDS)
+        initial = build_initial_embeds()
+        save_embeds(initial)
+        return initial
     try:
         with open(GAMES_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, list) else list(DEFAULT_EMBEDS)
+            return data if isinstance(data, list) else build_initial_embeds()
     except Exception:
-        return list(DEFAULT_EMBEDS)
+        return build_initial_embeds()
 
 
 def save_embeds(embeds):
@@ -215,6 +247,18 @@ def api_add_embed():
         embeds.append({"name": name, "url": url})
         save_embeds(embeds)
 
+    return jsonify(embeds)
+
+
+@app.route("/api/embeds/sync-catalog", methods=["POST"])
+def api_sync_catalog():
+    embeds = load_embeds()
+    seen_urls = {e["url"] for e in embeds}
+    for game in fetch_ad_eligible_games(200):
+        if game["url"] not in seen_urls:
+            embeds.append(game)
+            seen_urls.add(game["url"])
+    save_embeds(embeds)
     return jsonify(embeds)
 
 

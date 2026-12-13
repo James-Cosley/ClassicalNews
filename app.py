@@ -8,6 +8,9 @@ from flask import Flask, Response, jsonify, render_template, request, redirect, 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "newspaper.json")
 GAMES_FILE = os.path.join(BASE_DIR, "games.json")
+POLL_FILE = os.path.join(BASE_DIR, "poll.json")
+
+ADMIN_PIN = os.environ.get("ADMIN_PIN", "1234")
 
 app = Flask(
     __name__,
@@ -25,10 +28,13 @@ DEFAULT_ARTICLES = [
         "author": "Editorial Board",
         "date": datetime.now().strftime("%B %d, %Y"),
         "featured": True,
+        "reactions": {"likes": 14, "fire": 6},
         "body": (
             "Welcome to the new digital edition of The Daily Chronicle.\n\n"
-            "Readers can browse stories by section, filter breaking headlines, and publish new articles "
-            "directly from the newsroom desk at the top of the front page."
+            "Readers can browse stories by section, filter breaking headlines, react to stories, and publish "
+            "new articles directly from the newsroom desk at the top of the front page.\n\n"
+            "Our editorial team is committed to delivering accurate reporting on community events, technology, "
+            "and student achievements throughout the week."
         ),
         "comments": [],
     },
@@ -40,141 +46,55 @@ DEFAULT_ARTICLES = [
         "author": "Maya Lin",
         "date": datetime.now().strftime("%B %d, %Y"),
         "featured": False,
+        "reactions": {"likes": 9, "fire": 4},
         "body": (
             "After months of late-afternoon testing in the engineering lab, the robotics club demonstrated "
-            "its latest autonomous rover prototype this week."
+            "its latest autonomous rover prototype this week.\n\n"
+            "Using ultrasonic distance sensors and a Python pathfinding script, the rover successfully navigated "
+            "an outdoor obstacle course without manual remote input."
         ),
         "comments": [],
     },
 ]
 
-# Original games with thumbnail previews
+DEFAULT_POLL = {
+    "question": "What should our next weekend special section cover?",
+    "options": [
+        {"id": "opt1", "label": "Local Dining & Coffee Guide", "votes": 18},
+        {"id": "opt2", "label": "High School Sports Preview", "votes": 24},
+        {"id": "opt3", "label": "Tech & Coding Tutorials", "votes": 15},
+    ],
+}
+
 BASE_EMBEDS = [
-    {
-        "name": "Imposter Online",
-        "url": "https://imposter.app/online/",
-        "thumb": "https://imposter.app/favicon.ico",
-    },
-    {
-        "name": "Basket Random",
-        "url": "https://www.twoplayergames.org/embed/basket-random",
-        "thumb": "https://images.twoplayergames.org/files/games/other/Basket_Random/Basket_Random.jpg",
-    },
-    {
-        "name": "Soccer Random",
-        "url": "https://www.twoplayergames.org/embed/soccer-random",
-        "thumb": "https://images.twoplayergames.org/files/games/other/Soccer_Random/Soccer_Random.jpg",
-    },
-    {
-        "name": "Volley Random",
-        "url": "https://www.twoplayergames.org/embed/volley-random",
-        "thumb": "https://images.twoplayergames.org/files/games/other/Volley_Random/Volley_Random.jpg",
-    },
-    {
-        "name": "Boxing Random",
-        "url": "https://www.twoplayergames.org/embed/boxing-random",
-        "thumb": "https://images.twoplayergames.org/files/games/other/Boxing_Random/Boxing_Random.jpg",
-    },
-    {
-        "name": "Space Waves",
-        "url": "https://www.crazygames.com/embed/space-waves",
-        "thumb": "https://images.crazygames.com/space-waves/20240417033633/space-waves-cover",
-    },
-    {
-        "name": "Papa's Pizzeria",
-        "url": "https://www.crazygames.com/embed/papas-pizzeria",
-        "thumb": "https://images.crazygames.com/papas-pizzeria/20210212101014/papas-pizzeria-cover",
-    },
-    {
-        "name": "Papa's Burgeria",
-        "url": "https://www.crazygames.com/embed/papas-burgeria",
-        "thumb": "https://images.crazygames.com/papas-burgeria/20210212100643/papas-burgeria-cover",
-    },
-    {
-        "name": "Papa's Taco Mia",
-        "url": "https://www.crazygames.com/embed/papas-taco-mia",
-        "thumb": "https://images.crazygames.com/papas-taco-mia/20210212101222/papas-taco-mia-cover",
-    },
-    {
-        "name": "Papa's Freezeria",
-        "url": "https://www.crazygames.com/embed/papas-freezeria",
-        "thumb": "https://images.crazygames.com/papas-freezeria/20210212100856/papas-freezeria-cover",
-    },
-    {
-        "name": "Papa's Pancakeria",
-        "url": "https://www.crazygames.com/embed/papas-pancakeria",
-        "thumb": "https://images.crazygames.com/papas-pancakeria/20210212101001/papas-pancakeria-cover",
-    },
-    {
-        "name": "Papa's Wingeria",
-        "url": "https://www.crazygames.com/embed/papas-wingeria",
-        "thumb": "https://images.crazygames.com/papas-wingeria/20210212101256/papas-wingeria-cover",
-    },
-    {
-        "name": "Papa's Hot Doggeria",
-        "url": "https://www.crazygames.com/embed/papas-hot-doggeria",
-        "thumb": "https://images.crazygames.com/papas-hot-doggeria/20210212100926/papas-hot-doggeria-cover",
-    },
-    {
-        "name": "Papa's Cupcakeria",
-        "url": "https://www.crazygames.com/embed/papas-cupcakeria",
-        "thumb": "https://images.crazygames.com/papas-cupcakeria/20210212100733/papas-cupcakeria-cover",
-    },
-    {
-        "name": "Papa's Pastaria",
-        "url": "https://www.crazygames.com/embed/papas-pastaria",
-        "thumb": "https://images.crazygames.com/papas-pastaria/20210212101008/papas-pastaria-cover",
-    },
-    {
-        "name": "Papa's Donuteria",
-        "url": "https://www.crazygames.com/embed/papas-donuteria",
-        "thumb": "https://images.crazygames.com/papas-donuteria/20210212100822/papas-donuteria-cover",
-    },
-    {
-        "name": "Papa's Cheeseria",
-        "url": "https://www.crazygames.com/embed/papas-cheeseria",
-        "thumb": "https://images.crazygames.com/papas-cheeseria/20210212100704/papas-cheeseria-cover",
-    },
-    {
-        "name": "Papa's Bakeria",
-        "url": "https://www.crazygames.com/embed/papas-bakeria",
-        "thumb": "https://images.crazygames.com/papas-bakeria/20210212100612/papas-bakeria-cover",
-    },
-    {
-        "name": "Papa's Sushiria",
-        "url": "https://www.crazygames.com/embed/papas-sushiria",
-        "thumb": "https://images.crazygames.com/papas-sushiria/20210212101211/papas-sushiria-cover",
-    },
-    {
-        "name": "Papa's Scooperia",
-        "url": "https://www.crazygames.com/embed/papas-scooperia",
-        "thumb": "https://images.crazygames.com/papas-scooperia/20210212101140/papas-scooperia-cover",
-    },
-    {
-        "name": "Papa Louie When Pizzas Attack",
-        "url": "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack",
-        "thumb": "https://images.crazygames.com/papa-louie-when-pizzas-attack/20210212100531/papa-louie-when-pizzas-attack-cover",
-    },
-    {
-        "name": "Papa Louie 2 When Burgers Attack",
-        "url": "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack",
-        "thumb": "https://images.crazygames.com/papa-louie-2-when-burgers-attack/20210212100512/papa-louie-2-when-burgers-attack-cover",
-    },
-    {
-        "name": "Papa Louie 3 When Sundaes Attack",
-        "url": "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack",
-        "thumb": "https://images.crazygames.com/papa-louie-3-when-sundaes-attack/20210212100521/papa-louie-3-when-sundaes-attack-cover",
-    },
-    {
-        "name": "GameMonetize Featured",
-        "url": "https://html5.gamemonetize.co/uw4s71zy0s3jxo6hckel04mw9rbopba8/",
-        "thumb": "https://img.gamemonetize.com/uw4s71zy0s3jxo6hckel04mw9rbopba8/512x384.jpg",
-    },
+    {"name": "Imposter Online", "url": "https://imposter.app/online/", "thumb": "https://imposter.app/favicon.ico"},
+    {"name": "Basket Random", "url": "https://www.twoplayergames.org/embed/basket-random", "thumb": "https://images.twoplayergames.org/files/games/other/Basket_Random/Basket_Random.jpg"},
+    {"name": "Soccer Random", "url": "https://www.twoplayergames.org/embed/soccer-random", "thumb": "https://images.twoplayergames.org/files/games/other/Soccer_Random/Soccer_Random.jpg"},
+    {"name": "Volley Random", "url": "https://www.twoplayergames.org/embed/volley-random", "thumb": "https://images.twoplayergames.org/files/games/other/Volley_Random/Volley_Random.jpg"},
+    {"name": "Boxing Random", "url": "https://www.twoplayergames.org/embed/boxing-random", "thumb": "https://images.twoplayergames.org/files/games/other/Boxing_Random/Boxing_Random.jpg"},
+    {"name": "Space Waves", "url": "https://www.crazygames.com/embed/space-waves", "thumb": "https://images.crazygames.com/space-waves/20240417033633/space-waves-cover"},
+    {"name": "Papa's Pizzeria", "url": "https://www.crazygames.com/embed/papas-pizzeria", "thumb": "https://images.crazygames.com/papas-pizzeria/20210212101014/papas-pizzeria-cover"},
+    {"name": "Papa's Burgeria", "url": "https://www.crazygames.com/embed/papas-burgeria", "thumb": "https://images.crazygames.com/papas-burgeria/20210212100643/papas-burgeria-cover"},
+    {"name": "Papa's Taco Mia", "url": "https://www.crazygames.com/embed/papas-taco-mia", "thumb": "https://images.crazygames.com/papas-taco-mia/20210212101222/papas-taco-mia-cover"},
+    {"name": "Papa's Freezeria", "url": "https://www.crazygames.com/embed/papas-freezeria", "thumb": "https://images.crazygames.com/papas-freezeria/20210212100856/papas-freezeria-cover"},
+    {"name": "Papa's Pancakeria", "url": "https://www.crazygames.com/embed/papas-pancakeria", "thumb": "https://images.crazygames.com/papas-pancakeria/20210212101001/papas-pancakeria-cover"},
+    {"name": "Papa's Wingeria", "url": "https://www.crazygames.com/embed/papas-wingeria", "thumb": "https://images.crazygames.com/papas-wingeria/20210212101256/papas-wingeria-cover"},
+    {"name": "Papa's Hot Doggeria", "url": "https://www.crazygames.com/embed/papas-hot-doggeria", "thumb": "https://images.crazygames.com/papas-hot-doggeria/20210212100926/papas-hot-doggeria-cover"},
+    {"name": "Papa's Cupcakeria", "url": "https://www.crazygames.com/embed/papas-cupcakeria", "thumb": "https://images.crazygames.com/papas-cupcakeria/20210212100733/papas-cupcakeria-cover"},
+    {"name": "Papa's Pastaria", "url": "https://www.crazygames.com/embed/papas-pastaria", "thumb": "https://images.crazygames.com/papas-pastaria/20210212101008/papas-pastaria-cover"},
+    {"name": "Papa's Donuteria", "url": "https://www.crazygames.com/embed/papas-donuteria", "thumb": "https://images.crazygames.com/papas-donuteria/20210212100822/papas-donuteria-cover"},
+    {"name": "Papa's Cheeseria", "url": "https://www.crazygames.com/embed/papas-cheeseria", "thumb": "https://images.crazygames.com/papas-cheeseria/20210212100704/papas-cheeseria-cover"},
+    {"name": "Papa's Bakeria", "url": "https://www.crazygames.com/embed/papas-bakeria", "thumb": "https://images.crazygames.com/papas-bakeria/20210212100612/papas-bakeria-cover"},
+    {"name": "Papa's Sushiria", "url": "https://www.crazygames.com/embed/papas-sushiria", "thumb": "https://images.crazygames.com/papas-sushiria/20210212101211/papas-sushiria-cover"},
+    {"name": "Papa's Scooperia", "url": "https://www.crazygames.com/embed/papas-scooperia", "thumb": "https://images.crazygames.com/papas-scooperia/20210212101140/papas-scooperia-cover"},
+    {"name": "Papa Louie When Pizzas Attack", "url": "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack", "thumb": "https://images.crazygames.com/papa-louie-when-pizzas-attack/20210212100531/papa-louie-when-pizzas-attack-cover"},
+    {"name": "Papa Louie 2 When Burgers Attack", "url": "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack", "thumb": "https://images.crazygames.com/papa-louie-2-when-burgers-attack/20210212100512/papa-louie-2-when-burgers-attack-cover"},
+    {"name": "Papa Louie 3 When Sundaes Attack", "url": "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack", "thumb": "https://images.crazygames.com/papa-louie-3-when-sundaes-attack/20210212100521/papa-louie-3-when-sundaes-attack-cover"},
+    {"name": "GameMonetize Featured", "url": "https://html5.gamemonetize.co/uw4s71zy0s3jxo6hckel04mw9rbopba8/", "thumb": "https://img.gamemonetize.com/uw4s71zy0s3jxo6hckel04mw9rbopba8/512x384.jpg"},
 ]
 
 
 def fetch_ad_eligible_games(limit=500):
-    """Fetches up to 500 authorized HTML5 games + thumbnails from the public GameMonetize catalog feed."""
     feed_url = f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"
     req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
     results = []
@@ -187,11 +107,7 @@ def fetch_ad_eligible_games(limit=500):
                     embed_url = str(item.get("url", "")).strip()
                     thumb_url = str(item.get("thumb", "")).strip()
                     if title and embed_url.startswith("http"):
-                        results.append({
-                            "name": title,
-                            "url": embed_url,
-                            "thumb": thumb_url,
-                        })
+                        results.append({"name": title, "url": embed_url, "thumb": thumb_url})
     except Exception:
         pass
     return results[:limit]
@@ -222,6 +138,22 @@ def load_articles():
 def save_articles(articles):
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(articles, f, indent=2, ensure_ascii=False)
+
+
+def load_poll():
+    if not os.path.isfile(POLL_FILE):
+        save_poll(DEFAULT_POLL)
+        return dict(DEFAULT_POLL)
+    try:
+        with open(POLL_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return dict(DEFAULT_POLL)
+
+
+def save_poll(poll):
+    with open(POLL_FILE, "w", encoding="utf-8") as f:
+        json.dump(poll, f, indent=2, ensure_ascii=False)
 
 
 def load_embeds():
@@ -255,16 +187,12 @@ def index():
         articles=rest,
         all_articles=articles,
         all_embeds=load_embeds(),
+        poll_data=load_poll(),
         categories=categories,
         active_category="All",
         search_query="",
         today_str=datetime.now().strftime("%A, %B %d, %Y"),
     )
-
-
-@app.route("/api/articles", methods=["GET"])
-def api_get_articles():
-    return jsonify(load_articles())
 
 
 @app.route("/api/publish", methods=["POST"])
@@ -293,12 +221,28 @@ def api_publish():
         "author": author,
         "date": datetime.now().strftime("%B %d, %Y"),
         "featured": featured,
+        "reactions": {"likes": 1, "fire": 0},
         "body": body,
         "comments": [],
     }
     articles.insert(0, new_article)
     save_articles(articles)
     return jsonify({"article": new_article, "articles": articles})
+
+
+@app.route("/api/article/<article_id>/react", methods=["POST"])
+def api_react_article(article_id):
+    data = request.get_json(silent=True) or {}
+    kind = data.get("kind", "likes")
+    articles = load_articles()
+    for a in articles:
+        if a["id"] == article_id:
+            a.setdefault("reactions", {"likes": 0, "fire": 0})
+            if kind in a["reactions"]:
+                a["reactions"][kind] += 1
+            save_articles(articles)
+            break
+    return jsonify({"articles": articles})
 
 
 @app.route("/api/article/<article_id>/comment", methods=["POST"])
@@ -329,9 +273,27 @@ def api_add_comment(article_id):
 
 @app.route("/api/article/<article_id>/delete", methods=["POST"])
 def api_delete_article(article_id):
+    data = request.get_json(silent=True) or {}
+    pin = str(data.get("pin", "")).strip()
+    if pin != ADMIN_PIN:
+        return jsonify({"error": "Invalid Admin PIN"}), 403
+
     articles = [a for a in load_articles() if a["id"] != article_id]
     save_articles(articles)
     return jsonify({"articles": articles})
+
+
+@app.route("/api/poll/vote", methods=["POST"])
+def api_vote_poll():
+    data = request.get_json(silent=True) or {}
+    option_id = data.get("option_id")
+    poll = load_poll()
+    for opt in poll.get("options", []):
+        if opt["id"] == option_id:
+            opt["votes"] = int(opt.get("votes", 0)) + 1
+            save_poll(poll)
+            break
+    return jsonify(poll)
 
 
 @app.route("/api/embeds", methods=["GET"])
@@ -353,18 +315,6 @@ def api_add_embed():
         embeds.append({"name": name, "url": url, "thumb": thumb})
         save_embeds(embeds)
 
-    return jsonify(embeds)
-
-
-@app.route("/api/embeds/sync-catalog", methods=["POST"])
-def api_sync_catalog():
-    embeds = load_embeds()
-    seen_urls = {e["url"] for e in embeds}
-    for game in fetch_ad_eligible_games(500):
-        if game["url"] not in seen_urls:
-            embeds.append(game)
-            seen_urls.add(game["url"])
-    save_embeds(embeds)
     return jsonify(embeds)
 
 

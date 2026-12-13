@@ -110,6 +110,27 @@
             gap: 10px;
         }
 
+        /* Server Switcher Bar */
+        .server-bar {
+            width: 100%;
+            max-width: 1220px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+        .server-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
         /* Games Home Grid */
         .games-grid {
             width: 100%;
@@ -181,7 +202,7 @@
             flex-shrink: 0;
         }
 
-        /* Stage + Conditional Right Sidebar Ad (160px gap from interactive frame) */
+        /* Stage + Front Commercial Interstitial + Right Sidebar Ad */
         .feature-stage {
             width: 100%;
             max-width: 1220px;
@@ -198,12 +219,43 @@
             border: 1px solid #30363d;
             border-radius: 8px;
             overflow: hidden;
+            position: relative;
         }
         iframe {
             width: 100%;
             height: 100%;
             border: 0;
             display: block;
+        }
+        .preroll-overlay {
+            position: absolute;
+            inset: 0;
+            background: #0d1117;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 10;
+        }
+        .preroll-overlay.active {
+            display: flex;
+        }
+        .preroll-box {
+            width: 100%;
+            max-width: 360px;
+            min-height: 260px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 12px 0;
+            color: #8b949e;
         }
         .sidebar-ad {
             width: 160px;
@@ -263,13 +315,13 @@
 </head>
 <body>
 
-    <!-- VIEW 1 (DEFAULT): Games Home Lobby + Active Game Player -->
+    <!-- VIEW 1 (DEFAULT): 4-Server Games Home Lobby + Active Game Player -->
     <div id="view-feature" class="view active">
         <div class="toolbar">
             <div class="toolbar-group">
                 <strong style="font-size: 1.05rem; margin-right: 4px;">Arcade</strong>
                 <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
-                <input type="text" id="game-filter" placeholder="Search all games..." style="padding: 5px 8px; width: 170px;" oninput="handleGameSearch()">
+                <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 170px;" oninput="handleGameSearch()">
                 <select id="embed-select" class="select" title="Choose game"></select>
                 <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
@@ -283,12 +335,37 @@
             </div>
         </div>
 
+        <!-- 4 Server Selector Bar (Each server holds 1/4 of the catalog) -->
+        <div class="server-bar" id="server-bar">
+            <div class="server-tabs" id="server-tabs">
+                <button type="button" class="btn active-cat" data-server="1" onclick="setServer(1)">Server 1</button>
+                <button type="button" class="btn" data-server="2" onclick="setServer(2)">Server 2</button>
+                <button type="button" class="btn" data-server="3" onclick="setServer(3)">Server 3</button>
+                <button type="button" class="btn" data-server="4" onclick="setServer(4)">Server 4</button>
+                <button type="button" class="btn" data-server="0" onclick="setServer(0)">All Servers</button>
+            </div>
+            <span class="meta" id="server-count-label" style="margin: 0;"></span>
+        </div>
+
         <!-- Games Home Page Grid (Default landing view) -->
         <div id="games-lobby" class="games-grid"></div>
 
-        <!-- Active Game Stage (Shown when a game card or dropdown item is clicked) -->
+        <!-- Active Game Stage -->
         <div class="feature-stage" id="game-player-panel" style="display: none;">
             <div class="frame-wrap" id="game-box">
+                <!-- Pre-game sponsor screen shown only for authorized ad-eligible games -->
+                <div id="preroll-overlay" class="preroll-overlay">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8b949e;">
+                        Advertisement &bull; Game Loading
+                    </div>
+                    <div class="preroll-box" id="preroll-ad-slot">
+                        Sponsor Message (300x250)
+                    </div>
+                    <button type="button" class="btn primary" id="preroll-skip-btn" onclick="finishPreroll()">
+                        Starting in 5s...
+                    </button>
+                </div>
+
                 <iframe
                     id="game-frame"
                     src=""
@@ -432,7 +509,10 @@
         let embeds = {{ all_embeds | tojson | safe }};
         let activeCategory = "All";
         let activeArticleId = null;
+        let activeServer = 1; // 1..4 for quarters, 0 for all
         let currentIndex = 0;
+        let prerollTimer = null;
+        let pendingGameUrl = "";
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
@@ -440,6 +520,8 @@
         const playerPanelEl = document.getElementById("game-player-panel");
         const sidebarAdEl = document.getElementById("sidebar-ad-slot");
         const adContainerEl = document.getElementById("ad-container");
+        const prerollOverlayEl = document.getElementById("preroll-overlay");
+        const prerollSkipBtn = document.getElementById("preroll-skip-btn");
 
         const playerControls = ["games-home-btn", "prev-btn", "next-btn", "reload-btn", "open-tab-btn", "fs-btn"];
 
@@ -453,6 +535,49 @@
             } catch (e) {
                 return false;
             }
+        }
+
+        function clearPrerollTimer() {
+            if (prerollTimer) {
+                clearInterval(prerollTimer);
+                prerollTimer = null;
+            }
+        }
+
+        function finishPreroll() {
+            clearPrerollTimer();
+            prerollOverlayEl.classList.remove("active");
+            if (pendingGameUrl) {
+                frameEl.src = pendingGameUrl;
+                pendingGameUrl = "";
+            }
+        }
+
+        function startGameWithPreroll(targetUrl) {
+            clearPrerollTimer();
+            if (!isApprovedForAds(targetUrl)) {
+                // Unauthorized frames load immediately with zero ad overlays
+                prerollOverlayEl.classList.remove("active");
+                pendingGameUrl = "";
+                frameEl.src = targetUrl;
+                return;
+            }
+
+            // Authorized games show a brief 5-second front sponsor break before launching
+            frameEl.src = "";
+            pendingGameUrl = targetUrl;
+            let secondsLeft = 5;
+            prerollSkipBtn.textContent = `Skip Ad (${secondsLeft}s)`;
+            prerollOverlayEl.classList.add("active");
+
+            prerollTimer = setInterval(() => {
+                secondsLeft -= 1;
+                if (secondsLeft <= 0) {
+                    finishPreroll();
+                } else {
+                    prerollSkipBtn.textContent = `Skip Ad (${secondsLeft}s)`;
+                }
+            }, 1000);
         }
 
         function updateSidebarAdState(targetUrl) {
@@ -485,6 +610,8 @@
             if (viewName === "feature") {
                 showGamesLobby();
             } else {
+                clearPrerollTimer();
+                prerollOverlayEl.classList.remove("active");
                 frameEl.src = "";
                 sidebarAdEl.classList.remove("visible");
                 adContainerEl.innerHTML = "";
@@ -493,6 +620,8 @@
         }
 
         function showGamesLobby() {
+            clearPrerollTimer();
+            prerollOverlayEl.classList.remove("active");
             frameEl.src = "";
             playerPanelEl.style.display = "none";
             lobbyEl.style.display = "grid";
@@ -650,7 +779,7 @@
             }
         });
 
-        // --- Games Home Page & Player Controls ---
+        // --- 4-Server Games Home Page & Player Controls ---
         function formatNameFromUrl(url) {
             try {
                 const parsed = new URL(url);
@@ -672,17 +801,47 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function getServerSliceRange(serverNum) {
+            const total = embeds.length;
+            if (serverNum === 0 || total === 0) {
+                return { start: 0, end: total };
+            }
+            const quarter = Math.ceil(total / 4);
+            const start = (serverNum - 1) * quarter;
+            const end = Math.min(start + quarter, total);
+            return { start, end };
+        }
+
+        function setServer(serverNum) {
+            activeServer = serverNum;
+            document.querySelectorAll("#server-tabs .btn").forEach(btn => {
+                btn.classList.toggle("active-cat", Number(btn.dataset.server) === serverNum);
+            });
+            renderEmbedMenu();
+            renderGamesLobby();
+        }
+
         function getFilteredGames() {
             const filterText = (document.getElementById("game-filter").value || "").trim().toLowerCase();
+            const { start, end } = getServerSliceRange(activeServer);
+
             return embeds
                 .map((item, idx) => ({ item, idx }))
-                .filter(({ item }) => !filterText || item.name.toLowerCase().includes(filterText));
+                .filter(({ item, idx }) => {
+                    const inServer = idx >= start && idx < end;
+                    const matchesText = !filterText || item.name.toLowerCase().includes(filterText);
+                    return inServer && matchesText;
+                });
         }
 
         function renderGamesLobby() {
             const filtered = getFilteredGames();
+            const label = activeServer === 0 ? "All Servers" : `Server ${activeServer}`;
+            document.getElementById("server-count-label").textContent =
+                `${label}: Showing ${filtered.length} of ${embeds.length} total games`;
+
             if (!filtered.length) {
-                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games match your search.</p></div>`;
+                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games match your search in ${label}.</p></div>`;
                 return;
             }
 
@@ -732,8 +891,8 @@
 
             showGamePlayer();
             const targetUrl = embeds[currentIndex].url;
-            frameEl.src = targetUrl;
             updateSidebarAdState(targetUrl);
+            startGameWithPreroll(targetUrl);
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
@@ -742,8 +901,9 @@
         document.getElementById("next-btn").addEventListener("click", () => loadEmbed(currentIndex + 1));
 
         document.getElementById("reload-btn").addEventListener("click", () => {
-            const currentSrc = frameEl.getAttribute("src");
-            frameEl.src = currentSrc;
+            if (embeds[currentIndex]) {
+                startGameWithPreroll(embeds[currentIndex].url);
+            }
         });
 
         document.getElementById("open-tab-btn").addEventListener("click", () => {
@@ -778,7 +938,7 @@
             if (res.ok) {
                 embeds = await res.json();
                 document.getElementById("game-filter").value = "";
-                renderEmbedMenu();
+                setServer(0);
                 const newIdx = embeds.findIndex(e => e.url === cleanUrl);
                 loadEmbed(newIdx >= 0 ? newIdx : embeds.length - 1);
             }
@@ -793,8 +953,7 @@
 
         renderCategories();
         renderFeed();
-        renderEmbedMenu();
-        renderGamesLobby();
+        setServer(1);
     </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Daily Chronicle</title>
+    <title>The Daily Chronicle &amp; Arcade</title>
 
     <!-- Google AdSense Verification Script -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8959255234600715"
@@ -223,8 +223,8 @@
         }
         .footer-links {
             width: 100%;
-            max-width: 900px;
-            margin-top: 12px;
+            max-width: 1220px;
+            margin-top: 18px;
             padding: 14px;
             border-top: 1px solid #30363d;
             display: flex;
@@ -234,6 +234,9 @@
             gap: 8px;
             color: #8b949e;
             font-size: 0.85rem;
+        }
+        #view-newspaper .footer-links {
+            max-width: 900px;
         }
         .footer-links a {
             color: #58a6ff;
@@ -260,8 +263,62 @@
 </head>
 <body>
 
-    <!-- VIEW 1: Newspaper Feed -->
-    <div id="view-newspaper" class="view active">
+    <!-- VIEW 1 (DEFAULT): Games Home Lobby + Active Game Player -->
+    <div id="view-feature" class="view active">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <strong style="font-size: 1.05rem; margin-right: 4px;">Arcade</strong>
+                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
+                <input type="text" id="game-filter" placeholder="Search all games..." style="padding: 5px 8px; width: 170px;" oninput="handleGameSearch()">
+                <select id="embed-select" class="select" title="Choose game"></select>
+                <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
+                <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
+                <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
+                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open in Tab</button>
+                <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">Newspaper &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Games Home Page Grid (Default landing view) -->
+        <div id="games-lobby" class="games-grid"></div>
+
+        <!-- Active Game Stage (Shown when a game card or dropdown item is clicked) -->
+        <div class="feature-stage" id="game-player-panel" style="display: none;">
+            <div class="frame-wrap" id="game-box">
+                <iframe
+                    id="game-frame"
+                    src=""
+                    allow="autoplay; fullscreen; gamepad"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <!-- Right-side ad container: ONLY displayed on GameMonetize / GameDistribution, hidden in fullscreen -->
+            <aside id="sidebar-ad-slot" class="sidebar-ad">
+                <div style="margin-bottom: 10px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em;">
+                    Advertisement
+                </div>
+                <div id="ad-container"></div>
+            </aside>
+        </div>
+
+        <footer class="footer-links">
+            <span>&copy; 2026 The Daily Chronicle</span>
+            <div>
+                <a onclick="switchView('newspaper')">Newspaper</a>
+                <a onclick="switchView('policy')">About</a>
+                <a onclick="switchView('policy')">Privacy Policy</a>
+                <a onclick="switchView('policy')">Contact</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- VIEW 2: Newspaper Feed -->
+    <div id="view-newspaper" class="view">
         <div class="toolbar">
             <div>
                 <strong style="font-size: 1.1rem;">The Daily Chronicle</strong>
@@ -269,7 +326,7 @@
             </div>
             <div style="display: flex; gap: 8px;">
                 <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
-                <button type="button" class="btn" onclick="switchView('feature')">Special Feature &rarr;</button>
+                <button type="button" class="btn" onclick="switchView('feature')">&larr; Games Home</button>
             </div>
         </div>
 
@@ -304,6 +361,7 @@
             <footer class="footer-links">
                 <span>&copy; 2026 The Daily Chronicle</span>
                 <div>
+                    <a onclick="switchView('feature')">Games Home</a>
                     <a onclick="switchView('policy')">About</a>
                     <a onclick="switchView('policy')">Privacy Policy</a>
                     <a onclick="switchView('policy')">Contact</a>
@@ -312,10 +370,13 @@
         </div>
     </div>
 
-    <!-- VIEW 2: Single Article Detail -->
+    <!-- VIEW 3: Single Article Detail -->
     <div id="view-article" class="view">
         <div class="toolbar">
-            <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Front Page</button>
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
+                <button type="button" class="btn" onclick="switchView('feature')">Games Home</button>
+            </div>
             <button type="button" class="btn danger" id="delete-article-btn">Delete Story</button>
         </div>
         <div class="container">
@@ -333,53 +394,13 @@
         </div>
     </div>
 
-    <!-- VIEW 3: Games Home Lobby + Active Game Player -->
-    <div id="view-feature" class="view">
-        <div class="toolbar">
-            <div class="toolbar-group">
-                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Newspaper</button>
-                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
-                <input type="text" id="game-filter" placeholder="Search all games..." style="padding: 5px 8px; width: 170px;" oninput="handleGameSearch()">
-                <select id="embed-select" class="select" title="Choose feature"></select>
-                <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
-                <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
-            </div>
-            <div class="toolbar-group">
-                <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
-                <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
-                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open in Tab</button>
-                <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
-            </div>
-        </div>
-
-        <!-- Games Home Page Grid (Shown first) -->
-        <div id="games-lobby" class="games-grid"></div>
-
-        <!-- Active Game Stage (Shown when a game card or dropdown item is clicked) -->
-        <div class="feature-stage" id="game-player-panel" style="display: none;">
-            <div class="frame-wrap" id="game-box">
-                <iframe
-                    id="game-frame"
-                    src=""
-                    allow="autoplay; fullscreen; gamepad"
-                    allowfullscreen>
-                </iframe>
-            </div>
-
-            <!-- Right-side ad container: ONLY displayed on GameMonetize / GameDistribution, hidden in fullscreen -->
-            <aside id="sidebar-ad-slot" class="sidebar-ad">
-                <div style="margin-bottom: 10px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em;">
-                    Advertisement
-                </div>
-                <div id="ad-container"></div>
-            </aside>
-        </div>
-    </div>
-
     <!-- VIEW 4: About, Privacy Policy & Contact -->
     <div id="view-policy" class="view">
         <div class="toolbar">
-            <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Front Page</button>
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('feature')">&larr; Games Home</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">Newspaper</button>
+            </div>
             <strong>Site Information &amp; Policies</strong>
         </div>
         <div class="container">

@@ -95,11 +95,6 @@
             font-size: 0.75rem;
             font-weight: 600;
         }
-        .badge.ad-ok {
-            background: #23863633;
-            color: #3fb950;
-            border-color: #238636;
-        }
         input, textarea {
             background: #0d1117;
             color: #f0f6fc;
@@ -276,7 +271,6 @@
                 <select id="embed-select" class="select" title="Choose feature"></select>
                 <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn">Next &rarr;</button>
-                <span id="ad-status-badge" class="badge" style="display: none;">Ad-Eligible Network</span>
             </div>
             <div class="toolbar-group">
                 <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
@@ -306,7 +300,7 @@
         </div>
     </div>
 
-    <!-- VIEW 4: About, Privacy Policy & Contact (Required for AdSense Review) -->
+    <!-- VIEW 4: About, Privacy Policy & Contact -->
     <div id="view-policy" class="view">
         <div class="toolbar">
             <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Front Page</button>
@@ -348,7 +342,6 @@
         const frameEl = document.getElementById("game-frame");
         const sidebarAdEl = document.getElementById("sidebar-ad-slot");
         const adContainerEl = document.getElementById("ad-container");
-        const adStatusBadge = document.getElementById("ad-status-badge");
 
         // Only authorized webmaster distributors allow monetization alongside embeds
         const APPROVED_AD_HOSTS = ["gamemonetize.co", "gamedistribution.com"];
@@ -366,18 +359,12 @@
             const isFullscreen = Boolean(document.fullscreenElement);
             const approved = isApprovedForAds(targetUrl);
 
-            adStatusBadge.style.display = approved ? "inline-block" : "none";
-            if (approved) {
-                adStatusBadge.classList.add("ad-ok");
-            }
-
             if (approved && !isFullscreen) {
                 sidebarAdEl.classList.add("visible");
                 // Replace placeholder with your approved AdSense display unit (<ins class="adsbygoogle">) once approved
                 adContainerEl.innerHTML = `
                     <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
-                        Authorized Ad Slot<br>(160x600)<br><br>
-                        Active only for GameMonetize &amp; GameDistribution games
+                        Advertisement<br>(160x600)
                     </div>
                 `;
             } else {
@@ -562,10 +549,7 @@
                 .filter(({ item }) => !filterText || item.name.toLowerCase().includes(filterText));
 
             selectEl.innerHTML = options
-                .map(({ item, idx }) => {
-                    const tag = isApprovedForAds(item.url) ? " [Ads OK]" : "";
-                    return `<option value="${idx}">${idx + 1}. ${item.name}${tag}</option>`;
-                })
+                .map(({ item, idx }) => `<option value="${idx}">${idx + 1}. ${item.name}</option>`)
                 .join("");
 
             if (options.some(o => o.idx === currentIndex)) {

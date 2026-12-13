@@ -67,6 +67,7 @@ DEFAULT_EMBEDS = [
     {"name": "Papa Louie When Pizzas Attack", "url": "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack"},
     {"name": "Papa Louie 2 When Burgers Attack", "url": "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack"},
     {"name": "Papa Louie 3 When Sundaes Attack", "url": "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack"},
+    {"name": "GameMonetize Featured", "url": "https://html5.gamemonetize.co/uw4s71zy0s3jxo6hckel04mw9rbopba8/"},
 ]
 
 
@@ -116,6 +117,7 @@ def index():
         featured=featured,
         articles=rest,
         all_articles=articles,
+        all_embeds=load_embeds(),
         categories=categories,
         active_category="All",
         search_query="",
@@ -214,11 +216,6 @@ def api_add_embed():
         save_embeds(embeds)
 
     return jsonify(embeds)
-
-
-@app.route("/api/hope-view", methods=["GET"])
-def api_hope_fragment():
-    return render_template("hope.html")
 
 
 @app.route("/ads.txt")

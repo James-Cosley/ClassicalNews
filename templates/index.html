@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Daily Chronicle</title>
+    <title>CAHS News | Classical Academy High School</title>
 
     <!-- Google AdSense Verification Script -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8959255234600715"
@@ -456,11 +456,11 @@
 </head>
 <body>
 
-    <!-- VIEW 1 (DEFAULT): Newspaper Feed + Community Sidebar -->
+    <!-- VIEW 1 (DEFAULT): CAHS News Feed + Community Sidebar -->
     <div id="view-newspaper" class="view active">
         <div class="toolbar">
             <div>
-                <strong style="font-size: 1.15rem; font-family: Georgia, serif;">The Daily Chronicle</strong>
+                <strong style="font-size: 1.15rem; font-family: Georgia, serif;">CAHS News</strong>
                 <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
             </div>
             <div class="toolbar-group">
@@ -471,19 +471,19 @@
         </div>
 
         <div class="ticker-wrap">
-            <span class="ticker-label">Breaking</span>
-            <div class="ticker-text" id="news-ticker">Loading latest local headlines...</div>
+            <span class="ticker-label">CAHS Live</span>
+            <div class="ticker-text" id="news-ticker">Loading latest Classical Academy headlines...</div>
         </div>
 
         <div class="newspaper-layout">
             <div>
                 <div id="publish-box" class="card" style="display: none;">
-                    <h3 style="margin-top: 0;">Publish New Story</h3>
+                    <h3 style="margin-top: 0;">Publish New CAHS Story</h3>
                     <form id="publish-form" class="form-grid">
                         <input type="text" id="pub-title" placeholder="Headline" required>
                         <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <input type="text" id="pub-category" placeholder="Category (e.g. Local, Science)" value="Local" style="flex: 1;">
+                            <input type="text" id="pub-category" placeholder="Category (e.g. Campus News, Sports)" value="Campus News" style="flex: 1;">
                             <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
                         </div>
                         <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
@@ -508,13 +508,13 @@
             <!-- Right Newspaper Sidebar: Weather, Word of the Day, Daily Mini-Wordle & Campus Poll -->
             <aside>
                 <div class="card">
-                    <div class="meta" style="margin-bottom: 4px;"><strong>LOCAL FORECAST &bull; RAMONA, CA</strong></div>
+                    <div class="meta" style="margin-bottom: 4px;"><strong>CAMPUS FORECAST &bull; NORTH COUNTY</strong></div>
                     <div style="font-size: 1.35rem; font-weight: 700;">68&deg;F &bull; Clear Skies</div>
                     <div class="meta" style="margin: 4px 0 0;">High 72&deg;F / Low 44&deg;F &bull; Light West Breeze</div>
                 </div>
 
                 <div class="card">
-                    <div class="meta" style="margin-bottom: 4px;"><strong>WORD OF THE DAY</strong></div>
+                    <div class="meta" style="margin-bottom: 4px;"><strong>CLASSICAL WORD OF THE DAY</strong></div>
                     <div style="font-size: 1.1rem; font-weight: 700;">Perspicacious <span class="meta">(adj.)</span></div>
                     <p style="font-size: 0.85rem; margin: 6px 0 0; line-height: 1.45;">
                         Having a ready insight into and understanding of things; mentally sharp and observant.
@@ -532,7 +532,7 @@
                 </div>
 
                 <div class="card">
-                    <div class="meta" style="margin-bottom: 4px;"><strong>READER POLL</strong></div>
+                    <div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
                     <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
                     <div id="poll-options"></div>
                 </div>
@@ -540,7 +540,7 @@
         </div>
 
         <footer class="footer-links">
-            <span>&copy; 2026 The Daily Chronicle</span>
+            <span>&copy; 2026 CAHS News (cahsnews.com)</span>
             <div>
                 <a onclick="switchView('policy')">About</a>
                 <a onclick="switchView('policy')">Privacy Policy</a>
@@ -553,7 +553,7 @@
     <div id="view-article" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
-                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
             </div>
             <button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button>
         </div>
@@ -576,7 +576,7 @@
     <div id="view-feature" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
-                <strong style="font-size: 1.05rem; margin-right: 4px;">Arcade</strong>
+                <strong style="font-size: 1.05rem; margin-right: 4px;">CAHS Arcade</strong>
                 <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
                 <button type="button" class="btn" onclick="playRandomGame()">Random Game</button>
                 <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
@@ -593,7 +593,7 @@
                 <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
                 <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open Tab</button>
                 <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
-                <button type="button" class="btn" onclick="switchView('newspaper')">Newspaper &rarr;</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">CAHS News &rarr;</button>
             </div>
         </div>
 
@@ -650,9 +650,9 @@
         </div>
 
         <footer class="footer-links" style="max-width: 1220px;">
-            <span>&copy; 2026 The Daily Chronicle</span>
+            <span>&copy; 2026 CAHS News (cahsnews.com)</span>
             <div>
-                <a onclick="switchView('newspaper')">Newspaper</a>
+                <a onclick="switchView('newspaper')">CAHS News</a>
                 <a onclick="switchView('policy')">About</a>
                 <a onclick="switchView('policy')">Privacy Policy</a>
                 <a onclick="switchView('policy')">Contact</a>
@@ -664,15 +664,15 @@
     <div id="view-policy" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
-                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
             </div>
             <strong>Site Information &amp; Policies</strong>
         </div>
         <div class="container">
             <div class="card">
-                <h2 style="margin-top: 0;">About The Daily Chronicle</h2>
+                <h2 style="margin-top: 0;">About CAHS News</h2>
                 <p style="line-height: 1.6;">
-                    The Daily Chronicle is an independent digital publication featuring community news, science and technology reporting, opinion pieces, and interactive web features.
+                    CAHS News (cahsnews.com) is an independent student digital publication covering Classical Academy High School campus updates, academics, Socratic humanities, STEM projects, athletics, and community features.
                 </p>
 
                 <h3>Privacy Policy</h3>
@@ -682,7 +682,7 @@
 
                 <h3>Contact</h3>
                 <p style="line-height: 1.6; margin-bottom: 0;">
-                    For editorial inquiries, corrections, or site questions, please contact the editorial desk via the comments section on any published story.
+                    For editorial inquiries, corrections, or student story submissions, please contact the CAHS News editorial desk via the comments section on any published story.
                 </p>
             </div>
         </div>
@@ -703,11 +703,10 @@
         let prerollTimer = null;
         let pendingGameUrl = "";
 
-        const FAV_KEY = "dc_arcade_favorites";
-        const CUSTOM_EMBEDS_KEY = "dc_custom_embeds";
+        const FAV_KEY = "cahs_arcade_favorites";
+        const CUSTOM_EMBEDS_KEY = "cahs_custom_embeds";
         let favoriteUrls = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
 
-        // Merge any custom local embeds saved in localStorage
         const localSavedEmbeds = JSON.parse(localStorage.getItem(CUSTOM_EMBEDS_KEY) || "[]");
         localSavedEmbeds.forEach(item => {
             if (!embeds.some(e => e.url === item.url)) {
@@ -1021,7 +1020,7 @@
                 return `
                     <div class="card" style="cursor: pointer;" onclick="openArticle('${a.id}')">
                         <div class="meta">
-                            <span class="badge">${a.category || "Local"}</span>
+                            <span class="badge">${a.category || "Campus News"}</span>
                             ${a.featured ? '<span class="badge" style="margin-left:4px;">Featured</span>' : ''}
                             &bull; By ${a.author} &bull; ${a.date} &bull; ${mins} min read
                         </div>
@@ -1185,7 +1184,7 @@
             const blob = new Blob([payload], { type: "application/json" });
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
-            a.download = "daily-chronicle-saves.json";
+            a.download = "cahs-news-saves.json";
             a.click();
         }
 

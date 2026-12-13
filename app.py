@@ -1,5 +1,6 @@
 import json
 import os
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime
@@ -190,14 +191,12 @@ def fetch_feed_query(feed_url):
 
 def fetch_ad_eligible_games(limit=1000):
     results = []
-    # Fetch targeted GTA New York & GTA-style browser games first so they sit near the top
     for keyword in ("gta new york", "gta 6", "gta"):
         results.extend(
             fetch_feed_query(
                 f"https://gamemonetize.com/feed.php?format=0&num=40&type=html5&name={urllib.parse.quote(keyword)}"
             )
         )
-    # Fetch 1,000+ general HTML5 games across pages/categories
     results.extend(fetch_feed_query(f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"))
     for cat in ("Action", "Racing", "Shooting", "Arcade", "Sports"):
         results.extend(
@@ -260,7 +259,6 @@ def load_embeds():
         with open(GAMES_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
             if isinstance(data, list):
-                # Automatically top up if games.json still has fewer than 900 games
                 if len(data) < 900:
                     seen_urls = {e["url"] for e in data}
                     for pinned in BASE_EMBEDS:
@@ -427,6 +425,32 @@ def api_add_embed():
         save_embeds(embeds)
 
     return jsonify(embeds)
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /api/\n"
+        "Sitemap: https://www.cahsnews.com/sitemap.xml\n"
+    )
+    return Response(content, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.cahsnews.com/</loc>
+    <lastmod>{today_iso}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return Response(xml_content, mimetype="application/xml")
 
 
 @app.route("/googleca3cd7bccb481806.html")

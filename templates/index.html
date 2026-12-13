@@ -29,11 +29,17 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             background: #161b22;
             border: 1px solid #30363d;
             border-radius: 8px;
             padding: 10px 14px;
+        }
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
         }
         .btn {
             background: #21262d;
@@ -44,6 +50,7 @@
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
         }
         .btn:hover { background: #30363d; }
         .btn.primary { background: #1f6feb; border-color: #388bfd; }
@@ -51,6 +58,16 @@
         .btn.danger { background: #da3633; border-color: #f85149; }
         .btn.active-cat { background: #1f6feb; border-color: #388bfd; }
 
+        .select {
+            background: #0d1117;
+            color: #f0f6fc;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 210px;
+        }
         .card {
             background: #161b22;
             border: 1px solid #30363d;
@@ -68,7 +85,7 @@
             font-size: 0.75rem;
             font-weight: 600;
         }
-        input, textarea, select {
+        input, textarea {
             background: #0d1117;
             color: #f0f6fc;
             border: 1px solid #30363d;
@@ -82,11 +99,13 @@
             flex-direction: column;
             gap: 10px;
         }
-        .hope-frame-wrap {
+        .frame-wrap {
             width: 100%;
-            max-width: 960px;
-            height: calc(100vh - 32px);
-            border: 0;
+            max-width: 900px;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            border: 1px solid #30363d;
+            border-radius: 8px;
             overflow: hidden;
         }
         iframe {
@@ -135,7 +154,7 @@
             </div>
 
             <!-- Filter & Search Bar -->
-            <div class="toolbar" style="margin-bottom: 14px;">
+            <div class="toolbar">
                 <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
                 <input type="text" id="search-input" placeholder="Search headlines..." oninput="renderFeed()">
             </div>
@@ -166,10 +185,30 @@
         </div>
     </div>
 
-    <!-- VIEW 3: Special Feature -->
+    <!-- VIEW 3: Special Feature (Single-level iframe, no sandbox restrictions) -->
     <div id="view-feature" class="view">
-        <div class="hope-frame-wrap">
-            <iframe id="content-frame" src="" allowfullscreen></iframe>
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Newspaper</button>
+                <select id="embed-select" class="select" title="Choose feature"></select>
+                <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
+                <button type="button" class="btn" id="next-btn">Next &rarr;</button>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
+                <button type="button" class="btn" id="reload-btn">Reload</button>
+                <button type="button" class="btn" id="open-tab-btn">Open in Tab</button>
+                <button type="button" class="btn" id="fs-btn">Fullscreen</button>
+            </div>
+        </div>
+
+        <div class="frame-wrap" id="game-box">
+            <iframe
+                id="game-frame"
+                src=""
+                allow="autoplay; fullscreen; gamepad"
+                allowfullscreen>
+            </iframe>
         </div>
     </div>
 
@@ -179,17 +218,22 @@
         }
 
         let allArticles = {{ all_articles | tojson | safe }};
+        let embeds = {{ all_embeds | tojson | safe }};
         let activeCategory = "All";
         let activeArticleId = null;
+        let currentIndex = 0;
+        let featureLoaded = false;
 
-        const frameEl = document.getElementById("content-frame");
+        const selectEl = document.getElementById("embed-select");
+        const frameEl = document.getElementById("game-frame");
 
         function switchView(viewName) {
             document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
             document.getElementById(`view-${viewName}`).classList.add("active");
 
-            if (viewName === "feature" && !frameEl.getAttribute("src")) {
-                frameEl.src = "/api/hope-view";
+            if (viewName === "feature" && !featureLoaded) {
+                featureLoaded = true;
+                loadEmbed(0);
             }
             window.history.replaceState(null, "", "/");
         }
@@ -200,7 +244,8 @@
         }
 
         function renderCategories() {
-            const cats = ["All", ...new Set(allArticles.map(a => a.category || "General")).values()].sort((a, b) => a === "All" ? -1 : a.localeCompare(b));
+            const cats = ["All", ...new Set(allArticles.map(a => a.category || "General")).values()]
+                .sort((a, b) => a === "All" ? -1 : a.localeCompare(b));
             const bar = document.getElementById("category-bar");
             bar.innerHTML = cats.map(c => `
                 <button type="button" class="btn ${c === activeCategory ? "active-cat" : ""}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
@@ -331,8 +376,89 @@
             }
         });
 
+        // --- Special Feature Controls ---
+        function formatNameFromUrl(url) {
+            try {
+                const parsed = new URL(url);
+                const parts = parsed.pathname.split("/").filter(Boolean);
+                const slug = parts[parts.length - 1] || "New Game";
+                return slug
+                    .replace(/-/g, " ")
+                    .replace(/\b\w/g, char => char.toUpperCase());
+            } catch (e) {
+                return "New Game";
+            }
+        }
+
+        function renderEmbedMenu() {
+            selectEl.innerHTML = embeds
+                .map((item, idx) => `<option value="${idx}">${idx + 1}. ${item.name}</option>`)
+                .join("");
+            selectEl.value = String(currentIndex);
+        }
+
+        function loadEmbed(index) {
+            if (!embeds.length) return;
+            currentIndex = (index + embeds.length) % embeds.length;
+            selectEl.value = String(currentIndex);
+            frameEl.src = embeds[currentIndex].url;
+        }
+
+        selectEl.addEventListener("change", () => loadEmbed(Number(selectEl.value)));
+        document.getElementById("prev-btn").addEventListener("click", () => loadEmbed(currentIndex - 1));
+        document.getElementById("next-btn").addEventListener("click", () => loadEmbed(currentIndex + 1));
+
+        document.getElementById("reload-btn").addEventListener("click", () => {
+            const currentSrc = frameEl.getAttribute("src");
+            frameEl.src = currentSrc;
+        });
+
+        document.getElementById("open-tab-btn").addEventListener("click", () => {
+            if (embeds[currentIndex]) {
+                window.open(embeds[currentIndex].url, "_blank", "noopener,noreferrer");
+            }
+        });
+
+        document.getElementById("add-btn").addEventListener("click", async () => {
+            const rawInput = prompt("Paste a game link or iframe embed URL (https://...):");
+            if (!rawInput) return;
+
+            const srcMatch = rawInput.match(/src=["']([^"']+)["']/i);
+            let cleanUrl = (srcMatch ? srcMatch[1] : rawInput).trim();
+            cleanUrl = cleanUrl.replace("crazygames.com/game/", "crazygames.com/embed/");
+
+            if (!cleanUrl.startsWith("http")) {
+                alert("Please enter a valid https:// URL.");
+                return;
+            }
+
+            const autoTitle = formatNameFromUrl(cleanUrl);
+            const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
+
+            const res = await fetch("/api/embeds", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: title, url: cleanUrl })
+            });
+
+            if (res.ok) {
+                embeds = await res.json();
+                renderEmbedMenu();
+                const newIdx = embeds.findIndex(e => e.url === cleanUrl);
+                loadEmbed(newIdx >= 0 ? newIdx : embeds.length - 1);
+            }
+        });
+
+        document.getElementById("fs-btn").addEventListener("click", () => {
+            const box = document.getElementById("game-box");
+            if (box && box.requestFullscreen) {
+                box.requestFullscreen().catch(() => {});
+            }
+        });
+
         renderCategories();
         renderFeed();
+        renderEmbedMenu();
     </script>
 </body>
 </html>

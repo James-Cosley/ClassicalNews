@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Daily Chronicle &amp; Arcade</title>
+    <title>The Daily Chronicle</title>
 
     <!-- Google AdSense Verification Script -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8959255234600715"
@@ -315,8 +315,82 @@
 </head>
 <body>
 
-    <!-- VIEW 1 (DEFAULT): 4-Server Games Home Lobby + Active Game Player -->
-    <div id="view-feature" class="view active">
+    <!-- VIEW 1 (DEFAULT): Newspaper Feed -->
+    <div id="view-newspaper" class="view active">
+        <div class="toolbar">
+            <div>
+                <strong style="font-size: 1.1rem;">The Daily Chronicle</strong>
+                <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div id="publish-box" class="card" style="display: none;">
+                <h3 style="margin-top: 0;">Publish New Story</h3>
+                <form id="publish-form" class="form-grid">
+                    <input type="text" id="pub-title" placeholder="Headline" required>
+                    <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <input type="text" id="pub-category" placeholder="Category (e.g. Local, Science)" value="Local" style="flex: 1;">
+                        <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
+                    </div>
+                    <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
+                    <label style="font-size: 0.85rem; color: #8b949e;">
+                        <input type="checkbox" id="pub-featured"> Set as Featured Story
+                    </label>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn primary">Publish</button>
+                        <button type="button" class="btn" onclick="togglePublishBox()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="toolbar">
+                <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                <input type="text" id="search-input" placeholder="Search headlines..." oninput="handleNewsSearch()">
+            </div>
+
+            <div id="articles-container"></div>
+
+            <footer class="footer-links">
+                <span>&copy; 2026 The Daily Chronicle</span>
+                <div>
+                    <a onclick="switchView('policy')">About</a>
+                    <a onclick="switchView('policy')">Privacy Policy</a>
+                    <a onclick="switchView('policy')">Contact</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- VIEW 2: Single Article Detail -->
+    <div id="view-article" class="view">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
+            </div>
+            <button type="button" class="btn danger" id="delete-article-btn">Delete Story</button>
+        </div>
+        <div class="container">
+            <div id="article-detail-card" class="card"></div>
+
+            <div class="card">
+                <h3 style="margin-top: 0;">Reader Comments</h3>
+                <div id="comments-list" style="margin-bottom: 14px;"></div>
+                <form id="comment-form" class="form-grid">
+                    <input type="text" id="comment-author" placeholder="Your Name" value="Reader">
+                    <textarea id="comment-text" rows="2" placeholder="Add a comment..." required></textarea>
+                    <button type="submit" class="btn primary" style="align-self: flex-start;">Post Comment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 3: 4-Server Arcade (Opened by typing "play" in the search bar) -->
+    <div id="view-feature" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
                 <strong style="font-size: 1.05rem; margin-right: 4px;">Arcade</strong>
@@ -347,7 +421,7 @@
             <span class="meta" id="server-count-label" style="margin: 0;"></span>
         </div>
 
-        <!-- Games Home Page Grid (Default landing view) -->
+        <!-- Games Lobby Grid -->
         <div id="games-lobby" class="games-grid"></div>
 
         <!-- Active Game Stage -->
@@ -394,89 +468,11 @@
         </footer>
     </div>
 
-    <!-- VIEW 2: Newspaper Feed -->
-    <div id="view-newspaper" class="view">
-        <div class="toolbar">
-            <div>
-                <strong style="font-size: 1.1rem;">The Daily Chronicle</strong>
-                <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
-            </div>
-            <div style="display: flex; gap: 8px;">
-                <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
-                <button type="button" class="btn" onclick="switchView('feature')">&larr; Games Home</button>
-            </div>
-        </div>
-
-        <div class="container">
-            <div id="publish-box" class="card" style="display: none;">
-                <h3 style="margin-top: 0;">Publish New Story</h3>
-                <form id="publish-form" class="form-grid">
-                    <input type="text" id="pub-title" placeholder="Headline" required>
-                    <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <input type="text" id="pub-category" placeholder="Category (e.g. Local, Science)" value="Local" style="flex: 1;">
-                        <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
-                    </div>
-                    <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
-                    <label style="font-size: 0.85rem; color: #8b949e;">
-                        <input type="checkbox" id="pub-featured"> Set as Featured Story
-                    </label>
-                    <div style="display: flex; gap: 8px;">
-                        <button type="submit" class="btn primary">Publish</button>
-                        <button type="button" class="btn" onclick="togglePublishBox()">Cancel</button>
-                    </div>
-                </form>
-            </div>
-
-            <div class="toolbar">
-                <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
-                <input type="text" id="search-input" placeholder="Search headlines..." oninput="renderFeed()">
-            </div>
-
-            <div id="articles-container"></div>
-
-            <footer class="footer-links">
-                <span>&copy; 2026 The Daily Chronicle</span>
-                <div>
-                    <a onclick="switchView('feature')">Games Home</a>
-                    <a onclick="switchView('policy')">About</a>
-                    <a onclick="switchView('policy')">Privacy Policy</a>
-                    <a onclick="switchView('policy')">Contact</a>
-                </div>
-            </footer>
-        </div>
-    </div>
-
-    <!-- VIEW 3: Single Article Detail -->
-    <div id="view-article" class="view">
-        <div class="toolbar">
-            <div class="toolbar-group">
-                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
-                <button type="button" class="btn" onclick="switchView('feature')">Games Home</button>
-            </div>
-            <button type="button" class="btn danger" id="delete-article-btn">Delete Story</button>
-        </div>
-        <div class="container">
-            <div id="article-detail-card" class="card"></div>
-
-            <div class="card">
-                <h3 style="margin-top: 0;">Reader Comments</h3>
-                <div id="comments-list" style="margin-bottom: 14px;"></div>
-                <form id="comment-form" class="form-grid">
-                    <input type="text" id="comment-author" placeholder="Your Name" value="Reader">
-                    <textarea id="comment-text" rows="2" placeholder="Add a comment..." required></textarea>
-                    <button type="submit" class="btn primary" style="align-self: flex-start;">Post Comment</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
     <!-- VIEW 4: About, Privacy Policy & Contact -->
     <div id="view-policy" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
-                <button type="button" class="btn" onclick="switchView('feature')">&larr; Games Home</button>
-                <button type="button" class="btn" onclick="switchView('newspaper')">Newspaper</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Newspaper</button>
             </div>
             <strong>Site Information &amp; Policies</strong>
         </div>
@@ -556,14 +552,12 @@
         function startGameWithPreroll(targetUrl) {
             clearPrerollTimer();
             if (!isApprovedForAds(targetUrl)) {
-                // Unauthorized frames load immediately with zero ad overlays
                 prerollOverlayEl.classList.remove("active");
                 pendingGameUrl = "";
                 frameEl.src = targetUrl;
                 return;
             }
 
-            // Authorized games show a brief 5-second front sponsor break before launching
             frameEl.src = "";
             pendingGameUrl = targetUrl;
             let secondsLeft = 5;
@@ -658,6 +652,21 @@
         function setCategory(cat) {
             activeCategory = cat;
             renderCategories();
+            renderFeed();
+        }
+
+        function handleNewsSearch() {
+            const searchEl = document.getElementById("search-input");
+            const rawQuery = searchEl.value.trim().toLowerCase();
+
+            // Secret trigger: typing "play" opens the Games Arcade
+            if (rawQuery === "play") {
+                searchEl.value = "";
+                renderFeed();
+                switchView("feature");
+                return;
+            }
+
             renderFeed();
         }
 
@@ -779,7 +788,7 @@
             }
         });
 
-        // --- 4-Server Games Home Page & Player Controls ---
+        // --- 4-Server Games Lobby & Player Controls ---
         function formatNameFromUrl(url) {
             try {
                 const parsed = new URL(url);

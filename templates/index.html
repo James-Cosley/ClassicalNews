@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Daily Chronicle</title>
+
+    <!-- Google AdSense Verification Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8959255234600715"
+         crossorigin="anonymous"></script>
+
     <style>
         * { box-sizing: border-box; }
         body {
@@ -36,7 +41,8 @@
             padding: 10px 14px;
         }
         #view-newspaper .toolbar,
-        #view-article .toolbar {
+        #view-article .toolbar,
+        #view-policy .toolbar {
             max-width: 900px;
         }
         .toolbar-group {
@@ -149,6 +155,29 @@
         .sidebar-ad.visible {
             display: block;
         }
+        .footer-links {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 12px;
+            padding: 14px;
+            border-top: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            color: #8b949e;
+            font-size: 0.85rem;
+        }
+        .footer-links a {
+            color: #58a6ff;
+            text-decoration: none;
+            cursor: pointer;
+            margin-left: 12px;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
         @media (max-width: 1180px) {
             .feature-stage {
                 flex-direction: column;
@@ -205,6 +234,15 @@
             </div>
 
             <div id="articles-container"></div>
+
+            <footer class="footer-links">
+                <span>&copy; 2026 The Daily Chronicle</span>
+                <div>
+                    <a onclick="switchView('policy')">About</a>
+                    <a onclick="switchView('policy')">Privacy Policy</a>
+                    <a onclick="switchView('policy')">Contact</a>
+                </div>
+            </footer>
         </div>
     </div>
 
@@ -234,7 +272,7 @@
         <div class="toolbar">
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Newspaper</button>
-                <input type="text" id="game-filter" placeholder="Filter 220 games..." style="padding: 5px 8px; width: 150px;" oninput="renderEmbedMenu()">
+                <input type="text" id="game-filter" placeholder="Filter games..." style="padding: 5px 8px; width: 150px;" oninput="renderEmbedMenu()">
                 <select id="embed-select" class="select" title="Choose feature"></select>
                 <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn">Next &rarr;</button>
@@ -265,6 +303,32 @@
                 </div>
                 <div id="ad-container"></div>
             </aside>
+        </div>
+    </div>
+
+    <!-- VIEW 4: About, Privacy Policy & Contact (Required for AdSense Review) -->
+    <div id="view-policy" class="view">
+        <div class="toolbar">
+            <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Front Page</button>
+            <strong>Site Information &amp; Policies</strong>
+        </div>
+        <div class="container">
+            <div class="card">
+                <h2 style="margin-top: 0;">About The Daily Chronicle</h2>
+                <p style="line-height: 1.6; color: #c9d1d9;">
+                    The Daily Chronicle is an independent digital publication featuring community news, science and technology reporting, opinion pieces, and interactive web features.
+                </p>
+
+                <h3>Privacy Policy</h3>
+                <p style="line-height: 1.6; color: #c9d1d9;">
+                    Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet. Users may opt out of personalized advertising by visiting Google Ads Settings.
+                </p>
+
+                <h3>Contact</h3>
+                <p style="line-height: 1.6; color: #c9d1d9; margin-bottom: 0;">
+                    For editorial inquiries, corrections, or site questions, please contact the editorial desk via the comments section on any published story.
+                </p>
+            </div>
         </div>
     </div>
 
@@ -309,7 +373,7 @@
 
             if (approved && !isFullscreen) {
                 sidebarAdEl.classList.add("visible");
-                // Replace the placeholder below with your approved publisher ad unit once live on a public domain
+                // Replace placeholder with your approved AdSense display unit (<ins class="adsbygoogle">) once approved
                 adContainerEl.innerHTML = `
                     <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
                         Authorized Ad Slot<br>(160x600)<br><br>
@@ -322,7 +386,6 @@
             }
         }
 
-        // Automatically hide sidebar ad during fullscreen and restore when exiting fullscreen
         document.addEventListener("fullscreenchange", () => {
             if (embeds[currentIndex]) {
                 updateSidebarAdState(embeds[currentIndex].url);

@@ -48,6 +48,7 @@ DEFAULT_ARTICLES = [
 ]
 
 DEFAULT_EMBEDS = [
+    {"name": "Imposter Online", "url": "https://imposter.app/online/"},
     {"name": "Space Waves", "url": "https://www.crazygames.com/embed/space-waves"},
     {"name": "Papa's Pizzeria", "url": "https://www.crazygames.com/embed/papas-pizzeria"},
     {"name": "Papa's Burgeria", "url": "https://www.crazygames.com/embed/papas-burgeria"},

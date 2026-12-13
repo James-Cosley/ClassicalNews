@@ -48,9 +48,13 @@ DEFAULT_ARTICLES = [
     },
 ]
 
-# Original games (No ads shown on CrazyGames or Imposter Online)
+# Original games (No ads shown on CrazyGames, TwoPlayerGames, or Imposter Online)
 BASE_EMBEDS = [
     {"name": "Imposter Online", "url": "https://imposter.app/online/"},
+    {"name": "Basket Random", "url": "https://www.twoplayergames.org/embed/basket-random"},
+    {"name": "Soccer Random", "url": "https://www.twoplayergames.org/embed/soccer-random"},
+    {"name": "Volley Random", "url": "https://www.twoplayergames.org/embed/volley-random"},
+    {"name": "Boxing Random", "url": "https://www.twoplayergames.org/embed/boxing-random"},
     {"name": "Space Waves", "url": "https://www.crazygames.com/embed/space-waves"},
     {"name": "Papa's Pizzeria", "url": "https://www.crazygames.com/embed/papas-pizzeria"},
     {"name": "Papa's Burgeria", "url": "https://www.crazygames.com/embed/papas-burgeria"},

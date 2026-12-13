@@ -48,37 +48,133 @@ DEFAULT_ARTICLES = [
     },
 ]
 
-# Original games (No ads shown on CrazyGames, TwoPlayerGames, or Imposter Online)
+# Original games with thumbnail previews
 BASE_EMBEDS = [
-    {"name": "Imposter Online", "url": "https://imposter.app/online/"},
-    {"name": "Basket Random", "url": "https://www.twoplayergames.org/embed/basket-random"},
-    {"name": "Soccer Random", "url": "https://www.twoplayergames.org/embed/soccer-random"},
-    {"name": "Volley Random", "url": "https://www.twoplayergames.org/embed/volley-random"},
-    {"name": "Boxing Random", "url": "https://www.twoplayergames.org/embed/boxing-random"},
-    {"name": "Space Waves", "url": "https://www.crazygames.com/embed/space-waves"},
-    {"name": "Papa's Pizzeria", "url": "https://www.crazygames.com/embed/papas-pizzeria"},
-    {"name": "Papa's Burgeria", "url": "https://www.crazygames.com/embed/papas-burgeria"},
-    {"name": "Papa's Taco Mia", "url": "https://www.crazygames.com/embed/papas-taco-mia"},
-    {"name": "Papa's Freezeria", "url": "https://www.crazygames.com/embed/papas-freezeria"},
-    {"name": "Papa's Pancakeria", "url": "https://www.crazygames.com/embed/papas-pancakeria"},
-    {"name": "Papa's Wingeria", "url": "https://www.crazygames.com/embed/papas-wingeria"},
-    {"name": "Papa's Hot Doggeria", "url": "https://www.crazygames.com/embed/papas-hot-doggeria"},
-    {"name": "Papa's Cupcakeria", "url": "https://www.crazygames.com/embed/papas-cupcakeria"},
-    {"name": "Papa's Pastaria", "url": "https://www.crazygames.com/embed/papas-pastaria"},
-    {"name": "Papa's Donuteria", "url": "https://www.crazygames.com/embed/papas-donuteria"},
-    {"name": "Papa's Cheeseria", "url": "https://www.crazygames.com/embed/papas-cheeseria"},
-    {"name": "Papa's Bakeria", "url": "https://www.crazygames.com/embed/papas-bakeria"},
-    {"name": "Papa's Sushiria", "url": "https://www.crazygames.com/embed/papas-sushiria"},
-    {"name": "Papa's Scooperia", "url": "https://www.crazygames.com/embed/papas-scooperia"},
-    {"name": "Papa Louie When Pizzas Attack", "url": "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack"},
-    {"name": "Papa Louie 2 When Burgers Attack", "url": "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack"},
-    {"name": "Papa Louie 3 When Sundaes Attack", "url": "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack"},
-    {"name": "GameMonetize Featured", "url": "https://html5.gamemonetize.co/uw4s71zy0s3jxo6hckel04mw9rbopba8/"},
+    {
+        "name": "Imposter Online",
+        "url": "https://imposter.app/online/",
+        "thumb": "https://imposter.app/favicon.ico",
+    },
+    {
+        "name": "Basket Random",
+        "url": "https://www.twoplayergames.org/embed/basket-random",
+        "thumb": "https://images.twoplayergames.org/files/games/other/Basket_Random/Basket_Random.jpg",
+    },
+    {
+        "name": "Soccer Random",
+        "url": "https://www.twoplayergames.org/embed/soccer-random",
+        "thumb": "https://images.twoplayergames.org/files/games/other/Soccer_Random/Soccer_Random.jpg",
+    },
+    {
+        "name": "Volley Random",
+        "url": "https://www.twoplayergames.org/embed/volley-random",
+        "thumb": "https://images.twoplayergames.org/files/games/other/Volley_Random/Volley_Random.jpg",
+    },
+    {
+        "name": "Boxing Random",
+        "url": "https://www.twoplayergames.org/embed/boxing-random",
+        "thumb": "https://images.twoplayergames.org/files/games/other/Boxing_Random/Boxing_Random.jpg",
+    },
+    {
+        "name": "Space Waves",
+        "url": "https://www.crazygames.com/embed/space-waves",
+        "thumb": "https://images.crazygames.com/space-waves/20240417033633/space-waves-cover",
+    },
+    {
+        "name": "Papa's Pizzeria",
+        "url": "https://www.crazygames.com/embed/papas-pizzeria",
+        "thumb": "https://images.crazygames.com/papas-pizzeria/20210212101014/papas-pizzeria-cover",
+    },
+    {
+        "name": "Papa's Burgeria",
+        "url": "https://www.crazygames.com/embed/papas-burgeria",
+        "thumb": "https://images.crazygames.com/papas-burgeria/20210212100643/papas-burgeria-cover",
+    },
+    {
+        "name": "Papa's Taco Mia",
+        "url": "https://www.crazygames.com/embed/papas-taco-mia",
+        "thumb": "https://images.crazygames.com/papas-taco-mia/20210212101222/papas-taco-mia-cover",
+    },
+    {
+        "name": "Papa's Freezeria",
+        "url": "https://www.crazygames.com/embed/papas-freezeria",
+        "thumb": "https://images.crazygames.com/papas-freezeria/20210212100856/papas-freezeria-cover",
+    },
+    {
+        "name": "Papa's Pancakeria",
+        "url": "https://www.crazygames.com/embed/papas-pancakeria",
+        "thumb": "https://images.crazygames.com/papas-pancakeria/20210212101001/papas-pancakeria-cover",
+    },
+    {
+        "name": "Papa's Wingeria",
+        "url": "https://www.crazygames.com/embed/papas-wingeria",
+        "thumb": "https://images.crazygames.com/papas-wingeria/20210212101256/papas-wingeria-cover",
+    },
+    {
+        "name": "Papa's Hot Doggeria",
+        "url": "https://www.crazygames.com/embed/papas-hot-doggeria",
+        "thumb": "https://images.crazygames.com/papas-hot-doggeria/20210212100926/papas-hot-doggeria-cover",
+    },
+    {
+        "name": "Papa's Cupcakeria",
+        "url": "https://www.crazygames.com/embed/papas-cupcakeria",
+        "thumb": "https://images.crazygames.com/papas-cupcakeria/20210212100733/papas-cupcakeria-cover",
+    },
+    {
+        "name": "Papa's Pastaria",
+        "url": "https://www.crazygames.com/embed/papas-pastaria",
+        "thumb": "https://images.crazygames.com/papas-pastaria/20210212101008/papas-pastaria-cover",
+    },
+    {
+        "name": "Papa's Donuteria",
+        "url": "https://www.crazygames.com/embed/papas-donuteria",
+        "thumb": "https://images.crazygames.com/papas-donuteria/20210212100822/papas-donuteria-cover",
+    },
+    {
+        "name": "Papa's Cheeseria",
+        "url": "https://www.crazygames.com/embed/papas-cheeseria",
+        "thumb": "https://images.crazygames.com/papas-cheeseria/20210212100704/papas-cheeseria-cover",
+    },
+    {
+        "name": "Papa's Bakeria",
+        "url": "https://www.crazygames.com/embed/papas-bakeria",
+        "thumb": "https://images.crazygames.com/papas-bakeria/20210212100612/papas-bakeria-cover",
+    },
+    {
+        "name": "Papa's Sushiria",
+        "url": "https://www.crazygames.com/embed/papas-sushiria",
+        "thumb": "https://images.crazygames.com/papas-sushiria/20210212101211/papas-sushiria-cover",
+    },
+    {
+        "name": "Papa's Scooperia",
+        "url": "https://www.crazygames.com/embed/papas-scooperia",
+        "thumb": "https://images.crazygames.com/papas-scooperia/20210212101140/papas-scooperia-cover",
+    },
+    {
+        "name": "Papa Louie When Pizzas Attack",
+        "url": "https://www.crazygames.com/embed/papa-louie-when-pizzas-attack",
+        "thumb": "https://images.crazygames.com/papa-louie-when-pizzas-attack/20210212100531/papa-louie-when-pizzas-attack-cover",
+    },
+    {
+        "name": "Papa Louie 2 When Burgers Attack",
+        "url": "https://www.crazygames.com/embed/papa-louie-2-when-burgers-attack",
+        "thumb": "https://images.crazygames.com/papa-louie-2-when-burgers-attack/20210212100512/papa-louie-2-when-burgers-attack-cover",
+    },
+    {
+        "name": "Papa Louie 3 When Sundaes Attack",
+        "url": "https://www.crazygames.com/embed/papa-louie-3-when-sundaes-attack",
+        "thumb": "https://images.crazygames.com/papa-louie-3-when-sundaes-attack/20210212100521/papa-louie-3-when-sundaes-attack-cover",
+    },
+    {
+        "name": "GameMonetize Featured",
+        "url": "https://html5.gamemonetize.co/uw4s71zy0s3jxo6hckel04mw9rbopba8/",
+        "thumb": "https://img.gamemonetize.com/uw4s71zy0s3jxo6hckel04mw9rbopba8/512x384.jpg",
+    },
 ]
 
 
 def fetch_ad_eligible_games(limit=200):
-    """Fetches up to 200 authorized HTML5 games from the public GameMonetize catalog feed."""
+    """Fetches up to 200 authorized HTML5 games + thumbnails from the public GameMonetize catalog feed."""
     feed_url = f"https://gamemonetize.com/feed.php?format=0&num={limit}&type=html5"
     req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
     results = []
@@ -89,8 +185,13 @@ def fetch_ad_eligible_games(limit=200):
                 for item in raw:
                     title = str(item.get("title", "")).strip()
                     embed_url = str(item.get("url", "")).strip()
+                    thumb_url = str(item.get("thumb", "")).strip()
                     if title and embed_url.startswith("http"):
-                        results.append({"name": title, "url": embed_url})
+                        results.append({
+                            "name": title,
+                            "url": embed_url,
+                            "thumb": thumb_url,
+                        })
     except Exception:
         pass
     return results[:limit]
@@ -243,12 +344,13 @@ def api_add_embed():
     data = request.get_json(silent=True) or {}
     name = data.get("name", "").strip()
     url = data.get("url", "").strip()
+    thumb = data.get("thumb", "").strip()
     if not name or not url.startswith("http"):
         return jsonify({"error": "Valid name and URL required"}), 400
 
     embeds = load_embeds()
     if not any(e["url"] == url for e in embeds):
-        embeds.append({"name": name, "url": url})
+        embeds.append({"name": name, "url": url, "thumb": thumb})
         save_embeds(embeds)
 
     return jsonify(embeds)
@@ -273,7 +375,7 @@ def ads_txt():
         with open(ads_path, "r", encoding="utf-8") as f:
             content = f.read()
     else:
-        content = "google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n"
+        content = "google.com, pub-8959255234600715, DIRECT, f08c47fec0942fa0\n"
     return Response(content, mimetype="text/plain")
 
 

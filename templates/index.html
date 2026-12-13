@@ -23,7 +23,7 @@
         }
         .toolbar {
             width: 100%;
-            max-width: 900px;
+            max-width: 1220px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -34,6 +34,10 @@
             border: 1px solid #30363d;
             border-radius: 8px;
             padding: 10px 14px;
+        }
+        #view-newspaper .toolbar,
+        #view-article .toolbar {
+            max-width: 900px;
         }
         .toolbar-group {
             display: flex;
@@ -66,7 +70,7 @@
             padding: 6px 10px;
             font-size: 0.85rem;
             font-weight: 600;
-            min-width: 210px;
+            max-width: 240px;
         }
         .card {
             background: #161b22;
@@ -85,6 +89,11 @@
             font-size: 0.75rem;
             font-weight: 600;
         }
+        .badge.ad-ok {
+            background: #23863633;
+            color: #3fb950;
+            border-color: #238636;
+        }
         input, textarea {
             background: #0d1117;
             color: #f0f6fc;
@@ -99,8 +108,18 @@
             flex-direction: column;
             gap: 10px;
         }
-        .frame-wrap {
+
+        /* Stage + Conditional Right Sidebar Ad (160px gap from interactive frame) */
+        .feature-stage {
             width: 100%;
+            max-width: 1220px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 160px;
+        }
+        .frame-wrap {
+            flex: 1;
             max-width: 900px;
             aspect-ratio: 4 / 3;
             background: #000;
@@ -113,6 +132,34 @@
             height: 100%;
             border: 0;
             display: block;
+        }
+        .sidebar-ad {
+            width: 160px;
+            min-height: 600px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            color: #8b949e;
+            font-size: 0.8rem;
+            display: none;
+            flex-shrink: 0;
+        }
+        .sidebar-ad.visible {
+            display: block;
+        }
+        @media (max-width: 1180px) {
+            .feature-stage {
+                flex-direction: column;
+                align-items: center;
+                gap: 160px;
+            }
+            .sidebar-ad.visible {
+                width: 100%;
+                max-width: 728px;
+                min-height: 90px;
+            }
         }
     </style>
 </head>
@@ -132,7 +179,6 @@
         </div>
 
         <div class="container">
-            <!-- Publish Form -->
             <div id="publish-box" class="card" style="display: none;">
                 <h3 style="margin-top: 0;">Publish New Story</h3>
                 <form id="publish-form" class="form-grid">
@@ -153,13 +199,11 @@
                 </form>
             </div>
 
-            <!-- Filter & Search Bar -->
             <div class="toolbar">
                 <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
                 <input type="text" id="search-input" placeholder="Search headlines..." oninput="renderFeed()">
             </div>
 
-            <!-- Articles List -->
             <div id="articles-container"></div>
         </div>
     </div>
@@ -185,14 +229,16 @@
         </div>
     </div>
 
-    <!-- VIEW 3: Special Feature (Single-level iframe, no sandbox restrictions) -->
+    <!-- VIEW 3: Special Feature + Conditional Right-Side Ad Slot -->
     <div id="view-feature" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Newspaper</button>
+                <input type="text" id="game-filter" placeholder="Filter 220 games..." style="padding: 5px 8px; width: 150px;" oninput="renderEmbedMenu()">
                 <select id="embed-select" class="select" title="Choose feature"></select>
                 <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn">Next &rarr;</button>
+                <span id="ad-status-badge" class="badge" style="display: none;">Ad-Eligible Network</span>
             </div>
             <div class="toolbar-group">
                 <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
@@ -202,13 +248,23 @@
             </div>
         </div>
 
-        <div class="frame-wrap" id="game-box">
-            <iframe
-                id="game-frame"
-                src=""
-                allow="autoplay; fullscreen; gamepad"
-                allowfullscreen>
-            </iframe>
+        <div class="feature-stage">
+            <div class="frame-wrap" id="game-box">
+                <iframe
+                    id="game-frame"
+                    src=""
+                    allow="autoplay; fullscreen; gamepad"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <!-- Right-side ad container: ONLY displayed on GameMonetize / GameDistribution, hidden in fullscreen -->
+            <aside id="sidebar-ad-slot" class="sidebar-ad">
+                <div style="margin-bottom: 10px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em;">
+                    Advertisement
+                </div>
+                <div id="ad-container"></div>
+            </aside>
         </div>
     </div>
 
@@ -226,6 +282,52 @@
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
+        const sidebarAdEl = document.getElementById("sidebar-ad-slot");
+        const adContainerEl = document.getElementById("ad-container");
+        const adStatusBadge = document.getElementById("ad-status-badge");
+
+        // Only authorized webmaster distributors allow monetization alongside embeds
+        const APPROVED_AD_HOSTS = ["gamemonetize.co", "gamedistribution.com"];
+
+        function isApprovedForAds(url) {
+            try {
+                const hostname = new URL(url).hostname.toLowerCase();
+                return APPROVED_AD_HOSTS.some(domain => hostname === domain || hostname.endsWith("." + domain));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function updateSidebarAdState(targetUrl) {
+            const isFullscreen = Boolean(document.fullscreenElement);
+            const approved = isApprovedForAds(targetUrl);
+
+            adStatusBadge.style.display = approved ? "inline-block" : "none";
+            if (approved) {
+                adStatusBadge.classList.add("ad-ok");
+            }
+
+            if (approved && !isFullscreen) {
+                sidebarAdEl.classList.add("visible");
+                // Replace the placeholder below with your approved publisher ad unit once live on a public domain
+                adContainerEl.innerHTML = `
+                    <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
+                        Authorized Ad Slot<br>(160x600)<br><br>
+                        Active only for GameMonetize &amp; GameDistribution games
+                    </div>
+                `;
+            } else {
+                sidebarAdEl.classList.remove("visible");
+                adContainerEl.innerHTML = "";
+            }
+        }
+
+        // Automatically hide sidebar ad during fullscreen and restore when exiting fullscreen
+        document.addEventListener("fullscreenchange", () => {
+            if (embeds[currentIndex]) {
+                updateSidebarAdState(embeds[currentIndex].url);
+            }
+        });
 
         function switchView(viewName) {
             document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
@@ -391,17 +493,31 @@
         }
 
         function renderEmbedMenu() {
-            selectEl.innerHTML = embeds
-                .map((item, idx) => `<option value="${idx}">${idx + 1}. ${item.name}</option>`)
+            const filterText = (document.getElementById("game-filter").value || "").trim().toLowerCase();
+            const options = embeds
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => !filterText || item.name.toLowerCase().includes(filterText));
+
+            selectEl.innerHTML = options
+                .map(({ item, idx }) => {
+                    const tag = isApprovedForAds(item.url) ? " [Ads OK]" : "";
+                    return `<option value="${idx}">${idx + 1}. ${item.name}${tag}</option>`;
+                })
                 .join("");
-            selectEl.value = String(currentIndex);
+
+            if (options.some(o => o.idx === currentIndex)) {
+                selectEl.value = String(currentIndex);
+            }
         }
 
         function loadEmbed(index) {
             if (!embeds.length) return;
             currentIndex = (index + embeds.length) % embeds.length;
             selectEl.value = String(currentIndex);
-            frameEl.src = embeds[currentIndex].url;
+
+            const targetUrl = embeds[currentIndex].url;
+            frameEl.src = targetUrl;
+            updateSidebarAdState(targetUrl);
         }
 
         selectEl.addEventListener("change", () => loadEmbed(Number(selectEl.value)));
@@ -443,6 +559,7 @@
 
             if (res.ok) {
                 embeds = await res.json();
+                document.getElementById("game-filter").value = "";
                 renderEmbedMenu();
                 const newIdx = embeds.findIndex(e => e.url === cleanUrl);
                 loadEmbed(newIdx >= 0 ? newIdx : embeds.length - 1);

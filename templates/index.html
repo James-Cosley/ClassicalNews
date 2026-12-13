@@ -110,6 +110,77 @@
             gap: 10px;
         }
 
+        /* Games Home Grid */
+        .games-grid {
+            width: 100%;
+            max-width: 1220px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 14px;
+        }
+        .game-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .game-card:hover {
+            transform: translateY(-3px);
+            border-color: #58a6ff;
+        }
+        .game-thumb-wrap {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: linear-gradient(135deg, #1f2937, #0d1117);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .game-thumb-fallback {
+            padding: 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #58a6ff;
+        }
+        .game-card-body {
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .game-card-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #f0f6fc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .play-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #58a6ff;
+            background: #1f6feb22;
+            border: 1px solid #1f6feb55;
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
         /* Stage + Conditional Right Sidebar Ad (160px gap from interactive frame) */
         .feature-stage {
             width: 100%;
@@ -262,25 +333,30 @@
         </div>
     </div>
 
-    <!-- VIEW 3: Special Feature + Conditional Right-Side Ad Slot -->
+    <!-- VIEW 3: Games Home Lobby + Active Game Player -->
     <div id="view-feature" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Newspaper</button>
-                <input type="text" id="game-filter" placeholder="Filter games..." style="padding: 5px 8px; width: 150px;" oninput="renderEmbedMenu()">
+                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
+                <input type="text" id="game-filter" placeholder="Search all games..." style="padding: 5px 8px; width: 170px;" oninput="handleGameSearch()">
                 <select id="embed-select" class="select" title="Choose feature"></select>
-                <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
-                <button type="button" class="btn" id="next-btn">Next &rarr;</button>
+                <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
+                <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
             </div>
             <div class="toolbar-group">
                 <button type="button" class="btn primary" id="add-btn">+ Add Embed URL</button>
-                <button type="button" class="btn" id="reload-btn">Reload</button>
-                <button type="button" class="btn" id="open-tab-btn">Open in Tab</button>
-                <button type="button" class="btn" id="fs-btn">Fullscreen</button>
+                <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
+                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open in Tab</button>
+                <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
             </div>
         </div>
 
-        <div class="feature-stage">
+        <!-- Games Home Page Grid (Shown first) -->
+        <div id="games-lobby" class="games-grid"></div>
+
+        <!-- Active Game Stage (Shown when a game card or dropdown item is clicked) -->
+        <div class="feature-stage" id="game-player-panel" style="display: none;">
             <div class="frame-wrap" id="game-box">
                 <iframe
                     id="game-frame"
@@ -336,12 +412,15 @@
         let activeCategory = "All";
         let activeArticleId = null;
         let currentIndex = 0;
-        let featureLoaded = false;
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
+        const lobbyEl = document.getElementById("games-lobby");
+        const playerPanelEl = document.getElementById("game-player-panel");
         const sidebarAdEl = document.getElementById("sidebar-ad-slot");
         const adContainerEl = document.getElementById("ad-container");
+
+        const playerControls = ["games-home-btn", "prev-btn", "next-btn", "reload-btn", "open-tab-btn", "fs-btn"];
 
         // Only authorized webmaster distributors allow monetization alongside embeds
         const APPROVED_AD_HOSTS = ["gamemonetize.co", "gamedistribution.com"];
@@ -359,9 +438,8 @@
             const isFullscreen = Boolean(document.fullscreenElement);
             const approved = isApprovedForAds(targetUrl);
 
-            if (approved && !isFullscreen) {
+            if (approved && !isFullscreen && playerPanelEl.style.display !== "none") {
                 sidebarAdEl.classList.add("visible");
-                // Replace placeholder with your approved AdSense display unit (<ins class="adsbygoogle">) once approved
                 adContainerEl.innerHTML = `
                     <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
                         Advertisement<br>(160x600)
@@ -383,11 +461,34 @@
             document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
             document.getElementById(`view-${viewName}`).classList.add("active");
 
-            if (viewName === "feature" && !featureLoaded) {
-                featureLoaded = true;
-                loadEmbed(0);
+            if (viewName === "feature") {
+                showGamesLobby();
+            } else {
+                frameEl.src = "";
+                sidebarAdEl.classList.remove("visible");
+                adContainerEl.innerHTML = "";
             }
             window.history.replaceState(null, "", "/");
+        }
+
+        function showGamesLobby() {
+            frameEl.src = "";
+            playerPanelEl.style.display = "none";
+            lobbyEl.style.display = "grid";
+            sidebarAdEl.classList.remove("visible");
+            adContainerEl.innerHTML = "";
+            playerControls.forEach(id => {
+                document.getElementById(id).style.display = "none";
+            });
+            renderGamesLobby();
+        }
+
+        function showGamePlayer() {
+            lobbyEl.style.display = "none";
+            playerPanelEl.style.display = "flex";
+            playerControls.forEach(id => {
+                document.getElementById(id).style.display = "inline-block";
+            });
         }
 
         function togglePublishBox() {
@@ -528,7 +629,7 @@
             }
         });
 
-        // --- Special Feature Controls ---
+        // --- Games Home Page & Player Controls ---
         function formatNameFromUrl(url) {
             try {
                 const parsed = new URL(url);
@@ -542,18 +643,64 @@
             }
         }
 
-        function renderEmbedMenu() {
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getFilteredGames() {
             const filterText = (document.getElementById("game-filter").value || "").trim().toLowerCase();
-            const options = embeds
+            return embeds
                 .map((item, idx) => ({ item, idx }))
                 .filter(({ item }) => !filterText || item.name.toLowerCase().includes(filterText));
+        }
 
+        function renderGamesLobby() {
+            const filtered = getFilteredGames();
+            if (!filtered.length) {
+                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games match your search.</p></div>`;
+                return;
+            }
+
+            lobbyEl.innerHTML = filtered.map(({ item, idx }) => {
+                const safeName = escapeHtml(item.name);
+                const thumbHtml = item.thumb
+                    ? `<img src="${escapeHtml(item.thumb)}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                       <div class="game-thumb-fallback" style="display: none;">${safeName}</div>`
+                    : `<div class="game-thumb-fallback">${safeName}</div>`;
+
+                return `
+                    <div class="game-card" onclick="loadEmbed(${idx})">
+                        <div class="game-thumb-wrap">
+                            ${thumbHtml}
+                        </div>
+                        <div class="game-card-body">
+                            <span class="game-card-title" title="${safeName}">${safeName}</span>
+                            <span class="play-pill">Play</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderEmbedMenu() {
+            const options = getFilteredGames();
             selectEl.innerHTML = options
-                .map(({ item, idx }) => `<option value="${idx}">${idx + 1}. ${item.name}</option>`)
+                .map(({ item, idx }) => `<option value="${idx}">${idx + 1}. ${escapeHtml(item.name)}</option>`)
                 .join("");
 
             if (options.some(o => o.idx === currentIndex)) {
                 selectEl.value = String(currentIndex);
+            }
+        }
+
+        function handleGameSearch() {
+            renderEmbedMenu();
+            if (lobbyEl.style.display !== "none") {
+                renderGamesLobby();
             }
         }
 
@@ -562,9 +709,11 @@
             currentIndex = (index + embeds.length) % embeds.length;
             selectEl.value = String(currentIndex);
 
+            showGamePlayer();
             const targetUrl = embeds[currentIndex].url;
             frameEl.src = targetUrl;
             updateSidebarAdState(targetUrl);
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
         selectEl.addEventListener("change", () => loadEmbed(Number(selectEl.value)));
@@ -597,11 +746,12 @@
 
             const autoTitle = formatNameFromUrl(cleanUrl);
             const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
+            const thumb = (prompt("Thumbnail Image URL (optional):", "") || "").trim();
 
             const res = await fetch("/api/embeds", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: title, url: cleanUrl })
+                body: JSON.stringify({ name: title, url: cleanUrl, thumb: thumb })
             });
 
             if (res.ok) {
@@ -623,6 +773,7 @@
         renderCategories();
         renderFeed();
         renderEmbedMenu();
+        renderGamesLobby();
     </script>
 </body>
 </html>

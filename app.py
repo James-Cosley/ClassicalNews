@@ -4,13 +4,10 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime
-from flask import Flask, Response, jsonify, render_template, request, redirect, url_for
+import pymysql
+from flask import Flask, Response, jsonify, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_FILE = os.path.join(BASE_DIR, "newspaper.json")
-GAMES_FILE = os.path.join(BASE_DIR, "games.json")
-POLL_FILE = os.path.join(BASE_DIR, "poll.json")
-
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "1234")
 
 app = Flask(
@@ -171,6 +168,81 @@ BASE_EMBEDS = [
 ]
 
 
+def get_db():
+    db_name = os.environ.get("DB_NAME") or os.environ.get("DATABASE_URL") or "defaultdb"
+    if db_name.startswith("mysql"):
+        db_name = "defaultdb"
+
+    ca_path = "/etc/secrets/ca.pem" if os.path.isfile("/etc/secrets/ca.pem") else os.path.join(BASE_DIR, "ca.pem")
+    ssl_config = {"ca": ca_path} if os.path.isfile(ca_path) else {"ssl": {}}
+
+    return pymysql.connect(
+        host=os.environ.get("DB_HOST"),
+        port=int(os.environ.get("DB_PORT", 15303)),
+        user=os.environ.get("DB_USER"),
+        password=os.environ.get("DB_PASSWORD"),
+        database=db_name,
+        charset="utf8mb4",
+        ssl=ssl_config,
+        cursorclass=pymysql.cursors.DictCursor,
+        autocommit=True,
+    )
+
+
+def init_db():
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS articles (
+                    id VARCHAR(32) PRIMARY KEY,
+                    sort_order INT NOT NULL AUTO_INCREMENT UNIQUE,
+                    title TEXT NOT NULL,
+                    subtitle TEXT,
+                    category VARCHAR(100),
+                    author VARCHAR(100),
+                    date VARCHAR(100),
+                    featured BOOLEAN DEFAULT FALSE,
+                    reactions JSON,
+                    body LONGTEXT,
+                    comments JSON
+                )
+                """
+            )
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS kv_store (
+                    store_key VARCHAR(64) PRIMARY KEY,
+                    store_val LONGTEXT NOT NULL
+                )
+                """
+            )
+            cur.execute("SELECT COUNT(*) AS cnt FROM articles")
+            if cur.fetchone()["cnt"] == 0:
+                for idx, a in enumerate(reversed(DEFAULT_ARTICLES)):
+                    cur.execute(
+                        """
+                        INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            a["id"],
+                            a["title"],
+                            a.get("subtitle", ""),
+                            a.get("category", "Campus News"),
+                            a.get("author", "Editorial Board"),
+                            a.get("date", ""),
+                            bool(a.get("featured", False)),
+                            json.dumps(a.get("reactions", {"likes": 0, "fire": 0})),
+                            a.get("body", ""),
+                            json.dumps(a.get("comments", [])),
+                        ),
+                    )
+    finally:
+        conn.close()
+
+
 def fetch_feed_query(feed_url):
     req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
     results = []
@@ -218,69 +290,109 @@ def build_initial_embeds():
 
 
 def load_articles():
-    if not os.path.isfile(DATA_FILE):
-        save_articles(DEFAULT_ARTICLES)
-        return list(DEFAULT_ARTICLES)
+    conn = get_db()
     try:
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data if isinstance(data, list) else list(DEFAULT_ARTICLES)
-    except Exception:
-        return list(DEFAULT_ARTICLES)
-
-
-def save_articles(articles):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(articles, f, indent=2, ensure_ascii=False)
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM articles ORDER BY sort_order DESC")
+            rows = cur.fetchall()
+            articles = []
+            for r in rows:
+                articles.append(
+                    {
+                        "id": r["id"],
+                        "title": r["title"],
+                        "subtitle": r["subtitle"] or "",
+                        "category": r["category"] or "Campus News",
+                        "author": r["author"] or "Editorial Board",
+                        "date": r["date"] or "",
+                        "featured": bool(r["featured"]),
+                        "reactions": json.loads(r["reactions"]) if isinstance(r["reactions"], str) else (r["reactions"] or {"likes": 0, "fire": 0}),
+                        "body": r["body"] or "",
+                        "comments": json.loads(r["comments"]) if isinstance(r["comments"], str) else (r["comments"] or []),
+                    }
+                )
+            return articles
+    finally:
+        conn.close()
 
 
 def load_poll():
-    if not os.path.isfile(POLL_FILE):
-        save_poll(DEFAULT_POLL)
-        return dict(DEFAULT_POLL)
+    conn = get_db()
     try:
-        with open(POLL_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return dict(DEFAULT_POLL)
+        with conn.cursor() as cur:
+            cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'poll'")
+            row = cur.fetchone()
+            if not row:
+                save_poll(DEFAULT_POLL)
+                return dict(DEFAULT_POLL)
+            return json.loads(row["store_val"])
+    finally:
+        conn.close()
 
 
 def save_poll(poll):
-    with open(POLL_FILE, "w", encoding="utf-8") as f:
-        json.dump(poll, f, indent=2, ensure_ascii=False)
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO kv_store (store_key, store_val) VALUES ('poll', %s)
+                ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+                """,
+                (json.dumps(poll, ensure_ascii=False),),
+            )
+    finally:
+        conn.close()
 
 
 def load_embeds():
-    if not os.path.isfile(GAMES_FILE):
-        initial = build_initial_embeds()
-        save_embeds(initial)
-        return initial
+    conn = get_db()
     try:
-        with open(GAMES_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            if isinstance(data, list):
-                if len(data) < 900:
-                    seen_urls = {e["url"] for e in data}
-                    for pinned in BASE_EMBEDS:
-                        if pinned["url"] not in seen_urls:
-                            data.insert(0, pinned)
-                            seen_urls.add(pinned["url"])
-                    for game in fetch_ad_eligible_games(1000):
-                        if game["url"] not in seen_urls:
-                            data.append(game)
-                            seen_urls.add(game["url"])
-                        if len(data) >= 1050:
-                            break
-                    save_embeds(data)
-                return data
-            return build_initial_embeds()
-    except Exception:
-        return build_initial_embeds()
+        with conn.cursor() as cur:
+            cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'embeds'")
+            row = cur.fetchone()
+            if not row:
+                initial = build_initial_embeds()
+                save_embeds(initial)
+                return initial
+            data = json.loads(row["store_val"])
+            if isinstance(data, list) and len(data) < 900:
+                seen_urls = {e["url"] for e in data}
+                for pinned in BASE_EMBEDS:
+                    if pinned["url"] not in seen_urls:
+                        data.insert(0, pinned)
+                        seen_urls.add(pinned["url"])
+                for game in fetch_ad_eligible_games(1000):
+                    if game["url"] not in seen_urls:
+                        data.append(game)
+                        seen_urls.add(game["url"])
+                    if len(data) >= 1050:
+                        break
+                save_embeds(data)
+            return data
+    finally:
+        conn.close()
 
 
 def save_embeds(embeds):
-    with open(GAMES_FILE, "w", encoding="utf-8") as f:
-        json.dump(embeds, f, indent=2, ensure_ascii=False)
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO kv_store (store_key, store_val) VALUES ('embeds', %s)
+                ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+                """,
+                (json.dumps(embeds, ensure_ascii=False),),
+            )
+    finally:
+        conn.close()
+
+
+try:
+    init_db()
+except Exception as e:
+    print("Database init warning:", e)
 
 
 @app.route("/")
@@ -317,11 +429,6 @@ def api_publish():
     if not title or not body:
         return jsonify({"error": "Title and body required"}), 400
 
-    articles = load_articles()
-    if featured:
-        for a in articles:
-            a["featured"] = False
-
     new_article = {
         "id": uuid.uuid4().hex[:10],
         "title": title,
@@ -334,24 +441,53 @@ def api_publish():
         "body": body,
         "comments": [],
     }
-    articles.insert(0, new_article)
-    save_articles(articles)
-    return jsonify({"article": new_article, "articles": articles})
+
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            if featured:
+                cur.execute("UPDATE articles SET featured = FALSE")
+            cur.execute(
+                """
+                INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    new_article["id"],
+                    new_article["title"],
+                    new_article["subtitle"],
+                    new_article["category"],
+                    new_article["author"],
+                    new_article["date"],
+                    featured,
+                    json.dumps(new_article["reactions"]),
+                    new_article["body"],
+                    json.dumps(new_article["comments"]),
+                ),
+            )
+    finally:
+        conn.close()
+
+    return jsonify({"article": new_article, "articles": load_articles()})
 
 
 @app.route("/api/article/<article_id>/react", methods=["POST"])
 def api_react_article(article_id):
     data = request.get_json(silent=True) or {}
     kind = data.get("kind", "likes")
-    articles = load_articles()
-    for a in articles:
-        if a["id"] == article_id:
-            a.setdefault("reactions", {"likes": 0, "fire": 0})
-            if kind in a["reactions"]:
-                a["reactions"][kind] += 1
-            save_articles(articles)
-            break
-    return jsonify({"articles": articles})
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT reactions FROM articles WHERE id = %s", (article_id,))
+            row = cur.fetchone()
+            if row:
+                reactions = json.loads(row["reactions"]) if isinstance(row["reactions"], str) else (row["reactions"] or {"likes": 0, "fire": 0})
+                if kind in reactions:
+                    reactions[kind] += 1
+                    cur.execute("UPDATE articles SET reactions = %s WHERE id = %s", (json.dumps(reactions), article_id))
+    finally:
+        conn.close()
+    return jsonify({"articles": load_articles()})
 
 
 @app.route("/api/article/<article_id>/comment", methods=["POST"])
@@ -362,21 +498,26 @@ def api_add_comment(article_id):
     if not text:
         return jsonify({"error": "Comment text required"}), 400
 
-    articles = load_articles()
-    updated_article = None
-    for a in articles:
-        if a["id"] == article_id:
-            a.setdefault("comments", []).append(
-                {
-                    "author": author,
-                    "text": text,
-                    "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
-                }
-            )
-            updated_article = a
-            save_articles(articles)
-            break
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT comments FROM articles WHERE id = %s", (article_id,))
+            row = cur.fetchone()
+            if row:
+                comments = json.loads(row["comments"]) if isinstance(row["comments"], str) else (row["comments"] or [])
+                comments.append(
+                    {
+                        "author": author,
+                        "text": text,
+                        "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
+                    }
+                )
+                cur.execute("UPDATE articles SET comments = %s WHERE id = %s", (json.dumps(comments), article_id))
+    finally:
+        conn.close()
 
+    articles = load_articles()
+    updated_article = next((a for a in articles if a["id"] == article_id), None)
     return jsonify({"article": updated_article, "articles": articles})
 
 
@@ -387,9 +528,13 @@ def api_delete_article(article_id):
     if pin != ADMIN_PIN:
         return jsonify({"error": "Invalid Admin PIN"}), 403
 
-    articles = [a for a in load_articles() if a["id"] != article_id]
-    save_articles(articles)
-    return jsonify({"articles": articles})
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM articles WHERE id = %s", (article_id,))
+    finally:
+        conn.close()
+    return jsonify({"articles": load_articles()})
 
 
 @app.route("/api/poll/vote", methods=["POST"])
@@ -468,14 +613,9 @@ def ads_txt():
         with open(ads_path, "r", encoding="utf-8") as f:
             content = f.read()
     else:
-        content = "google.com, pub-8959255234600715, DIRECT, f08c47fec0942fa0\n"
+        content = "google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n"
     return Response(content, mimetype="text/plain")
 
 
-@app.route("/<path:subpath>")
-def catch_all(subpath):
-    return redirect(url_for("index"))
-
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

@@ -451,6 +451,7 @@ def index():
         articles=rest,
         all_articles=articles,
         poll_data=load_poll(),
+        all_embeds=load_embeds(),
         categories=categories,
         active_category="All",
         search_query="",

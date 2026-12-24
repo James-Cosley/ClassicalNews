@@ -525,7 +525,7 @@
                         </div>
                         <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
                         <label style="font-size: 0.85rem; color: var(--muted);">
-                            <input type="checkbox" id="pub-featured"> Set as Featured Story
+                            <input type="checkbox" id="pub-featured"> <input type="password" id="pub-pin" placeholder="Editorial PIN" style="width:130px;margin-right:8px;"> Set as Featured Story
                         </label>
                         <div style="display: flex; gap: 8px;">
                             <button type="submit" class="btn primary">Publish</button>
@@ -547,15 +547,15 @@
             <aside>
                 <div class="card">
                     <div class="meta" style="margin-bottom: 4px;"><strong>CAMPUS FORECAST &bull; NORTH COUNTY</strong></div>
-                    <div style="font-size: 1.35rem; font-weight: 700;">68&deg;F &bull; Clear Skies</div>
-                    <div class="meta" style="margin: 4px 0 0;">High 72&deg;F / Low 44&deg;F &bull; Light West Breeze</div>
+                    <div style="font-size: 1.35rem; font-weight: 700;"><span id="weather-now">68&deg;F &bull; Clear Skies</span></div>
+                    <div class="meta" style="margin: 4px 0 0;"><span id="weather-range">High 72&deg;F / Low 44&deg;F &bull; North County</span></div>
                 </div>
 
                 <div class="card">
                     <div class="meta" style="margin-bottom: 4px;"><strong>CLASSICAL WORD OF THE DAY</strong></div>
-                    <div style="font-size: 1.1rem; font-weight: 700;">Perspicacious <span class="meta">(adj.)</span></div>
+                    <div style="font-size: 1.1rem; font-weight: 700;">{{ wotd_entry.word if wotd_entry else "Perspicacious" }} <span class="meta">({{ wotd_entry.pos if wotd_entry else "adj." }})</span></div>
                     <p style="font-size: 0.85rem; margin: 6px 0 0; line-height: 1.45;">
-                        Having a ready insight into and understanding of things; mentally sharp and observant.
+                        {{ wotd_entry.def if wotd_entry else "Having a ready insight into and understanding of things; mentally sharp and observant." }}
                     </p>
                 </div>
 
@@ -677,7 +677,7 @@
         </div>
 
         <!-- Games Lobby Grid -->
-        <div id="games-lobby" class="games-grid"></div>
+        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button></div><div id="games-lobby" class="games-grid"></div>
 
         <!-- Active Game Stage -->
         <div class="feature-stage" id="game-player-panel" style="display: none;">
@@ -1582,6 +1582,74 @@
             }
         });
     }
+})();
+</script>
+
+<script>
+(function() {
+    fetch("https://open-meteo.com")
+        .then(r => r.json())
+        .then(d => {
+            if (!d || !d.current) return;
+            const codes = {0:"Clear Skies",1:"Mostly Clear",2:"Partly Cloudy",3:"Overcast",45:"Foggy",51:"Light Drizzle",61:"Light Rain",63:"Rain",80:"Showers",95:"Thunderstorms"};
+            const temp = Math.round(d.current.temperature_2m);
+            const desc = codes[d.current.weather_code] || "Fair";
+            const nowEl = document.getElementById("weather-now");
+            if (nowEl) nowEl.innerHTML = ${temp}&deg;F &bull; ;
+            if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_min) {
+                const hi = Math.round(d.daily.temperature_2m_max[0]);
+                const lo = Math.round(d.daily.temperature_2m_min[0]);
+                const rangeEl = document.getElementById("weather-range");
+                if (rangeEl) rangeEl.innerHTML = High &deg;F / Low &deg;F &bull; Escondido / North County;
+            }
+        }).catch(() => {});
+    const origFetch = window.fetch;
+    window.fetch = function(url, opts) {
+        if (typeof url === "string" && url.includes("/api/publish") && opts && opts.body) {
+            const pinEl = document.getElementById("pub-pin");
+            const pinVal = pinEl ? pinEl.value.trim() : "";
+            if (typeof opts.body === "string") {
+                try {
+                    const parsed = JSON.parse(opts.body);
+                    if (!parsed.pin) parsed.pin = pinVal;
+                    opts.body = JSON.stringify(parsed);
+                } catch (e) {}
+            }
+        }
+        return origFetch.apply(this, arguments);
+    };
+    const archInput = document.getElementById("archive-search");
+    if (archInput) {
+        archInput.addEventListener("input", function() {
+            const q = archInput.value.trim().toLowerCase();
+            document.querySelectorAll("#games-lobby .game-card").forEach(card => {
+                const txt = (card.textContent || "").toLowerCase();
+                card.style.display = (!q || txt.includes(q)) ? "" : "none";
+            });
+        });
+    }
+    window.cloakTab = function() {
+        document.title = "Google Docs";
+        let link = document.querySelector("link[rel*='icon']");
+        if (!link) { link = document.createElement("link"); link.rel = "shortcut icon"; document.head.appendChild(link); }
+        link.href = "https://gstatic.com";
+    };
+    window.openBlankLauncher = function() {
+        const win = window.open("about:blank", "_blank");
+        if (!win) { alert("Please allow pop-ups to launch in about:blank."); return; }
+        win.document.title = "Google Docs";
+        const iframe = win.document.createElement("iframe");
+        iframe.src = window.location.href;
+        iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;";
+        win.document.body.style.margin = "0";
+        win.document.body.appendChild(iframe);
+    };
+    window.openCurrentInTab = function() {
+        const frame = document.getElementById("game-frame");
+        const src = frame ? frame.getAttribute("src") : "";
+        if (src && src !== "about:blank") { window.open(src, "_blank", "noopener"); }
+        else { alert("Select a module first."); }
+    };
 })();
 </script>
 </body>

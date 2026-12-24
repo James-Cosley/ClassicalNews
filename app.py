@@ -454,6 +454,7 @@ def index():
         poll_data=load_poll(),
         all_embeds=load_embeds(),
         word_of_day=get_word_of_day(),
+        wotd_entry=get_wotd_entry(),
         categories=categories,
         active_category="All",
         search_query="",
@@ -532,6 +533,9 @@ def api_publish():
     author = data.get("author", "Staff Writer").strip() or "Staff Writer"
     body = data.get("body", "").strip()
     featured = bool(data.get("featured") in (True, "on", "true"))
+    pin = str(data.get("pin", "")).strip()
+    if pin != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
     if not title or not body:
         return jsonify({"error": "Title and body required"}), 400
     new_article = {
@@ -692,16 +696,27 @@ def ads_txt():
 
 
 
-DAILY_WORDS = [
-    "caiman", "socrates", "plato", "classical", "seminar", "athens",
-    "rhetoric", "logic", "academy", "odyssey", "virtue", "wisdom",
-    "civic", "scholar", "quill", "chronicle", "mercury", "apollo",
-    "sparta", "olympus", "lexicon", "oracle", "herald", "tribune"
+CLASSICAL_WOTD_LIST = [
+    {"word": "Perspicacious", "pos": "adj.", "def": "Having a ready insight into and understanding of things; mentally sharp and observant."},
+    {"word": "Socratic", "pos": "adj.", "def": "Relating to a method of inquiry through probing questions and critical dialogue."},
+    {"word": "Equanimity", "pos": "n.", "def": "Mental calmness, composure, and evenness of temper, especially in a difficult situation."},
+    {"word": "Magnanimous", "pos": "adj.", "def": "Generous or forgiving, especially toward a rival or less powerful person."},
+    {"word": "Veracity", "pos": "n.", "def": "Conformity to facts; accuracy and habitual truthfulness in reporting."},
+    {"word": "Erudite", "pos": "adj.", "def": "Having or showing great knowledge or learning gained from deep study."},
+    {"word": "Prudence", "pos": "n.", "def": "The ability to govern and discipline oneself by the use of reason and foresight."},
+    {"word": "Rhetoric", "pos": "n.", "def": "The art of effective or persuasive speaking and writing, especially in civic discourse."},
+    {"word": "Laconic", "pos": "adj.", "def": "Using very few words; concise to the point of seeming mysterious."},
+    {"word": "Fortitude", "pos": "n.", "def": "Courage in pain or adversity; steadfast moral strength."},
+    {"word": "Pedagogy", "pos": "n.", "def": "The method and practice of teaching, especially as an academic subject."},
+    {"word": "Dialectic", "pos": "n.", "def": "The art of investigating or discussing the truth of opinions through reasoned dialogue."},
+    {"word": "Sagacious", "pos": "adj.", "def": "Having or showing keen mental discernment and good judgment; wise."},
+    {"word": "Aplomb", "pos": "n.", "def": "Self-confidence or assurance, especially when in a demanding situation."}
 ]
-
-def get_word_of_day():
+def get_wotd_entry():
     day_num = datetime.now().toordinal()
-    return DAILY_WORDS[day_num % len(DAILY_WORDS)]
+    return CLASSICAL_WOTD_LIST[day_num % len(CLASSICAL_WOTD_LIST)]
+def get_word_of_day():
+    return get_wotd_entry()["word"]
 
 @app.route("/api/unlock-admin", methods=["POST"])
 def api_unlock_admin():

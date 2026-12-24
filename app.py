@@ -181,12 +181,12 @@ BASE_EMBEDS = [
 {"name": "GameMonetize Featured", "url": "gamemonetize.co", "thumb": "gamemonetize.com"},
 ]
 def get_db():
-db_name = os.environ.get("DB_NAME") or os.environ.get("DATABASE_URL") or "defaultdb"
-if db_name.startswith("mysql"):
-db_name = "defaultdb"
-ca_path = "/etc/secrets/ca.pem" if os.path.isfile("/etc/secrets/ca.pem") else os.path.join(BASE_DIR, "ca.pem")
-ssl_config = {"ca": ca_path} if os.path.isfile(ca_path) else {"ssl": {}}
-return pymysql.connect(
+    db_name = os.environ.get("DB_NAME") or os.environ.get("DATABASE_URL") or "defaultdb"
+    if db_name.startswith("mysql"):
+        db_name = "defaultdb"
+        ca_path = "/etc/secrets/ca.pem" if os.path.isfile("/etc/secrets/ca.pem") else os.path.join(BASE_DIR, "ca.pem")
+        ssl_config = {"ca": ca_path} if os.path.isfile(ca_path) else {"ssl": {}}
+        return pymysql.connect(
 host=os.environ.get("DB_HOST"),
 port=int(os.environ.get("DB_PORT", 15303)),
 user=os.environ.get("DB_USER"),
@@ -198,10 +198,10 @@ cursorclass=pymysql.cursors.DictCursor,
 autocommit=True,
 )
 def init_db():
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute(
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
 """
 CREATE TABLE IF NOT EXISTS articles (
 id VARCHAR(32) PRIMARY KEY,
@@ -218,7 +218,7 @@ comments JSON
 )
 """
 )
-cur.execute(
+            cur.execute(
 """
 CREATE TABLE IF NOT EXISTS kv_store (
 store_key VARCHAR(64) PRIMARY KEY,
@@ -226,10 +226,10 @@ store_val LONGTEXT NOT NULL
 )
 """
 )
-cur.execute("SELECT COUNT(*) AS cnt FROM articles")
-if cur.fetchone()["cnt"] == 0:
-for a in reversed(DEFAULT_ARTICLES):
-cur.execute(
+            cur.execute("SELECT COUNT(*) AS cnt FROM articles")
+            if cur.fetchone()["cnt"] == 0:
+                for a in reversed(DEFAULT_ARTICLES):
+                    cur.execute(
 """
 INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
@@ -247,381 +247,371 @@ a.get("body", ""),
 json.dumps(a.get("comments", [])),
 ),
 )
-finally:
-conn.close()
+    finally:
+        conn.close()
 def fetch_feed_query(feed_url):
-req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
-results = []
-try:
-with urllib.request.urlopen(req, timeout=15) as resp:
-raw = json.loads(resp.read().decode("utf-8"))
-if isinstance(raw, list):
-for item in raw:
-title = str(item.get("title", "")).strip()
-embed_url = str(item.get("url", "")).strip()
-thumb_url = str(item.get("thumb", "")).strip()
-if title and embed_url.startswith("http"):
-results.append({"name": title, "url": embed_url, "thumb": thumb_url})
-except Exception:
-pass
-return results
+    req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
+    results = []
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+            if isinstance(raw, list):
+                for item in raw:
+                    title = str(item.get("title", "")).strip()
+                    embed_url = str(item.get("url", "")).strip()
+                    thumb_url = str(item.get("thumb", "")).strip()
+                    if title and embed_url.startswith("http"):
+                        results.append({"name": title, "url": embed_url, "thumb": thumb_url})
+    except Exception:
+        pass
+    return results
 def fetch_ad_eligible_games(limit=1000):
-results = []
-for keyword in ("gta new york", "gta 6", "gta"):
-results.extend(
-fetch_feed_query(
-f"gamemonetize.com{urllib.parse.quote(keyword)}"
+    results = []
+    for keyword in ("gta new york", "gta 6", "gta"):
+        results.extend(
+        fetch_feed_query(
+        f"gamemonetize.com{urllib.parse.quote(keyword)}"
 )
 )
-results.extend(fetch_feed_query(f"gamemonetize.com{limit}&type=html5"))
-for cat in ("Action", "Racing", "Shooting", "Arcade", "Sports"):
-results.extend(
-fetch_feed_query(f"gamemonetize.com{cat}")
+        results.extend(fetch_feed_query(f"gamemonetize.com{limit}&type=html5"))
+    for cat in ("Action", "Racing", "Shooting", "Arcade", "Sports"):
+        results.extend(
+        fetch_feed_query(f"gamemonetize.com{cat}")
 )
-return results
+    return results
 def build_fresh_embeds(existing=None):
-embeds = list(existing) if existing else list(BASE_EMBEDS)
-seen_urls = {e["url"] for e in embeds}
-for pinned in BASE_EMBEDS:
-if pinned["url"] not in seen_urls:
-embeds.insert(0, pinned)
-seen_urls.add(pinned["url"])
-for game in fetch_ad_eligible_games(1000):
-if game["url"] not in seen_urls:
-embeds.append(game)
-seen_urls.add(game["url"])
-if len(embeds) >= 1100:
-break
-return embeds
+    embeds = list(existing) if existing else list(BASE_EMBEDS)
+    seen_urls = {e["url"] for e in embeds}
+    for pinned in BASE_EMBEDS:
+        if pinned["url"] not in seen_urls:
+            embeds.insert(0, pinned)
+        seen_urls.add(pinned["url"])
+    for game in fetch_ad_eligible_games(1000):
+        if game["url"] not in seen_urls:
+            embeds.append(game)
+        seen_urls.add(game["url"])
+        if len(embeds) >= 1100:
+            break
+    return embeds
 def load_articles():
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute("SELECT * FROM articles ORDER BY sort_order DESC")
-rows = cur.fetchall()
-articles = []
-for r in rows:
-articles.append(
-{
-"id": r["id"],
-"title": r["title"],
-"subtitle": r["subtitle"] or "",
-"category": r["category"] or "Campus News",
-"author": r["author"] or "Editorial Board",
-"date": r["date"] or "",
-"featured": bool(r["featured"]),
-"reactions": json.loads(r["reactions"]) if isinstance(r["reactions"], str) else (r["reactions"] or {"likes": 0, "fire": 0}),
-"body": r["body"] or "",
-"comments": json.loads(r["comments"]) if isinstance(r["comments"], str) else (r["comments"] or []),
-}
-)
-return articles
-finally:
-conn.close()
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM articles ORDER BY sort_order DESC")
+            rows = cur.fetchall()
+        articles = []
+        for r in rows:
+            articles.append(
+                {
+                "id": r["id"],
+                "title": r["title"],
+                "subtitle": r["subtitle"] or "",
+                "category": r["category"] or "Campus News",
+                "author": r["author"] or "Editorial Board",
+                "date": r["date"] or "",
+                "featured": bool(r["featured"]),
+                "reactions": json.loads(r["reactions"]) if isinstance(r["reactions"], str) else (r["reactions"] or {"likes": 0, "fire": 0}),
+                "body": r["body"] or "",
+                "comments": json.loads(r["comments"]) if isinstance(r["comments"], str) else (r["comments"] or []),
+                }
+                )
+        return articles
+    finally:
+        conn.close()
 def load_poll():
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'poll'")
-row = cur.fetchone()
-if not row:
-save_poll(DEFAULT_POLL)
-return dict(DEFAULT_POLL)
-return json.loads(row["store_val"])
-finally:
-conn.close()
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'poll'")
+            row = cur.fetchone()
+        if not row:
+            save_poll(DEFAULT_POLL)
+            return dict(DEFAULT_POLL)
+        return json.loads(row["store_val"])
+    finally:
+        conn.close()
 def save_poll(poll):
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute(
-"""
-INSERT INTO kv_store (store_key, store_val) VALUES ('poll', %s)
-ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
-""",
-(json.dumps(poll, ensure_ascii=False),),
-)
-finally:
-conn.close()
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+    """
+    INSERT INTO kv_store (store_key, store_val) VALUES ('poll', %s)
+    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+    """,
+    (json.dumps(poll, ensure_ascii=False),),
+    )
+    finally:
+        conn.close()
 def load_embeds():
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute("SELECT store_val, store_key FROM kv_store WHERE store_key IN ('embeds', 'embeds_last_sync')")
-rows = {r["store_key"]: r["store_val"] for r in cur.fetchall()}
-now = time.time()
-last_sync = float(rows.get("embeds_last_sync", 0))
-data = json.loads(rows["embeds"]) if "embeds" in rows else []
-# Auto-refresh every 4 days or if catalog is below 900 items
-if not data or len(data) < 900 or (now - last_sync) >= FOUR_DAYS_SEC:
-data = build_fresh_embeds(data if isinstance(data, list) else None)
-save_embeds(data, sync_ts=now)
-return data
-finally:
-conn.close()
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT store_val, store_key FROM kv_store WHERE store_key IN ('embeds', 'embeds_last_sync')")
+            rows = {r["store_key"]: r["store_val"] for r in cur.fetchall()}
+        now = time.time()
+        last_sync = float(rows.get("embeds_last_sync", 0))
+        data = json.loads(rows["embeds"]) if "embeds" in rows else []
+        # Auto-refresh every 4 days or if catalog is below 900 items
+        if not data or len(data) < 900 or (now - last_sync) >= FOUR_DAYS_SEC:
+            data = build_fresh_embeds(data if isinstance(data, list) else None)
+            save_embeds(data, sync_ts=now)
+        return data
+    finally:
+        conn.close()
 def save_embeds(embeds, sync_ts=None):
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute(
-"""
-INSERT INTO kv_store (store_key, store_val) VALUES ('embeds', %s)
-ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
-""",
-(json.dumps(embeds, ensure_ascii=False),),
-)
-if sync_ts is not None:
-cur.execute(
-"""
-INSERT INTO kv_store (store_key, store_val) VALUES ('embeds_last_sync', %s)
-ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
-""",
-(str(sync_ts),),
-)
-finally:
-conn.close()
-try:
-init_db()
-except Exception as e:
-print("Database init warning:", e)
---- SECURITY HEADERS & ANTI-INDEXING ---
-@app.after_request
-def apply_security_headers(resp):
-resp.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-resp.headers["X-Content-Type-Options"] = "nosniff"
-return resp
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+    """
+    INSERT INTO kv_store (store_key, store_val) VALUES ('embeds', %s)
+    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+    """,
+    (json.dumps(embeds, ensure_ascii=False),),
+    )
+        if sync_ts is not None:
+            cur.execute(
+    """
+    INSERT INTO kv_store (store_key, store_val) VALUES ('embeds_last_sync', %s)
+    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+    """,
+    (str(sync_ts),),
+    )
+    finally:
+        conn.close()
+        try:
+            init_db()
+        except Exception as e:
+            print("Database init warning:", e)
+    @app.after_request
+    def apply_security_headers(resp):
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        return resp
 def is_bot_request():
-ua = (request.headers.get("User-Agent") or "").lower()
-if not ua:
-return True
-bot_markers = ("bot", "crawl", "spider", "headless", "lighthouse", "goguardian", "lightspeed", "securly", "curl", "python")
-return any(m in ua for m in bot_markers)
---- MAIN NEWSPAPER VIEW (ZERO GAME/AD DATA IN INITIAL HTML) ---
+    ua = (request.headers.get("User-Agent") or "").lower()
+    if not ua:
+        return True
+    bot_markers = ("bot", "crawl", "spider", "headless", "lighthouse", "goguardian", "lightspeed", "securly", "curl", "python")
+    return any(m in ua for m in bot_markers)
 @app.route("/")
 def index():
-articles = load_articles()
-categories = ["All"] + sorted({a.get("category", "General") for a in articles})
-featured = next((a for a in articles if a.get("featured")), articles[0] if articles else None)
-rest = [a for a in articles if not featured or a["id"] != featured["id"]]
-return render_template(
-"index.html",
-featured=featured,
-articles=rest,
-all_articles=articles,
-poll_data=load_poll(),
-categories=categories,
-active_category="All",
-search_query="",
-today_str=datetime.now().strftime("%A, %B %d, %Y"),
-)
---- DECOY STAFF PORTAL FOR CURIOUS ADMINS/TEACHERS ---
+    articles = load_articles()
+    categories = ["All"] + sorted({a.get("category", "General") for a in articles})
+    featured = next((a for a in articles if a.get("featured")), articles[0] if articles else None)
+    rest = [a for a in articles if not featured or a["id"] != featured["id"]]
+    return render_template(
+    "index.html",
+    featured=featured,
+    articles=rest,
+    all_articles=articles,
+    poll_data=load_poll(),
+    categories=categories,
+    active_category="All",
+    search_query="",
+    today_str=datetime.now().strftime("%A, %B %d, %Y"),
+    )
 @app.route("/admin")
 @app.route("/login")
 @app.route("/wp-admin")
 @app.route("/dashboard")
 def decoy_admin():
-return Response(
-"""
-CAHS Journalism Staff SSO
+    return Response(
+    """
+    CAHS Journalism Staff SSO
 
 
-CAHS Press — Editorial Staff Portal
-District Google Workspace Single Sign-On is required to access unpublished journalism drafts and ASB press releases.
-Sign in with District SSO
+    CAHS Press — Editorial Staff Portal
+    District Google Workspace Single Sign-On is required to access unpublished journalism drafts and ASB press releases.
+    Sign in with District SSO
 
 
-""",
-mimetype="text/html",
-)
---- STEP 1: ISSUE ONE-TIME SHORT-LIVED TOKEN AFTER HUMAN TRIGGER ---
+    """,
+    mimetype="text/html",
+    )
 @app.route("/api/editorial-session", methods=["POST"])
 def api_editorial_session():
-if is_bot_request():
-return Response("Not Found", status=404)
-now = time.time()
-# Clean expired tokens
-expired = [k for k, exp in VALID_TOKENS.items() if exp < now]
-for k in expired:
-VALID_TOKENS.pop(k, None)
-token = secrets.token_hex(24)
-VALID_TOKENS[token] = now + 45 # Valid for 45 seconds
-return jsonify({"token": token})
---- STEP 2: SERVE BASE64-ENCODED CATALOG WITH RANDOM PADDING ---
+    if is_bot_request():
+        return Response("Not Found", status=404)
+    now = time.time()
+    expired = [k for k, exp in VALID_TOKENS.items() if exp < now]
+    for k in expired:
+        VALID_TOKENS.pop(k, None)
+        token = secrets.token_hex(24)
+        VALID_TOKENS[token] = now + 45 # Valid for 45 seconds
+        return jsonify({"token": token})
 @app.route("/api/editorial-archive", methods=["GET"])
 def api_editorial_archive():
-token = request.headers.get("X-Editorial-Token", "")
-now = time.time()
-if not token or token not in VALID_TOKENS or VALID_TOKENS[token] < now:
-return Response("Archive edition not found.", status=404)
-# Consume token immediately (one-time use)
-VALID_TOKENS.pop(token, None)
-embeds = load_embeds()
-raw_json = json.dumps(embeds, ensure_ascii=False).encode("utf-8")
-encoded_payload = base64.b64encode(raw_json).decode("ascii")
-random_padding = secrets.token_hex(secrets.randbelow(48) + 16)
-return jsonify({"payload": encoded_payload, "digest": random_padding})
---- ADD CUSTOM EMBED (PROTECTED BY TOKEN) ---
+    token = request.headers.get("X-Editorial-Token", "")
+    now = time.time()
+    if not token or token not in VALID_TOKENS or VALID_TOKENS[token] < now:
+        return Response("Archive edition not found.", status=404)
+    VALID_TOKENS.pop(token, None)
+    embeds = load_embeds()
+    raw_json = json.dumps(embeds, ensure_ascii=False).encode("utf-8")
+    encoded_payload = base64.b64encode(raw_json).decode("ascii")
+    random_padding = secrets.token_hex(secrets.randbelow(48) + 16)
+    return jsonify({"payload": encoded_payload, "digest": random_padding})
 @app.route("/api/editorial-archive/add", methods=["POST"])
 def api_add_embed():
-data = request.get_json(silent=True) or {}
-name = data.get("name", "").strip()
-url = data.get("url", "").strip()
-thumb = data.get("thumb", "").strip()
-if not name or not url.startswith("http"):
-return jsonify({"error": "Valid name and URL required"}), 400
-embeds = load_embeds()
-if not any(e["url"] == url for e in embeds):
-embeds.append({"name": name, "url": url, "thumb": thumb})
-save_embeds(embeds)
-raw_json = json.dumps(embeds, ensure_ascii=False).encode("utf-8")
-return jsonify({"payload": base64.b64encode(raw_json).decode("ascii")})
---- REVERSE PROXY FOR BLOCKED THUMBNAILS / ASSETS ---
+    data = request.get_json(silent=True) or {}
+    name = data.get("name", "").strip()
+    url = data.get("url", "").strip()
+    thumb = data.get("thumb", "").strip()
+    if not name or not url.startswith("http"):
+        return jsonify({"error": "Valid name and URL required"}), 400
+    embeds = load_embeds()
+    if not any(e["url"] == url for e in embeds):
+        embeds.append({"name": name, "url": url, "thumb": thumb})
+    save_embeds(embeds)
+    raw_json = json.dumps(embeds, ensure_ascii=False).encode("utf-8")
+    return jsonify({"payload": base64.b64encode(raw_json).decode("ascii")})
 @app.route("/asset-proxy")
 def asset_proxy():
-target_url = request.args.get("u", "").strip()
-if not target_url.startswith("https://"):
-return Response("Bad Request", status=400)
-try:
-req = urllib.request.Request(target_url, headers={"User-Agent": "Mozilla/5.0"})
-with urllib.request.urlopen(req, timeout=10) as resp:
-content_type = resp.headers.get("Content-Type", "application/octet-stream")
-data = resp.read()
-return Response(data, content_type=content_type)
-except Exception:
-return Response("Unavailable", status=502)
---- NEWSPAPER ROUTES ---
+    target_url = request.args.get("u", "").strip()
+    if not target_url.startswith("https://"):
+        return Response("Bad Request", status=400)
+    try:
+        req = urllib.request.Request(target_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            content_type = resp.headers.get("Content-Type", "application/octet-stream")
+            data = resp.read()
+            return Response(data, content_type=content_type)
+    except Exception:
+        return Response("Unavailable", status=502)
 @app.route("/api/publish", methods=["POST"])
 def api_publish():
-data = request.get_json(silent=True) or request.form
-title = data.get("title", "").strip()
-subtitle = data.get("subtitle", "").strip()
-category = data.get("category", "Campus News").strip() or "Campus News"
-author = data.get("author", "Staff Writer").strip() or "Staff Writer"
-body = data.get("body", "").strip()
-featured = bool(data.get("featured") in (True, "on", "true"))
-if not title or not body:
-return jsonify({"error": "Title and body required"}), 400
-new_article = {
-"id": uuid.uuid4().hex[:10],
-"title": title,
-"subtitle": subtitle,
-"category": category,
-"author": author,
-"date": datetime.now().strftime("%B %d, %Y"),
-"featured": featured,
-"reactions": {"likes": 1, "fire": 0},
-"body": body,
-"comments": [],
-}
-conn = get_db()
-try:
-with conn.cursor() as cur:
-if featured:
-cur.execute("UPDATE articles SET featured = FALSE")
-cur.execute(
-"""
-INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-""",
-(
-new_article["id"],
-new_article["title"],
-new_article["subtitle"],
-new_article["category"],
-new_article["author"],
-new_article["date"],
-featured,
-json.dumps(new_article["reactions"]),
-new_article["body"],
-json.dumps(new_article["comments"]),
-),
-)
-finally:
-conn.close()
-return jsonify({"article": new_article, "articles": load_articles()})
+    data = request.get_json(silent=True) or request.form
+    title = data.get("title", "").strip()
+    subtitle = data.get("subtitle", "").strip()
+    category = data.get("category", "Campus News").strip() or "Campus News"
+    author = data.get("author", "Staff Writer").strip() or "Staff Writer"
+    body = data.get("body", "").strip()
+    featured = bool(data.get("featured") in (True, "on", "true"))
+    if not title or not body:
+        return jsonify({"error": "Title and body required"}), 400
+    new_article = {
+    "id": uuid.uuid4().hex[:10],
+    "title": title,
+    "subtitle": subtitle,
+    "category": category,
+    "author": author,
+    "date": datetime.now().strftime("%B %d, %Y"),
+    "featured": featured,
+    "reactions": {"likes": 1, "fire": 0},
+    "body": body,
+    "comments": [],
+    }
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            if featured:
+                cur.execute("UPDATE articles SET featured = FALSE")
+                cur.execute(
+    """
+    INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """,
+    (
+    new_article["id"],
+    new_article["title"],
+    new_article["subtitle"],
+    new_article["category"],
+    new_article["author"],
+    new_article["date"],
+    featured,
+    json.dumps(new_article["reactions"]),
+    new_article["body"],
+    json.dumps(new_article["comments"]),
+    ),
+    )
+    finally:
+        conn.close()
+    return jsonify({"article": new_article, "articles": load_articles()})
 @app.route("/api/article/<article_id>/react", methods=["POST"])
 def api_react_article(article_id):
-data = request.get_json(silent=True) or {}
-kind = data.get("kind", "likes")
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute("SELECT reactions FROM articles WHERE id = %s", (article_id,))
-row = cur.fetchone()
-if row:
-reactions = json.loads(row["reactions"]) if isinstance(row["reactions"], str) else (row["reactions"] or {"likes": 0, "fire": 0})
-if kind in reactions:
-reactions[kind] += 1
-cur.execute("UPDATE articles SET reactions = %s WHERE id = %s", (json.dumps(reactions), article_id))
-finally:
-conn.close()
-return jsonify({"articles": load_articles()})
+    data = request.get_json(silent=True) or {}
+    kind = data.get("kind", "likes")
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT reactions FROM articles WHERE id = %s", (article_id,))
+            row = cur.fetchone()
+            if row:
+                reactions = json.loads(row["reactions"]) if isinstance(row["reactions"], str) else (row["reactions"] or {"likes": 0, "fire": 0})
+                if kind in reactions:
+                    reactions[kind] += 1
+            cur.execute("UPDATE articles SET reactions = %s WHERE id = %s", (json.dumps(reactions), article_id))
+    finally:
+        conn.close()
+    return jsonify({"articles": load_articles()})
 @app.route("/api/article/<article_id>/comment", methods=["POST"])
 def api_add_comment(article_id):
-data = request.get_json(silent=True) or request.form
-author = data.get("author", "Reader").strip() or "Reader"
-text = data.get("text", "").strip()
-if not text:
-return jsonify({"error": "Comment text required"}), 400
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute("SELECT comments FROM articles WHERE id = %s", (article_id,))
-row = cur.fetchone()
-if row:
-comments = json.loads(row["comments"]) if isinstance(row["comments"], str) else (row["comments"] or [])
-comments.append(
-{
-"author": author,
-"text": text,
-"date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
-}
-)
-cur.execute("UPDATE articles SET comments = %s WHERE id = %s", (json.dumps(comments), article_id))
-finally:
-conn.close()
-articles = load_articles()
-updated_article = next((a for a in articles if a["id"] == article_id), None)
-return jsonify({"article": updated_article, "articles": articles})
+    data = request.get_json(silent=True) or request.form
+    author = data.get("author", "Reader").strip() or "Reader"
+    text = data.get("text", "").strip()
+    if not text:
+        return jsonify({"error": "Comment text required"}), 400
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT comments FROM articles WHERE id = %s", (article_id,))
+            row = cur.fetchone()
+            if row:
+                comments = json.loads(row["comments"]) if isinstance(row["comments"], str) else (row["comments"] or [])
+                comments.append(
+    {
+    "author": author,
+    "text": text,
+    "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
+    }
+    )
+            cur.execute("UPDATE articles SET comments = %s WHERE id = %s", (json.dumps(comments), article_id))
+    finally:
+        conn.close()
+        articles = load_articles()
+        updated_article = next((a for a in articles if a["id"] == article_id), None)
+    return jsonify({"article": updated_article, "articles": articles})
 @app.route("/api/article/<article_id>/delete", methods=["POST"])
 def api_delete_article(article_id):
-data = request.get_json(silent=True) or {}
-pin = str(data.get("pin", "")).strip()
-if pin != ADMIN_PIN:
-return jsonify({"error": "Invalid Admin PIN"}), 403
-conn = get_db()
-try:
-with conn.cursor() as cur:
-cur.execute("DELETE FROM articles WHERE id = %s", (article_id,))
-finally:
-conn.close()
-return jsonify({"articles": load_articles()})
+    data = request.get_json(silent=True) or {}
+    pin = str(data.get("pin", "")).strip()
+    if pin != ADMIN_PIN:
+        return jsonify({"error": "Invalid Admin PIN"}), 403
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM articles WHERE id = %s", (article_id,))
+    finally:
+        conn.close()
+    return jsonify({"articles": load_articles()})
 @app.route("/api/poll/vote", methods=["POST"])
 def api_vote_poll():
-data = request.get_json(silent=True) or {}
-option_id = data.get("option_id")
-poll = load_poll()
-for opt in poll.get("options", []):
-if opt["id"] == option_id:
-opt["votes"] = int(opt.get("votes", 0)) + 1
-save_poll(poll)
-break
-return jsonify(poll)
+    data = request.get_json(silent=True) or {}
+    option_id = data.get("option_id")
+    poll = load_poll()
+    for opt in poll.get("options", []):
+        if opt["id"] == option_id:
+           opt["votes"] = int(opt.get("votes", 0)) + 1
+        save_poll(poll)
+        break
+    return jsonify(poll)
 @app.route("/robots.txt")
 def robots_txt():
-content = "User-agent: *\nDisallow: /\n"
-return Response(content, mimetype="text/plain")
+    content = "User-agent: *\nDisallow: /\n"
+    return Response(content, mimetype="text/plain")
 @app.route("/ads.txt")
 def ads_txt():
-ads_path = os.path.join(BASE_DIR, "ads.txt")
-if os.path.isfile(ads_path):
-with open(ads_path, "r", encoding="utf-8") as f:
-content = f.read()
-else:
-content = ""
-return Response(content, mimetype="text/plain")
-if name == "main":
-app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    ads_path = os.path.join(BASE_DIR, "ads.txt")
+    if os.path.isfile(ads_path):
+        with open(ads_path, "r", encoding="utf-8") as f:
+            content = f.read()
+    else:
+        content = ""
+        return Response(content, mimetype="text/plain")
+if __name__ == "main":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
 
 
 

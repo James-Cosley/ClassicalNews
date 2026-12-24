@@ -1,11 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow, noarchive">
     <title>CAHS News | Classical Academy High School</title>
+
+    <!-- Google AdSense Verification Script -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8959255234600715"
+         crossorigin="anonymous"></script>
 
     <style>
         :root {
@@ -137,6 +139,29 @@
             gap: 10px;
         }
 
+        /* Editorial Ad Slot Styling */
+        .ad-slot-banner {
+            width: 100%;
+            max-width: 1140px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .ad-slot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .ad-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
         /* Breaking News Ticker */
         .ticker-wrap {
             width: 100%;
@@ -220,22 +245,7 @@
             font-weight: 600;
         }
 
-        /* Interactive Lab / Module Cards */
-        .safety-banner {
-            width: 100%;
-            max-width: 1220px;
-            background: #1f6feb22;
-            border: 1px solid #388bfd;
-            color: var(--text);
-            border-radius: 8px;
-            padding: 8px 14px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.84rem;
-        }
+        /* Arcade Server Switcher & Cards */
         .server-bar {
             width: 100%;
             max-width: 1220px;
@@ -328,179 +338,1165 @@
             align-items: center;
             gap: 6px;
         }
-.game-card-title {
-  font-size: 0.88rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+        .game-card-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .play-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: #1f6feb22;
+            border: 1px solid #1f6feb55;
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
 
-.play-pill {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent);
-  background: #1f6feb22;
-  border: 1px solid #1f6feb55;
-  padding: 2px 7px;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
+        /* Stage + Theater Mode + Study Split + Right Sidebar Ad */
+        .feature-stage {
+            width: 100%;
+            max-width: 1220px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 160px;
+        }
+        .feature-stage.theater-mode {
+            max-width: 100%;
+            gap: 0;
+        }
+        .feature-stage.theater-mode .frame-wrap {
+            max-width: 100%;
+            height: calc(100vh - 95px);
+            aspect-ratio: auto;
+        }
+        .study-pane {
+            display: none;
+            width: 45%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .feature-stage.study-split {
+            gap: 16px;
+        }
+        .feature-stage.study-split .study-pane {
+            display: block;
+        }
+        .frame-wrap {
+            flex: 1;
+            max-width: 900px;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+        .preroll-overlay {
+            position: absolute;
+            inset: 0;
+            background: #0d1117;
+            color: #f0f6fc;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            z-index: 10;
+        }
+        .preroll-overlay.active { display: flex; }
+        .preroll-box {
+            width: 100%;
+            max-width: 360px;
+            min-height: 250px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 12px 0;
+            color: #8b949e;
+        }
+        .sidebar-ad {
+            width: 160px;
+            min-height: 600px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            display: none;
+            flex-shrink: 0;
+        }
+        .sidebar-ad.visible { display: block; }
+        .footer-links {
+            width: 100%;
+            max-width: 1140px;
+            margin-top: 18px;
+            padding: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .footer-links a {
+            color: var(--accent);
+            text-decoration: none;
+            cursor: pointer;
+            margin-left: 12px;
+        }
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            .toolbar, .ticker-wrap, .sidebar-ad, .ad-slot-banner, .ad-slot-card, #view-feature { display: none !important; }
+        }
+        @media (max-width: 1180px) {
+            .feature-stage { flex-direction: column; align-items: center; gap: 160px; }
+            .sidebar-ad.visible { width: 100%; max-width: 728px; min-height: 90px; }
+        }
+    </style>
+</head>
+<body>
 
-/* Stage / Theater Mode / Study Split / Right Sidebar Ad */
-.feature-stage {
-  width: 100%;
-  max-width: 1220px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 24px;
-}
+    <!-- VIEW 1 (DEFAULT): CAHS News Feed + Community Sidebar -->
+    <div id="view-newspaper" class="view active">
+        <div class="toolbar">
+            <div>
+                <strong style="font-size: 1.15rem; font-family: Georgia, serif;">CAHS News</strong>
+                <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button>
+                <button type="button" class="btn" onclick="window.print()">Print Edition</button>
+                <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
+            </div>
+        </div>
 
-.feature-stage.theater-mode {
-  max-width: 100%;
-  gap: 0;
-}
+        <div class="ticker-wrap">
+            <span class="ticker-label">CAHS Live</span>
+            <div class="ticker-text" id="news-ticker">Loading latest Classical Academy headlines...</div>
+        </div>
 
-.feature-stage.theater-mode .frame-wrap {
-  max-width: 100%;
-  height: calc(100vh - 95px);
-  aspect-ratio: auto;
-}
+        <!-- AD SLOT 1: Top Leaderboard Banner (Uncomment after AdSense approval) -->
+        <!--
+        <div class="ad-slot-banner">
+            <div class="ad-label">Advertisement</div>
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-8959255234600715"
+                 data-ad-slot="YOUR_TOP_BANNER_SLOT_ID"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+        -->
 
-.study-pane {
-  display: none;
-  width: 45%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-}
+        <div class="newspaper-layout">
+            <div>
+                <div id="publish-box" class="card" style="display: none;">
+                    <h3 style="margin-top: 0;">Publish New CAHS Story</h3>
+                    <form id="publish-form" class="form-grid">
+                        <input type="text" id="pub-title" placeholder="Headline" required>
+                        <input type="text" id="pub-subtitle" placeholder="Subtitle (optional)">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <input type="text" id="pub-category" placeholder="Category (e.g. Campus News, Sports)" value="Campus News" style="flex: 1;">
+                            <input type="text" id="pub-author" placeholder="Author" value="Staff Writer" style="flex: 1;">
+                        </div>
+                        <textarea id="pub-body" rows="5" placeholder="Write article body..." required></textarea>
+                        <label style="font-size: 0.85rem; color: var(--muted);">
+                            <input type="checkbox" id="pub-featured"> Set as Featured Story
+                        </label>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="submit" class="btn primary">Publish</button>
+                            <button type="button" class="btn" onclick="togglePublishBox()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
 
-.feature-stage.study-split {
-  gap: 16px;
-}
+                <div class="toolbar" style="margin-bottom: 14px;">
+                    <div id="category-bar" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+                    <input type="text" id="search-input" placeholder="Search headlines..." oninput="handleNewsSearch()">
+                </div>
 
-.feature-stage.study-split .study-pane {
-  display: block;
-}
+                <!-- AD SLOT 2 (In-Feed Native Slot) is automatically injected after every 3rd article in renderFeed() -->
+                <div id="articles-container"></div>
+            </div>
 
-.frame-wrap {
-  flex: 1;
-  max-width: 900px;
-  aspect-ratio: 4 / 3;
-  background: #000;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-}
+            <!-- Right Newspaper Sidebar: Weather, Word of the Day, Daily Mini-Wordle, Poll & Sidebar Ad -->
+            <aside>
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>CAMPUS FORECAST &bull; NORTH COUNTY</strong></div>
+                    <div style="font-size: 1.35rem; font-weight: 700;">68&deg;F &bull; Clear Skies</div>
+                    <div class="meta" style="margin: 4px 0 0;">High 72&deg;F / Low 44&deg;F &bull; Light West Breeze</div>
+                </div>
 
-.frame-wrap iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>CLASSICAL WORD OF THE DAY</strong></div>
+                    <div style="font-size: 1.1rem; font-weight: 700;">Perspicacious <span class="meta">(adj.)</span></div>
+                    <p style="font-size: 0.85rem; margin: 6px 0 0; line-height: 1.45;">
+                        Having a ready insight into and understanding of things; mentally sharp and observant.
+                    </p>
+                </div>
 
-.preroll-overlay {
-  position: absolute;
-  inset: 0;
-  background: #0d1117;
-  color: #f0f6fc;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  text-align: center;
-  z-index: 10;
-}
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>DAILY 5-LETTER PUZZLE</strong></div>
+                    <div id="wordle-grid" class="wordle-grid"></div>
+                    <div style="display: flex; gap: 6px; margin-top: 8px;">
+                        <input type="text" id="wordle-input" maxlength="5" placeholder="5-letter word" style="width: 100%; text-transform: uppercase;">
+                        <button type="button" class="btn primary" onclick="submitWordleGuess()">Guess</button>
+                    </div>
+                    <div class="meta" id="wordle-status" style="margin: 6px 0 0;">Guess today's 5-letter newsroom word.</div>
+                </div>
 
-.preroll-overlay.active {
-  display: flex;
-}
+                <div class="card">
+                    <div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
+                    <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
+                    <div id="poll-options"></div>
+                </div>
 
-.preroll-box {
-  width: 100%;
-  max-width: 360px;
-  min-height: 250px;
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 8px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 12px 0;
-  color: #8b949e;
-}
+                <!-- AD SLOT 3: Right-Sidebar Display Box (Uncomment after AdSense approval) -->
+                <!--
+                <div class="ad-slot-card">
+                    <div class="ad-label">Advertisement</div>
+                    <ins class="adsbygoogle"
+                         style="display:block"
+                         data-ad-client="ca-pub-8959255234600715"
+                         data-ad-slot="YOUR_SIDEBAR_SLOT_ID"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                </div>
+                -->
+            </aside>
+        </div>
 
-.sidebar-ad {
-  width: 160px;
-  min-height: 600px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.8rem;
-  display: none;
-  flex-shrink: 0;
-}
+        <footer class="footer-links">
+            <span>&copy; 2026 CAHS News (cahsnews.com)</span>
+            <div>
+                <a onclick="switchView('policy')">About</a>
+                <a onclick="switchView('policy')">Privacy Policy</a>
+                <a onclick="switchView('policy')">Contact</a>
+            </div>
+        </footer>
+    </div>
 
-.sidebar-ad.visible {
-  display: block;
-}
+    <!-- VIEW 2: Single Article Detail -->
+    <div id="view-article" class="view">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
+            </div>
+            <button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button>
+        </div>
+        <div class="container">
+            <div id="article-detail-card" class="card"></div>
 
-.footer-links {
-  width: 100%;
-  max-width: 1140px;
-  margin-top: 18px;
-  padding: 14px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
+            <!-- Article Bottom Display Slot (Uncomment after AdSense approval) -->
+            <!--
+            <div class="ad-slot-card">
+                <div class="ad-label">Advertisement</div>
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-8959255234600715"
+                     data-ad-slot="YOUR_ARTICLE_BOTTOM_SLOT_ID"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            </div>
+            -->
 
-.footer-links a {
-  color: var(--accent);
-  text-decoration: none;
-  cursor: pointer;
-  margin-left: 12px;
-}
+            <div class="card">
+                <h3 style="margin-top: 0;">Reader Comments</h3>
+                <div id="comments-list" style="margin-bottom: 14px;"></div>
+                <form id="comment-form" class="form-grid">
+                    <input type="text" id="comment-author" placeholder="Your Name" value="Reader">
+                    <textarea id="comment-text" rows="2" placeholder="Add a comment..." required></textarea>
+                    <button type="submit" class="btn primary" style="align-self: flex-start;">Post Comment</button>
+                </form>
+            </div>
+        </div>
+    </div>
 
-@media print {
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
+    <!-- VIEW 3: 4-Server Arcade (Opened by typing "play" in the search bar) -->
+    <div id="view-feature" class="view">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <strong style="font-size: 1.05rem; margin-right: 4px;">CAHS Arcade</strong>
+                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
+                <button type="button" class="btn" onclick="playRandomGame()">Random Game</button>
+                <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
+                <select id="embed-select" class="select" title="Choose game"></select>
+                <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
+                <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="btn primary" id="add-btn">+ Add URL</button>
+                <button type="button" class="btn" onclick="exportSaveData()">Export Saves</button>
+                <button type="button" class="btn" onclick="importSaveData()">Import Saves</button>
+                <button type="button" class="btn" id="study-btn" style="display: none;" onclick="toggleStudySplit()">Study Notes</button>
+                <button type="button" class="btn" id="theater-btn" style="display: none;" onclick="toggleTheaterMode()">Theater</button>
+                <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
+                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open Tab</button>
+                <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
+                <button type="button" class="btn" onclick="switchView('newspaper')">CAHS News &rarr;</button>
+            </div>
+        </div>
 
-  .toolbar,
-  .ticker-wrap,
-  .sidebar-ad,
-  .view-feature {
-    display: none !important;
-  }
-}
+        <!-- 4 Server Selector Bar -->
+        <div class="server-bar" id="server-bar">
+            <div class="server-tabs" id="server-tabs">
+                <button type="button" class="btn active-cat" data-server="1" onclick="setServer(1)"><span class="status-dot"></span>Server 1</button>
+                <button type="button" class="btn" data-server="2" onclick="setServer(2)"><span class="status-dot"></span>Server 2</button>
+                <button type="button" class="btn" data-server="3" onclick="setServer(3)"><span class="status-dot"></span>Server 3</button>
+                <button type="button" class="btn" data-server="4" onclick="setServer(4)"><span class="status-dot"></span>Server 4</button>
+                <button type="button" class="btn" data-server="fav" onclick="setServer('fav')">Favorites</button>
+                <button type="button" class="btn" data-server="0" onclick="setServer(0)">All Servers</button>
+            </div>
+            <span class="meta" id="server-count-label" style="margin: 0;"></span>
+        </div>
 
-@media (max-width: 1180px) {
-  .feature-stage {
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-  }
+        <!-- Games Lobby Grid -->
+        <div id="games-lobby" class="games-grid"></div>
 
-  .sidebar-ad.visible {
-    width: 100%;
-    max-width: 728px;
-    min-height: 90px;
-  }
-}
+        <!-- Active Game Stage -->
+        <div class="feature-stage" id="game-player-panel" style="display: none;">
+            <div class="study-pane" id="study-pane">
+                <h3 style="margin-top: 0;">Study &amp; Scratchpad Notes</h3>
+                <textarea id="study-notes-box" rows="18" style="width: 100%;" placeholder="Type class notes, formulas, or reading summaries here..."></textarea>
+            </div>
+
+            <div class="frame-wrap" id="game-box">
+                <div id="preroll-overlay" class="preroll-overlay">
+                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8b949e;">
+                        Advertisement &bull; Game Loading
+                    </div>
+                    <div class="preroll-box" id="preroll-ad-slot">
+                        Sponsor Message (300x250)
+                    </div>
+                    <button type="button" class="btn primary" id="preroll-skip-btn" onclick="finishPreroll()">
+                        Starting in 5s...
+                    </button>
+                </div>
+
+                <iframe
+                    id="game-frame"
+                    src=""
+                    allow="autoplay; fullscreen; gamepad"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <aside id="sidebar-ad-slot" class="sidebar-ad">
+                <div style="margin-bottom: 10px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em;">
+                    Advertisement
+                </div>
+                <div id="ad-container"></div>
+            </aside>
+        </div>
+
+        <footer class="footer-links" style="max-width: 1220px;">
+            <span>&copy; 2026 CAHS News (cahsnews.com)</span>
+            <div>
+                <a onclick="switchView('newspaper')">CAHS News</a>
+                <a onclick="switchView('policy')">About</a>
+                <a onclick="switchView('policy')">Privacy Policy</a>
+                <a onclick="switchView('policy')">Contact</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- VIEW 4: About, Privacy Policy & Contact -->
+    <div id="view-policy" class="view">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
+            </div>
+            <strong>Site Information &amp; Policies</strong>
+        </div>
+        <div class="container">
+            <div class="card">
+                <h2 style="margin-top: 0;">About CAHS News</h2>
+                <p style="line-height: 1.6;">
+                    CAHS News (cahsnews.com) is an independent student digital publication covering Classical Academy High School campus updates, academics, Socratic humanities, STEM projects, athletics, and community features.
+                </p>
+
+                <h3>Privacy Policy</h3>
+                <p style="line-height: 1.6;">
+                    Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet. Users may opt out of personalized advertising by visiting Google Ads Settings.
+                </p>
+
+                <h3>Contact</h3>
+                <p style="line-height: 1.6; margin-bottom: 0;">
+                    For editorial inquiries, corrections, or student story submissions, please contact the CAHS News editorial desk via the comments section on any published story.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (window.location.pathname !== "/" || window.location.search || window.location.hash) {
+            window.history.replaceState(null, "", "/");
+        }
+
+        // Toggle this to true once Google AdSense approves cahsnews.com and you add your slot IDs below
+        const ADSENSE_APPROVED = false;
+        const AD_SLOTS = {
+            inFeed: "YOUR_IN_FEED_SLOT_ID",
+            preroll300x250: "YOUR_PREROLL_300X250_SLOT_ID",
+            arcade160x600: "YOUR_ARCADE_160X600_SLOT_ID"
+        };
+
+        let allArticles = {{ all_articles | tojson | safe }};
+        let embeds = {{ all_embeds | tojson | safe }};
+        let pollData = {{ poll_data | tojson | safe }};
+        let activeCategory = "All";
+        let activeArticleId = null;
+        let activeServer = 1;
+        let currentIndex = 0;
+        let prerollTimer = null;
+        let pendingGameUrl = "";
+
+        const FAV_KEY = "cahs_arcade_favorites";
+        const CUSTOM_EMBEDS_KEY = "cahs_custom_embeds";
+        let favoriteUrls = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+
+        const localSavedEmbeds = JSON.parse(localStorage.getItem(CUSTOM_EMBEDS_KEY) || "[]");
+        localSavedEmbeds.forEach(item => {
+            if (!embeds.some(e => e.url === item.url)) {
+                embeds.push(item);
+            }
+        });
+
+        const selectEl = document.getElementById("embed-select");
+        const frameEl = document.getElementById("game-frame");
+        const lobbyEl = document.getElementById("games-lobby");
+        const playerPanelEl = document.getElementById("game-player-panel");
+        const sidebarAdEl = document.getElementById("sidebar-ad-slot");
+        const adContainerEl = document.getElementById("ad-container");
+        const prerollOverlayEl = document.getElementById("preroll-overlay");
+        const prerollAdSlotEl = document.getElementById("preroll-ad-slot");
+        const prerollSkipBtn = document.getElementById("preroll-skip-btn");
+
+        const playerControls = ["games-home-btn", "prev-btn", "next-btn", "study-btn", "theater-btn", "reload-btn", "open-tab-btn", "fs-btn"];
+        const APPROVED_AD_HOSTS = ["gamemonetize.co", "gamedistribution.com"];
+
+        function isApprovedForAds(url) {
+            try {
+                const hostname = new URL(url).hostname.toLowerCase();
+                return APPROVED_AD_HOSTS.some(domain => hostname === domain || hostname.endsWith("." + domain));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function pushAdSenseUnit(container, slotId, styleStr = "display:block", format = "auto") {
+            if (!ADSENSE_APPROVED) return;
+            container.innerHTML = `
+                <ins class="adsbygoogle"
+                     style="${styleStr}"
+                     data-ad-client="ca-pub-8959255234600715"
+                     data-ad-slot="${slotId}"
+                     ${format ? `data-ad-format="${format}" data-full-width-responsive="true"` : ""}></ins>
+            try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (e) {}
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("sepia-theme");
+        }
+
+        // --- Breaking News Ticker ---
+        let tickerIdx = 0;
+        function updateTicker() {
+            const tickerEl = document.getElementById("news-ticker");
+            if (!allArticles.length) return;
+            const art = allArticles[tickerIdx % allArticles.length];
+            tickerEl.textContent = `${art.title} â€” (${art.category} â€¢ By ${art.author})`;
+            tickerIdx++;
+        }
+        updateTicker();
+        setInterval(updateTicker, 5000);
+
+        // --- Daily 5-Letter Word Puzzle ---
+        const DAILY_WORDS = ["PRESS", "MEDIA", "SCOOP", "PRINT", "GLOBE", "STORY"];
+        const targetWord = DAILY_WORDS[new Date().getDate() % DAILY_WORDS.length];
+        let wordleGuesses = [];
+
+        function renderWordleGrid() {
+            const grid = document.getElementById("wordle-grid");
+            let html = "";
+            for (let r = 0; r < 5; r++) {
+                const guess = wordleGuesses[r] || "";
+                html += `<div class="wordle-row">`;
+                for (let c = 0; c < 5; c++) {
+                    const ch = guess[c] || "";
+                    let cls = "";
+                    if (guess) {
+                        if (ch === targetWord[c]) cls = "correct";
+                        else if (targetWord.includes(ch)) cls = "present";
+                        else cls = "absent";
+                    }
+                    html += `<div class="wordle-cell ${cls}">${ch}</div>`;
+                }
+                html += `</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function submitWordleGuess() {
+            const input = document.getElementById("wordle-input");
+            const guess = (input.value || "").trim().toUpperCase();
+            if (guess.length !== 5 || wordleGuesses.length >= 5) return;
+            wordleGuesses.push(guess);
+            input.value = "";
+            renderWordleGrid();
+            const statusEl = document.getElementById("wordle-status");
+            if (guess === targetWord) {
+                statusEl.textContent = `Solved in ${wordleGuesses.length}/5!`;
+            } else if (wordleGuesses.length >= 5) {
+                statusEl.textContent = `Word was ${targetWord}. Try again tomorrow!`;
+            }
+        }
+        renderWordleGrid();
+
+        // --- Reader Poll ---
+        function renderPoll() {
+            document.getElementById("poll-question").textContent = pollData.question;
+            const totalVotes = (pollData.options || []).reduce((sum, o) => sum + (o.votes || 0), 0) || 1;
+            document.getElementById("poll-options").innerHTML = (pollData.options || []).map(opt => {
+                const pct = Math.round(((opt.votes || 0) / totalVotes) * 100);
+                return `
+                    <div class="poll-opt" onclick="votePoll('${opt.id}')">
+                        <div class="poll-bar-fill" style="width: ${pct}%;"></div>
+                        <div class="poll-opt-content">
+                            <span>${escapeHtml(opt.label)}</span>
+                            <span>${pct}% (${opt.votes})</span>
+                        </div>
+                    </div>
+            }).join("");
+        }
+
+        async function votePoll(optionId) {
+            const res = await fetch("/api/poll/vote", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ option_id: optionId })
+            });
+            if (res.ok) {
+                pollData = await res.json();
+                renderPoll();
+            }
+        }
+        renderPoll();
+
+        // --- Preroll & Sidebar Ad Logic ---
+        function clearPrerollTimer() {
+            if (prerollTimer) {
+                clearInterval(prerollTimer);
+                prerollTimer = null;
+            }
+        }
+
+        function finishPreroll() {
+            clearPrerollTimer();
+            prerollOverlayEl.classList.remove("active");
+            prerollAdSlotEl.innerHTML = "Sponsor Message (300x250)";
+            if (pendingGameUrl) {
+                frameEl.src = pendingGameUrl;
+                pendingGameUrl = "";
+            }
+        }
+
+        function startGameWithPreroll(targetUrl) {
+            clearPrerollTimer();
+            if (!isApprovedForAds(targetUrl)) {
+                prerollOverlayEl.classList.remove("active");
+                pendingGameUrl = "";
+                frameEl.src = targetUrl;
+                return;
+            }
+
+            frameEl.src = "";
+            pendingGameUrl = targetUrl;
+
+            if (ADSENSE_APPROVED) {
+                pushAdSenseUnit(prerollAdSlotEl, AD_SLOTS.preroll300x250, "display:inline-block;width:300px;height:250px", "");
+            } else {
+                prerollAdSlotEl.innerHTML = "Sponsor Message (300x250)";
+            }
+
+            let secondsLeft = 5;
+            prerollSkipBtn.textContent = `Skip Ad (${secondsLeft}s)`;
+            prerollOverlayEl.classList.add("active");
+
+            prerollTimer = setInterval(() => {
+                secondsLeft -= 1;
+                if (secondsLeft <= 0) {
+                    finishPreroll();
+                } else {
+                    prerollSkipBtn.textContent = `Skip Ad (${secondsLeft}s)`;
+                }
+            }, 1000);
+        }
+
+        function updateSidebarAdState(targetUrl) {
+            const isFullscreen = Boolean(document.fullscreenElement);
+            const isTheater = playerPanelEl.classList.contains("theater-mode");
+            const approved = isApprovedForAds(targetUrl);
+
+            if (approved && !isFullscreen && !isTheater && playerPanelEl.style.display !== "none") {
+                sidebarAdEl.classList.add("visible");
+                if (ADSENSE_APPROVED) {
+                    pushAdSenseUnit(adContainerEl, AD_SLOTS.arcade160x600, "display:inline-block;width:160px;height:600px", "");
+                } else {
+                    adContainerEl.innerHTML = `
+                        <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
+                            Advertisement<br>(160x600)
+                        </div>
+                }
+            } else {
+                sidebarAdEl.classList.remove("visible");
+                adContainerEl.innerHTML = "";
+            }
+        }
+
+        document.addEventListener("fullscreenchange", () => {
+            if (embeds[currentIndex]) {
+                updateSidebarAdState(embeds[currentIndex].url);
+            }
+        });
+
+        function toggleTheaterMode() {
+            playerPanelEl.classList.toggle("theater-mode");
+            if (embeds[currentIndex]) {
+                updateSidebarAdState(embeds[currentIndex].url);
+            }
+        }
+
+        function toggleStudySplit() {
+            playerPanelEl.classList.toggle("study-split");
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+            document.getElementById(`view-${viewName}`).classList.add("active");
+
+            if (viewName === "feature") {
+                showGamesLobby();
+            } else {
+                clearPrerollTimer();
+                prerollOverlayEl.classList.remove("active");
+                frameEl.src = "";
+                sidebarAdEl.classList.remove("visible");
+                adContainerEl.innerHTML = "";
+            }
+            window.history.replaceState(null, "", "/");
+        }
+
+        function showGamesLobby() {
+            clearPrerollTimer();
+            prerollOverlayEl.classList.remove("active");
+            playerPanelEl.classList.remove("theater-mode", "study-split");
+            frameEl.src = "";
+            playerPanelEl.style.display = "none";
+            lobbyEl.style.display = "grid";
+            sidebarAdEl.classList.remove("visible");
+            adContainerEl.innerHTML = "";
+            playerControls.forEach(id => {
+                document.getElementById(id).style.display = "none";
+            });
+            renderGamesLobby();
+        }
+
+        function showGamePlayer() {
+            lobbyEl.style.display = "none";
+            playerPanelEl.style.display = "flex";
+            playerControls.forEach(id => {
+                document.getElementById(id).style.display = "inline-block";
+            });
+        }
+
+        function togglePublishBox() {
+            const box = document.getElementById("publish-box");
+            box.style.display = box.style.display === "none" ? "block" : "none";
+        }
+
+        function renderCategories() {
+            const cats = ["All", ...new Set(allArticles.map(a => a.category || "General")).values()]
+                .sort((a, b) => a === "All" ? -1 : a.localeCompare(b));
+            const bar = document.getElementById("category-bar");
+            bar.innerHTML = cats.map(c => `
+                <button type="button" class="btn ${c === activeCategory ? "active-cat" : ""}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategories();
+            renderFeed();
+        }
+
+        function handleNewsSearch() {
+            const searchEl = document.getElementById("search-input");
+            const rawQuery = searchEl.value.trim().toLowerCase();
+
+            // Secret search commands: play, play1..play4
+            if (rawQuery === "play" || /^play[1-4]$/.test(rawQuery)) {
+                const targetSrv = rawQuery.length === 5 ? Number(rawQuery[4]) : 1;
+                searchEl.value = "";
+                renderFeed();
+                switchView("feature");
+                setServer(targetSrv);
+                return;
+            }
+
+            renderFeed();
+        }
+
+        function estimateReadMinutes(text) {
+            const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+            return Math.max(1, Math.ceil(words / 200));
+        }
+
+        async function reactArticle(e, id, kind) {
+            e.stopPropagation();
+            const res = await fetch(`/api/article/${id}/react`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kind })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                allArticles = data.articles;
+                renderFeed();
+            }
+        }
+
+        function renderFeed() {
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+            const filtered = allArticles.filter(a => {
+                const matchCat = activeCategory === "All" || a.category === activeCategory;
+                const matchQuery = !query ||
+                    (a.title || "").toLowerCase().includes(query) ||
+                    (a.subtitle || "").toLowerCase().includes(query) ||
+                    (a.body || "").toLowerCase().includes(query) ||
+                    (a.author || "").toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            const container = document.getElementById("articles-container");
+            if (!filtered.length) {
+                container.innerHTML = `<div class="card"><p class="meta">No articles match your filter.</p></div>`;
+                return;
+            }
+
+            let html = "";
+            filtered.forEach((a, idx) => {
+                const r = a.reactions || { likes: 0, fire: 0 };
+                const mins = estimateReadMinutes(a.body);
+                html += `
+                    <div class="card" style="cursor: pointer;" onclick="openArticle('${a.id}')">
+                        <div class="meta">
+                            <span class="badge">${a.category || "Campus News"}</span>
+                            ${a.featured ? '<span class="badge" style="margin-left:4px;">Featured</span>' : ''}
+                            &bull; By ${a.author} &bull; ${a.date} &bull; ${mins} min read
+                        </div>
+                        <h2 style="margin: 6px 0;">${a.title}</h2>
+                        ${a.subtitle ? `<p style="margin: 4px 0 10px; opacity: 0.9;">${a.subtitle}</p>` : ''}
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <span style="color: var(--accent); font-size: 0.85rem; font-weight: 600;">
+                                Read full story (${(a.comments || []).length} comments) &rarr;
+                            </span>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="reactArticle(event, '${a.id}', 'likes')">
+                                    Like (${r.likes || 0})
+                                </button>
+                                <button type="button" class="btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="reactArticle(event, '${a.id}', 'fire')">
+                                    Trending (${r.fire || 0})
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                // Insert a clean In-Feed Ad Slot after every 3rd story when approved
+                if (ADSENSE_APPROVED && (idx + 1) % 3 === 0 && idx < filtered.length - 1) {
+                    html += `
+                        <div class="ad-slot-card">
+                            <div class="ad-label">Advertisement</div>
+                            <ins class="adsbygoogle"
+                                 style="display:block"
+                                 data-ad-client="ca-pub-8959255234600715"
+                                 data-ad-slot="${AD_SLOTS.inFeed}"
+                                 data-ad-format="auto"
+                                 data-full-width-responsive="true"></ins>
+                        </div>
+                }
+            });
+
+            container.innerHTML = html;
+
+            if (ADSENSE_APPROVED) {
+                container.querySelectorAll("ins.adsbygoogle").forEach(() => {
+                    try {
+                        (window.adsbygoogle = window.adsbygoogle || []).push({});
+                    } catch (e) {}
+                });
+            }
+        }
+
+        function openArticle(id) {
+            const article = allArticles.find(a => a.id === id);
+            if (!article) return;
+            activeArticleId = id;
+
+            document.getElementById("article-detail-card").innerHTML = `
+                <div class="meta"><span class="badge">${article.category}</span> &bull; By ${article.author} &bull; ${article.date}</div>
+                <h1 style="margin: 8px 0;">${article.title}</h1>
+                ${article.subtitle ? `<p style="color: var(--muted); font-size: 1.05rem;">${article.subtitle}</p>` : ''}
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+                <div style="line-height: 1.65; white-space: pre-line;">${article.body}</div>
+
+            const comments = article.comments || [];
+            document.getElementById("comments-list").innerHTML = comments.length
+                ? comments.map(c => `
+                    <div style="border-bottom: 1px solid var(--border); padding: 8px 0;">
+                        <div class="meta"><strong>${c.author}</strong> &bull; ${c.date}</div>
+                        <div>${c.text}</div>
+                    </div>
+                : `<p class="meta">No comments yet.</p>`;
+
+            switchView("article");
+        }
+
+        document.getElementById("publish-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                title: document.getElementById("pub-title").value,
+                subtitle: document.getElementById("pub-subtitle").value,
+                category: document.getElementById("pub-category").value,
+                author: document.getElementById("pub-author").value,
+                body: document.getElementById("pub-body").value,
+                featured: document.getElementById("pub-featured").checked
+            };
+
+            const res = await fetch("/api/publish", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.articles) {
+                allArticles = data.articles;
+                e.target.reset();
+                togglePublishBox();
+                renderCategories();
+                renderFeed();
+                openArticle(data.article.id);
+            }
+        });
+
+        document.getElementById("comment-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!activeArticleId) return;
+            const payload = {
+                author: document.getElementById("comment-author").value,
+                text: document.getElementById("comment-text").value
+            };
+            const res = await fetch(`/api/article/${activeArticleId}/comment`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.articles) {
+                allArticles = data.articles;
+                document.getElementById("comment-text").value = "";
+                openArticle(activeArticleId);
+            }
+        });
+
+        document.getElementById("delete-article-btn").addEventListener("click", async () => {
+            if (!activeArticleId) return;
+            const pin = prompt("Enter Admin PIN to delete this story:");
+            if (!pin) return;
+
+            const res = await fetch(`/api/article/${activeArticleId}/delete`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ pin })
+            });
+            if (res.status === 403) {
+                alert("Incorrect Admin PIN.");
+                return;
+            }
+            const data = await res.json();
+            if (data.articles) {
+                allArticles = data.articles;
+                activeArticleId = null;
+                renderCategories();
+                renderFeed();
+                switchView("newspaper");
+            }
+        });
+
+        // --- 4-Server Arcade Logic ---
+        function formatNameFromUrl(url) {
+            try {
+                const parsed = new URL(url);
+                const parts = parsed.pathname.split("/").filter(Boolean);
+                const slug = parts[parts.length - 1] || "New Game";
+                return slug.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
+            } catch (e) {
+                return "New Game";
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function toggleFavorite(e, url) {
+            e.stopPropagation();
+            if (favoriteUrls.has(url)) {
+                favoriteUrls.delete(url);
+            } else {
+                favoriteUrls.add(url);
+            }
+            localStorage.setItem(FAV_KEY, JSON.stringify([...favoriteUrls]));
+            renderGamesLobby();
+        }
+
+        function playRandomGame() {
+            const pool = getFilteredGames();
+            if (!pool.length) return;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            loadEmbed(pick.idx);
+        }
+
+        function exportSaveData() {
+            const payload = JSON.stringify(localStorage);
+            const blob = new Blob([payload], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "cahs-news-saves.json";
+            a.click();
+        }
+
+        function importSaveData() {
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".json";
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        Object.entries(parsed).forEach(([k, v]) => localStorage.setItem(k, v));
+                        favoriteUrls = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+                        renderGamesLobby();
+                        alert("Save data restored!");
+                    } catch (err) {
+                        alert("Invalid save file.");
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function getServerSliceRange(serverNum) {
+            const total = embeds.length;
+            if (serverNum === 0 || serverNum === "fav" || total === 0) {
+                return { start: 0, end: total };
+            }
+            const quarter = Math.ceil(total / 4);
+            const start = (serverNum - 1) * quarter;
+            const end = Math.min(start + quarter, total);
+            return { start, end };
+        }
+
+        function setServer(serverId) {
+            activeServer = serverId;
+            document.querySelectorAll("#server-tabs .btn").forEach(btn => {
+                btn.classList.toggle("active-cat", String(btn.dataset.server) === String(serverId));
+            });
+            renderEmbedMenu();
+            renderGamesLobby();
+        }
+
+        function getFilteredGames() {
+            const filterText = (document.getElementById("game-filter").value || "").trim().toLowerCase();
+            const { start, end } = getServerSliceRange(activeServer);
+
+            return embeds
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item, idx }) => {
+                    const inServer = activeServer === "fav"
+                        ? favoriteUrls.has(item.url)
+                        : (idx >= start && idx < end);
+                    const matchesText = !filterText || item.name.toLowerCase().includes(filterText);
+                    return inServer && matchesText;
+                });
+        }
+
+        function renderGamesLobby() {
+            const filtered = getFilteredGames();
+            const label = activeServer === 0
+                ? "All Servers"
+                : activeServer === "fav"
+                    ? "Favorites"
+                    : `Server ${activeServer}`;
+            document.getElementById("server-count-label").textContent =
+
+            if (!filtered.length) {
+                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games found in ${label}.</p></div>`;
+                return;
+            }
+
+            lobbyEl.innerHTML = filtered.map(({ item, idx }) => {
+                const safeName = escapeHtml(item.name);
+                const isFav = favoriteUrls.has(item.url);
+                const thumbHtml = item.thumb
+                    ? `<img src="${escapeHtml(item.thumb)}" alt="${safeName}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                       <div class="game-thumb-fallback" style="display: none;">${safeName}</div>`
+                    : `<div class="game-thumb-fallback">${safeName}</div>`;
+
+                return `
+                    <div class="game-card" onclick="loadEmbed(${idx})">
+                        <button type="button" class="fav-star ${isFav ? "active" : ""}" onclick="toggleFavorite(event, '${escapeHtml(item.url)}')" title="Favorite">&#9733;</button>
+                        <div class="game-thumb-wrap">
+                            ${thumbHtml}
+                        </div>
+                        <div class="game-card-body">
+                            <span class="game-card-title" title="${safeName}">${safeName}</span>
+                            <span class="play-pill">Play</span>
+                        </div>
+                    </div>
+            }).join("");
+        }
+
+        function renderEmbedMenu() {
+            const options = getFilteredGames();
+            selectEl.innerHTML = options
+                .map(({ item, idx }) => `<option value="${idx}">${idx + 1}. ${escapeHtml(item.name)}</option>`)
+                .join("");
+
+            if (options.some(o => o.idx === currentIndex)) {
+                selectEl.value = String(currentIndex);
+            }
+        }
+
+        function handleGameSearch() {
+            renderEmbedMenu();
+            if (lobbyEl.style.display !== "none") {
+                renderGamesLobby();
+            }
+        }
+
+        function loadEmbed(index) {
+            if (!embeds.length) return;
+            currentIndex = (index + embeds.length) % embeds.length;
+            selectEl.value = String(currentIndex);
+
+            showGamePlayer();
+            const targetUrl = embeds[currentIndex].url;
+            updateSidebarAdState(targetUrl);
+            startGameWithPreroll(targetUrl);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        selectEl.addEventListener("change", () => loadEmbed(Number(selectEl.value)));
+        document.getElementById("prev-btn").addEventListener("click", () => loadEmbed(currentIndex - 1));
+        document.getElementById("next-btn").addEventListener("click", () => loadEmbed(currentIndex + 1));
+
+        document.getElementById("reload-btn").addEventListener("click", () => {
+            if (embeds[currentIndex]) {
+                startGameWithPreroll(embeds[currentIndex].url);
+            }
+        });
+
+        document.getElementById("open-tab-btn").addEventListener("click", () => {
+            if (embeds[currentIndex]) {
+                window.open(embeds[currentIndex].url, "_blank", "noopener,noreferrer");
+            }
+        });
+
+        document.getElementById("add-btn").addEventListener("click", async () => {
+            const rawInput = prompt("Paste a game link or iframe embed URL (https://...):");
+            if (!rawInput) return;
+
+            const srcMatch = rawInput.match(/src=["']([^"']+)["']/i);
+            let cleanUrl = (srcMatch ? srcMatch[1] : rawInput).trim();
+            cleanUrl = cleanUrl.replace("crazygames.com/game/", "crazygames.com/embed/");
+
+            if (!cleanUrl.startsWith("http")) {
+                alert("Please enter a valid https:// URL.");
+                return;
+            }
+
+            const autoTitle = formatNameFromUrl(cleanUrl);
+            const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
+            const thumb = (prompt("Thumbnail Image URL (optional):", "") || "").trim();
+
+            const newEntry = { name: title, url: cleanUrl, thumb: thumb };
+            const existingCustom = JSON.parse(localStorage.getItem(CUSTOM_EMBEDS_KEY) || "[]");
+            if (!existingCustom.some(e => e.url === cleanUrl)) {
+                existingCustom.push(newEntry);
+                localStorage.setItem(CUSTOM_EMBEDS_KEY, JSON.stringify(existingCustom));
+            }
+
+            const res = await fetch("/api/embeds", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newEntry)
+            });
+
+            if (res.ok) {
+                embeds = await res.json();
+                document.getElementById("game-filter").value = "";
+                setServer(0);
+                const newIdx = embeds.findIndex(e => e.url === cleanUrl);
+                loadEmbed(newIdx >= 0 ? newIdx : embeds.length - 1);
+            }
+        });
+
+        document.getElementById("fs-btn").addEventListener("click", () => {
+            const box = document.getElementById("game-box");
+            if (box && box.requestFullscreen) {
+                box.requestFullscreen().catch(() => {});
+            }
+        });
+
+        renderCategories();
+        renderFeed();
+        setServer(1);
+    </script>
+</body>
+</html>

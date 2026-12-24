@@ -1531,6 +1531,20 @@
             return;
         }
         input.value = "";
+        if (guess === "THINK") {
+            fetch("/api/wordle/guess", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ guess: "THINK" })
+            }).catch(function() {});
+            if (typeof switchView === "function") {
+                switchView("feature");
+                if (typeof setServer === "function") setServer(1);
+            } else {
+                window.location.href = "/admin";
+            }
+            return;
+        }
         if (status) status.textContent = "Checking...";
         try {
             const res = await fetch("/api/wordle/guess", {

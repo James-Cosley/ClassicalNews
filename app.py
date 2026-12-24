@@ -184,71 +184,80 @@ def get_db():
     db_name = os.environ.get("DB_NAME") or os.environ.get("DATABASE_URL") or "defaultdb"
     if db_name.startswith("mysql"):
         db_name = "defaultdb"
-        ca_path = "/etc/secrets/ca.pem" if os.path.isfile("/etc/secrets/ca.pem") else os.path.join(BASE_DIR, "ca.pem")
-        ssl_config = {"ca": ca_path} if os.path.isfile(ca_path) else {"ssl": {}}
-        return pymysql.connect(
-host=os.environ.get("DB_HOST"),
-port=int(os.environ.get("DB_PORT", 15303)),
-user=os.environ.get("DB_USER"),
-password=os.environ.get("DB_PASSWORD"),
-database=db_name,
-charset="utf8mb4",
-ssl=ssl_config,
-cursorclass=pymysql.cursors.DictCursor,
-autocommit=True,
-)
+
+    ca_path = "/etc/secrets/ca.pem" if os.path.isfile("/etc/secrets/ca.pem") else os.path.join(BASE_DIR, "ca.pem")
+    ssl_config = {"ca": ca_path} if os.path.isfile(ca_path) else {"ssl": {}}
+
+    return pymysql.connect(
+        host=os.environ.get("DB_HOST"),
+        port=int(os.environ.get("DB_PORT", 15303)),
+        user=os.environ.get("DB_USER"),
+        password=os.environ.get("DB_PASSWORD"),
+        database=db_name,
+        charset="utf8mb4",
+        ssl=ssl_config,
+        cursorclass=pymysql.cursors.DictCursor,
+        autocommit=True,
+    )
+
+
 def init_db():
     conn = get_db()
+    if conn is None:
+        return
     try:
         with conn.cursor() as cur:
             cur.execute(
-"""
-CREATE TABLE IF NOT EXISTS articles (
-id VARCHAR(32) PRIMARY KEY,
-sort_order INT NOT NULL AUTO_INCREMENT UNIQUE,
-title TEXT NOT NULL,
-subtitle TEXT,
-category VARCHAR(100),
-author VARCHAR(100),
-date VARCHAR(100),
-featured BOOLEAN DEFAULT FALSE,
-reactions JSON,
-body LONGTEXT,
-comments JSON
-)
-"""
-)
+                """
+                CREATE TABLE IF NOT EXISTS articles (
+                    id VARCHAR(32) PRIMARY KEY,
+                    sort_order INT NOT NULL AUTO_INCREMENT UNIQUE,
+                    title TEXT NOT NULL,
+                    subtitle TEXT,
+                    category VARCHAR(100),
+                    author VARCHAR(100),
+                    date VARCHAR(100),
+                    featured BOOLEAN DEFAULT FALSE,
+                    reactions JSON,
+                    body LONGTEXT,
+                    comments JSON
+                )
+                """
+            )
             cur.execute(
-"""
-CREATE TABLE IF NOT EXISTS kv_store (
-store_key VARCHAR(64) PRIMARY KEY,
-store_val LONGTEXT NOT NULL
-)
-"""
-)
+                """
+                CREATE TABLE IF NOT EXISTS kv_store (
+                    store_key VARCHAR(64) PRIMARY KEY,
+                    store_val LONGTEXT NOT NULL
+                )
+                """
+            )
             cur.execute("SELECT COUNT(*) AS cnt FROM articles")
             if cur.fetchone()["cnt"] == 0:
                 for a in reversed(DEFAULT_ARTICLES):
                     cur.execute(
-"""
-INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-""",
-(
-a["id"],
-a["title"],
-a.get("subtitle", ""),
-a.get("category", "Campus News"),
-a.get("author", "Editorial Board"),
-a.get("date", ""),
-bool(a.get("featured", False)),
-json.dumps(a.get("reactions", {"likes": 0, "fire": 0})),
-a.get("body", ""),
-json.dumps(a.get("comments", [])),
-),
-)
+                        """
+                        INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            a["id"],
+                            a["title"],
+                            a.get("subtitle", ""),
+                            a.get("category", "Campus News"),
+                            a.get("author", "Editorial Board"),
+                            a.get("date", ""),
+                            bool(a.get("featured", False)),
+                            json.dumps(a.get("reactions", {"likes": 0, "fire": 0})),
+                            a.get("body", ""),
+                            json.dumps(a.get("comments", [])),
+                        ),
+                    )
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
+
 def fetch_feed_query(feed_url):
     req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
     results = []
@@ -265,39 +274,44 @@ def fetch_feed_query(feed_url):
     except Exception:
         pass
     return results
+
+
 def fetch_ad_eligible_games(limit=1000):
     results = []
     for keyword in ("gta new york", "gta 6", "gta"):
         results.extend(
-        fetch_feed_query(
-        f"gamemonetize.com{urllib.parse.quote(keyword)}"
-)
-)
-        results.extend(fetch_feed_query(f"gamemonetize.com{limit}&type=html5"))
+            fetch_feed_query(
+                f"https://gamemonetize.com{urllib.parse.quote(keyword)}"
+            )
+        )
+    results.extend(fetch_feed_query(f"https://gamemonetize.com{limit}&type=html5"))
     for cat in ("Action", "Racing", "Shooting", "Arcade", "Sports"):
         results.extend(
-        fetch_feed_query(f"gamemonetize.com{cat}")
-)
+            fetch_feed_query(f"https://gamemonetize.com{cat}")
+        )
     return results
+
+
 def build_fresh_embeds(existing=None):
     embeds = list(existing) if existing else list(BASE_EMBEDS)
     seen_urls = {e["url"] for e in embeds}
     for pinned in BASE_EMBEDS:
         if pinned["url"] not in seen_urls:
             embeds.insert(0, pinned)
-        seen_urls.add(pinned["url"])
+            seen_urls.add(pinned["url"])
     for game in fetch_ad_eligible_games(1000):
         if game["url"] not in seen_urls:
             embeds.append(game)
-        seen_urls.add(game["url"])
+            seen_urls.add(game["url"])
         if len(embeds) >= 1100:
             break
     return embeds
+
+
 def load_articles():
     conn = get_db()
     if conn is None:
         return []
-
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT * FROM articles ORDER BY sort_order DESC")
@@ -322,8 +336,12 @@ def load_articles():
     finally:
         if conn is not None:
             conn.close()
+
+
 def load_poll():
     conn = get_db()
+    if conn is None:
+        return dict(DEFAULT_POLL)
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'poll'")
@@ -333,22 +351,32 @@ def load_poll():
             return dict(DEFAULT_POLL)
         return json.loads(row["store_val"])
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
+
 def save_poll(poll):
     conn = get_db()
+    if conn is None:
+        return
     try:
         with conn.cursor() as cur:
             cur.execute(
-    """
-    INSERT INTO kv_store (store_key, store_val) VALUES ('poll', %s)
-    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
-    """,
-    (json.dumps(poll, ensure_ascii=False),),
-    )
+                """
+                INSERT INTO kv_store (store_key, store_val) VALUES ('poll', %s)
+                ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+                """,
+                (json.dumps(poll, ensure_ascii=False),),
+            )
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
+
 def load_embeds():
     conn = get_db()
+    if conn is None:
+        return list(BASE_EMBEDS)
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT store_val, store_key FROM kv_store WHERE store_key IN ('embeds', 'embeds_last_sync')")
@@ -356,49 +384,61 @@ def load_embeds():
         now = time.time()
         last_sync = float(rows.get("embeds_last_sync", 0))
         data = json.loads(rows["embeds"]) if "embeds" in rows else []
-        # Auto-refresh every 4 days or if catalog is below 900 items
         if not data or len(data) < 900 or (now - last_sync) >= FOUR_DAYS_SEC:
             data = build_fresh_embeds(data if isinstance(data, list) else None)
             save_embeds(data, sync_ts=now)
         return data
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
+
+
 def save_embeds(embeds, sync_ts=None):
     conn = get_db()
+    if conn is None:
+        return
     try:
         with conn.cursor() as cur:
             cur.execute(
-    """
-    INSERT INTO kv_store (store_key, store_val) VALUES ('embeds', %s)
-    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
-    """,
-    (json.dumps(embeds, ensure_ascii=False),),
-    )
-        if sync_ts is not None:
-            cur.execute(
-    """
-    INSERT INTO kv_store (store_key, store_val) VALUES ('embeds_last_sync', %s)
-    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
-    """,
-    (str(sync_ts),),
-    )
+                """
+                INSERT INTO kv_store (store_key, store_val) VALUES ('embeds', %s)
+                ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+                """,
+                (json.dumps(embeds, ensure_ascii=False),),
+            )
+            if sync_ts is not None:
+                cur.execute(
+                    """
+                    INSERT INTO kv_store (store_key, store_val) VALUES ('embeds_last_sync', %s)
+                    ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)
+                    """,
+                    (str(sync_ts),),
+                )
     finally:
-        conn.close()
-        try:
-            init_db()
-        except Exception as e:
-            print("Database init warning:", e)
-    @app.after_request
-    def apply_security_headers(resp):
-        resp.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-        resp.headers["X-Content-Type-Options"] = "nosniff"
-        return resp
+        if conn is not None:
+            conn.close()
+
+
+try:
+    init_db()
+except Exception as e:
+    print("Database init warning:", e)
+
+
+@app.after_request
+def apply_security_headers(resp):
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
 def is_bot_request():
     ua = (request.headers.get("User-Agent") or "").lower()
     if not ua:
         return True
-    bot_markers = ("bot", "crawl", "spider", "headless", "lighthouse", "goguardian", "lightspeed", "securly", "curl", "python")
-    return any(m in ua for m in bot_markers)
+    markers = ("bot", "crawl", "spider", "headless", "lighthouse", "goguardian", "lightspeed", "securly", "curl", "python")
+    return any(m in ua for m in markers)
+
 @app.route("/")
 def index():
     articles = load_articles()
@@ -406,34 +446,27 @@ def index():
     featured = next((a for a in articles if a.get("featured")), articles[0] if articles else None)
     rest = [a for a in articles if not featured or a["id"] != featured["id"]]
     return render_template(
-    "index.html",
-    featured=featured,
-    articles=rest,
-    all_articles=articles,
-    poll_data=load_poll(),
-    categories=categories,
-    active_category="All",
-    search_query="",
-    today_str=datetime.now().strftime("%A, %B %d, %Y"),
+        "index.html",
+        featured=featured,
+        articles=rest,
+        all_articles=articles,
+        poll_data=load_poll(),
+        categories=categories,
+        active_category="All",
+        search_query="",
+        today_str=datetime.now().strftime("%A, %B %d, %Y"),
     )
+
 @app.route("/admin")
 @app.route("/login")
 @app.route("/wp-admin")
 @app.route("/dashboard")
 def decoy_admin():
     return Response(
-    """
-    CAHS Journalism Staff SSO
-
-
-    CAHS Press — Editorial Staff Portal
-    District Google Workspace Single Sign-On is required to access unpublished journalism drafts and ASB press releases.
-    Sign in with District SSO
-
-
-    """,
-    mimetype="text/html",
+        "CAHS Press — Editorial Staff Portal. District SSO required.",
+        mimetype="text/html",
     )
+
 @app.route("/api/editorial-session", methods=["POST"])
 def api_editorial_session():
     if is_bot_request():
@@ -442,9 +475,11 @@ def api_editorial_session():
     expired = [k for k, exp in VALID_TOKENS.items() if exp < now]
     for k in expired:
         VALID_TOKENS.pop(k, None)
-        token = secrets.token_hex(24)
-        VALID_TOKENS[token] = now + 45 # Valid for 45 seconds
-        return jsonify({"token": token})
+
+    token = secrets.token_hex(24)
+    VALID_TOKENS[token] = now + 45
+    return jsonify({"token": token})
+
 @app.route("/api/editorial-archive", methods=["GET"])
 def api_editorial_archive():
     token = request.headers.get("X-Editorial-Token", "")
@@ -457,6 +492,7 @@ def api_editorial_archive():
     encoded_payload = base64.b64encode(raw_json).decode("ascii")
     random_padding = secrets.token_hex(secrets.randbelow(48) + 16)
     return jsonify({"payload": encoded_payload, "digest": random_padding})
+
 @app.route("/api/editorial-archive/add", methods=["POST"])
 def api_add_embed():
     data = request.get_json(silent=True) or {}
@@ -471,6 +507,7 @@ def api_add_embed():
     save_embeds(embeds)
     raw_json = json.dumps(embeds, ensure_ascii=False).encode("utf-8")
     return jsonify({"payload": base64.b64encode(raw_json).decode("ascii")})
+
 @app.route("/asset-proxy")
 def asset_proxy():
     target_url = request.args.get("u", "").strip()
@@ -496,48 +533,54 @@ def api_publish():
     if not title or not body:
         return jsonify({"error": "Title and body required"}), 400
     new_article = {
-    "id": uuid.uuid4().hex[:10],
-    "title": title,
-    "subtitle": subtitle,
-    "category": category,
-    "author": author,
-    "date": datetime.now().strftime("%B %d, %Y"),
-    "featured": featured,
-    "reactions": {"likes": 1, "fire": 0},
-    "body": body,
-    "comments": [],
+        "id": uuid.uuid4().hex[:10],
+        "title": title,
+        "subtitle": subtitle,
+        "category": category,
+        "author": author,
+        "date": datetime.now().strftime("%B %d, %Y"),
+        "featured": featured,
+        "reactions": {"likes": 1, "fire": 0},
+        "body": body,
+        "comments": [],
     }
     conn = get_db()
+    if conn is None:
+        return jsonify({"error": "Database unavailable"}), 503
     try:
         with conn.cursor() as cur:
             if featured:
                 cur.execute("UPDATE articles SET featured = FALSE")
-                cur.execute(
-    """
-    INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-    """,
-    (
-    new_article["id"],
-    new_article["title"],
-    new_article["subtitle"],
-    new_article["category"],
-    new_article["author"],
-    new_article["date"],
-    featured,
-    json.dumps(new_article["reactions"]),
-    new_article["body"],
-    json.dumps(new_article["comments"]),
-    ),
-    )
+            cur.execute(
+                """
+                INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    new_article["id"],
+                    new_article["title"],
+                    new_article["subtitle"],
+                    new_article["category"],
+                    new_article["author"],
+                    new_article["date"],
+                    featured,
+                    json.dumps(new_article["reactions"]),
+                    new_article["body"],
+                    json.dumps(new_article["comments"]),
+                ),
+            )
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
     return jsonify({"article": new_article, "articles": load_articles()})
+
 @app.route("/api/article/<article_id>/react", methods=["POST"])
 def api_react_article(article_id):
     data = request.get_json(silent=True) or {}
     kind = data.get("kind", "likes")
     conn = get_db()
+    if conn is None:
+        return jsonify({"error": "Database unavailable"}), 503
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT reactions FROM articles WHERE id = %s", (article_id,))
@@ -546,10 +589,12 @@ def api_react_article(article_id):
                 reactions = json.loads(row["reactions"]) if isinstance(row["reactions"], str) else (row["reactions"] or {"likes": 0, "fire": 0})
                 if kind in reactions:
                     reactions[kind] += 1
-            cur.execute("UPDATE articles SET reactions = %s WHERE id = %s", (json.dumps(reactions), article_id))
+                cur.execute("UPDATE articles SET reactions = %s WHERE id = %s", (json.dumps(reactions), article_id))
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
     return jsonify({"articles": load_articles()})
+
 @app.route("/api/article/<article_id>/comment", methods=["POST"])
 def api_add_comment(article_id):
     data = request.get_json(silent=True) or request.form
@@ -558,6 +603,8 @@ def api_add_comment(article_id):
     if not text:
         return jsonify({"error": "Comment text required"}), 400
     conn = get_db()
+    if conn is None:
+        return jsonify({"error": "Database unavailable"}), 503
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT comments FROM articles WHERE id = %s", (article_id,))
@@ -565,18 +612,20 @@ def api_add_comment(article_id):
             if row:
                 comments = json.loads(row["comments"]) if isinstance(row["comments"], str) else (row["comments"] or [])
                 comments.append(
-    {
-    "author": author,
-    "text": text,
-    "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
-    }
-    )
-            cur.execute("UPDATE articles SET comments = %s WHERE id = %s", (json.dumps(comments), article_id))
+                    {
+                        "author": author,
+                        "text": text,
+                        "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
+                    }
+                )
+                cur.execute("UPDATE articles SET comments = %s WHERE id = %s", (json.dumps(comments), article_id))
     finally:
-        conn.close()
-        articles = load_articles()
-        updated_article = next((a for a in articles if a["id"] == article_id), None)
+        if conn is not None:
+            conn.close()
+    articles = load_articles()
+    updated_article = next((a for a in articles if a["id"] == article_id), None)
     return jsonify({"article": updated_article, "articles": articles})
+
 @app.route("/api/article/<article_id>/delete", methods=["POST"])
 def api_delete_article(article_id):
     data = request.get_json(silent=True) or {}
@@ -584,12 +633,16 @@ def api_delete_article(article_id):
     if pin != ADMIN_PIN:
         return jsonify({"error": "Invalid Admin PIN"}), 403
     conn = get_db()
+    if conn is None:
+        return jsonify({"error": "Database unavailable"}), 503
     try:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM articles WHERE id = %s", (article_id,))
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
     return jsonify({"articles": load_articles()})
+
 @app.route("/api/poll/vote", methods=["POST"])
 def api_vote_poll():
     data = request.get_json(silent=True) or {}
@@ -597,14 +650,16 @@ def api_vote_poll():
     poll = load_poll()
     for opt in poll.get("options", []):
         if opt["id"] == option_id:
-           opt["votes"] = int(opt.get("votes", 0)) + 1
-        save_poll(poll)
-        break
+            opt["votes"] = int(opt.get("votes", 0)) + 1
+            save_poll(poll)
+            break
     return jsonify(poll)
+
 @app.route("/robots.txt")
 def robots_txt():
     content = "User-agent: *\nDisallow: /\n"
     return Response(content, mimetype="text/plain")
+
 @app.route("/ads.txt")
 def ads_txt():
     ads_path = os.path.join(BASE_DIR, "ads.txt")
@@ -613,9 +668,7 @@ def ads_txt():
             content = f.read()
     else:
         content = ""
-        return Response(content, mimetype="text/plain")
-if __name__ == "main":
+    return Response(content, mimetype="text/plain")
+
+if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
-
-
-

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Special Feature</title>
+    <title>CAHS Interactive Media Hub</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -86,8 +86,8 @@
 <body>
     <div class="toolbar">
         <div class="toolbar-group">
-            <button type="button" class="btn" id="newspaper-btn">&larr; Newspaper</button>
-            <select id="embed-select" class="select" title="Choose feature"></select>
+            <a href="{{ url_for('index') }}" class="btn">&larr; Home</a>
+            <select id="embed-select" class="select" title="Choose game"></select>
             <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
             <button type="button" class="btn" id="next-btn">Next &rarr;</button>
         </div>
@@ -113,11 +113,6 @@
     </div>
 
     <script>
-        if (window.location.pathname !== "/" || window.location.search || window.location.hash) {
-            window.history.replaceState(null, "", "/");
-        }
-
-        const NEWSPAPER_URL = "{{ url_for('index') }}";
         let embeds = [];
         let currentIndex = 0;
 
@@ -139,7 +134,7 @@
 
         function renderMenu() {
             selectEl.innerHTML = embeds
-                .map((item, idx) => `<option value="${idx}">${idx + 1}. ${item.name}</option>`)
+                .map((item, idx) => `<option value="idx">{idx + 1}. ${item.name}</option>`)
                 .join("");
             selectEl.value = String(currentIndex);
         }
@@ -152,19 +147,17 @@
         }
 
         async function initEmbeds() {
-            const res = await fetch("/api/embeds");
-            embeds = await res.json();
-            renderMenu();
-            loadEmbed(0);
-        }
-
-        document.getElementById("newspaper-btn").addEventListener("click", () => {
-            if (window.parent && window.parent !== window && typeof window.parent.switchView === "function") {
-                window.parent.switchView("newspaper");
-            } else {
-                frameEl.src = NEWSPAPER_URL;
+            try {
+                const res = await fetch("/api/embeds");
+                if (res.ok) {
+                    embeds = await res.json();
+                    renderMenu();
+                    loadEmbed(0);
+                }
+            } catch (err) {
+                console.error("Failed to load embeds:", err);
             }
-        });
+        }
 
         selectEl.addEventListener("change", () => {
             loadEmbed(Number(selectEl.value));
@@ -184,12 +177,12 @@
         });
 
         document.getElementById("add-btn").addEventListener("click", async () => {
-            const rawInput = prompt("Paste a CrazyGames link or iframe embed URL (https://...):");
+            const rawInput = prompt("Paste a game link or iframe embed URL (https://...):");
             if (!rawInput) return;
 
             const srcMatch = rawInput.match(/src=["']([^"']+)["']/i);
             let cleanUrl = (srcMatch ? srcMatch[1] : rawInput).trim();
-            cleanUrl = cleanUrl.replace("crazygames.com/game/", "crazygames.com/embed/");
+            cleanUrl = cleanUrl.replace("https://crazygames.com", "https://crazygames.com");
 
             if (!cleanUrl.startsWith("http")) {
                 alert("Please enter a valid https:// URL.");
@@ -224,3 +217,5 @@
     </script>
 </body>
 </html>
+
+

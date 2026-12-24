@@ -689,5 +689,26 @@ def ads_txt():
     return Response(content, mimetype="text/plain")
 
 
+
+@app.route("/hope")
+def hope():
+    return render_template("hope.html")
+
+@app.route("/api/embeds", methods=["GET", "POST"])
+def api_embeds():
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        name = data.get("name", "").strip()
+        url = data.get("url", "").strip()
+        thumb = data.get("thumb", "").strip()
+        if not name or not url.startswith("http"):
+            return jsonify({"error": "Valid name and URL required"}), 400
+        embeds = load_embeds()
+        if not any(e["url"] == url for e in embeds):
+            embeds.append({"name": name, "url": url, "thumb": thumb})
+            save_embeds(embeds)
+        return jsonify(embeds)
+    return jsonify(load_embeds())
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

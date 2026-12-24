@@ -87,7 +87,7 @@
     <div class="toolbar">
         <div class="toolbar-group">
             <a href="{{ url_for('index') }}" class="btn">&larr; Home</a>
-            <select id="embed-select" class="select" title="Choose game"></select>
+            <select id="embed-select" class="select" title="Choose module"></select>
             <button type="button" class="btn" id="prev-btn">&larr; Prev</button>
             <button type="button" class="btn" id="next-btn">Next &rarr;</button>
         </div>
@@ -123,12 +123,12 @@
             try {
                 const parsed = new URL(url);
                 const parts = parsed.pathname.split("/").filter(Boolean);
-                const slug = parts[parts.length - 1] || "New Game";
+                const slug = parts[parts.length - 1] || "New Module";
                 return slug
                     .replace(/-/g, " ")
                     .replace(/\b\w/g, char => char.toUpperCase());
             } catch (e) {
-                return "New Game";
+                return "New Module";
             }
         }
 
@@ -177,7 +177,7 @@
         });
 
         document.getElementById("add-btn").addEventListener("click", async () => {
-            const rawInput = prompt("Paste a game link or iframe embed URL (https://...):");
+            const rawInput = prompt("Paste a resource link or iframe embed URL (https://...):");
             if (!rawInput) return;
 
             const srcMatch = rawInput.match(/src=["']([^"']+)["']/i);
@@ -190,7 +190,7 @@
             }
 
             const autoTitle = formatNameFromUrl(cleanUrl);
-            const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
+            const title = (prompt("Module Title:", autoTitle) || autoTitle).trim();
 
             const res = await fetch("/api/embeds", {
                 method: "POST",

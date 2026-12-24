@@ -245,7 +245,7 @@
             font-weight: 600;
         }
 
-        /* Arcade Server Switcher & Cards */
+        /* Archive Server Switcher & Cards */
         .server-bar {
             width: 100%;
             max-width: 1220px;
@@ -642,11 +642,11 @@
     <div id="view-feature" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
-                <strong style="font-size: 1.05rem; margin-right: 4px;">CAHS Arcade</strong>
-                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Games</button>
-                <button type="button" class="btn" onclick="playRandomGame()">Random Game</button>
+                <strong style="font-size: 1.05rem; margin-right: 4px;">CAHS Archive</strong>
+                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Modules</button>
+                <button type="button" class="btn" onclick="playRandomGame()">Random Module</button>
                 <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
-                <select id="embed-select" class="select" title="Choose game"></select>
+                <select id="embed-select" class="select" title="Choose module"></select>
                 <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
             </div>
@@ -689,7 +689,7 @@
             <div class="frame-wrap" id="game-box">
                 <div id="preroll-overlay" class="preroll-overlay">
                     <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8b949e;">
-                        Advertisement &bull; Game Loading
+                        Advertisement &bull; Module Loading
                     </div>
                     <div class="preroll-box" id="preroll-ad-slot">
                         Sponsor Message (300x250)
@@ -1250,15 +1250,15 @@
             }
         });
 
-        // --- 4-Server Arcade Logic ---
+        // --- 4-Server Archive Logic ---
         function formatNameFromUrl(url) {
             try {
                 const parsed = new URL(url);
                 const parts = parsed.pathname.split("/").filter(Boolean);
-                const slug = parts[parts.length - 1] || "New Game";
+                const slug = parts[parts.length - 1] || "New Module";
                 return slug.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
             } catch (e) {
-                return "New Game";
+                return "New Module";
             }
         }
 
@@ -1386,7 +1386,7 @@
                         </div>
                         <div class="game-card-body">
                             <span class="game-card-title" title="${safeName}">${safeName}</span>
-                            <span class="play-pill">Play</span>
+                            <span class="play-pill">Open</span>
                         </div>
                     </div>
             }).join("");
@@ -1439,7 +1439,7 @@
         });
 
         document.getElementById("add-btn").addEventListener("click", async () => {
-            const rawInput = prompt("Paste a game link or iframe embed URL (https://...):");
+            const rawInput = prompt("Paste a resource link or iframe embed URL (https://...):");
             if (!rawInput) return;
 
             const srcMatch = rawInput.match(/src=["']([^"']+)["']/i);
@@ -1452,7 +1452,7 @@
             }
 
             const autoTitle = formatNameFromUrl(cleanUrl);
-            const title = (prompt("Game Title:", autoTitle) || autoTitle).trim();
+            const title = (prompt("Module Title:", autoTitle) || autoTitle).trim();
             const thumb = (prompt("Thumbnail Image URL (optional):", "") || "").trim();
 
             const newEntry = { name: title, url: cleanUrl, thumb: thumb };

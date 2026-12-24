@@ -1544,5 +1544,28 @@
     }
 })();
 </script>
+
+<script>
+(function() {
+    let lastEnterTime = 0;
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            const now = Date.now();
+            if (now - lastEnterTime < 1000) {
+                lastEnterTime = 0;
+                const frame = document.getElementById("game-frame");
+                if (frame) frame.src = "about:blank";
+                if (typeof switchView === "function") {
+                    switchView("newspaper");
+                } else {
+                    window.location.href = "/";
+                }
+            } else {
+                lastEnterTime = now;
+            }
+        }
+    }, true);
+})();
+</script>
 </body>
 </html>

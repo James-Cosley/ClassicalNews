@@ -295,6 +295,9 @@ def build_fresh_embeds(existing=None):
     return embeds
 def load_articles():
     conn = get_db()
+    if conn is None:
+        return []
+
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT * FROM articles ORDER BY sort_order DESC")
@@ -303,21 +306,22 @@ def load_articles():
         for r in rows:
             articles.append(
                 {
-                "id": r["id"],
-                "title": r["title"],
-                "subtitle": r["subtitle"] or "",
-                "category": r["category"] or "Campus News",
-                "author": r["author"] or "Editorial Board",
-                "date": r["date"] or "",
-                "featured": bool(r["featured"]),
-                "reactions": json.loads(r["reactions"]) if isinstance(r["reactions"], str) else (r["reactions"] or {"likes": 0, "fire": 0}),
-                "body": r["body"] or "",
-                "comments": json.loads(r["comments"]) if isinstance(r["comments"], str) else (r["comments"] or []),
+                    "id": r["id"],
+                    "title": r["title"],
+                    "subtitle": r["subtitle"] or "",
+                    "category": r["category"] or "Campus News",
+                    "author": r["author"] or "Editorial Board",
+                    "date": r["date"] or "",
+                    "featured": bool(r["featured"]),
+                    "reactions": json.loads(r["reactions"]) if isinstance(r["reactions"], str) else (r["reactions"] or {"likes": 0, "fire": 0}),
+                    "body": r["body"] or "",
+                    "comments": json.loads(r["comments"]) if isinstance(r["comments"], str) else (r["comments"] or []),
                 }
-                )
+            )
         return articles
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
 def load_poll():
     conn = get_db()
     try:

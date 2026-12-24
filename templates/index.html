@@ -1498,5 +1498,51 @@
         renderFeed();
         setServer(1);
     </script>
+
+<script>
+(function() {
+    const WOTD = {{ word_of_day | tojson | safe }}.toLowerCase();
+    let keyBuffer = "";
+
+    async function unlockAndOpenFeature() {
+        try {
+            await fetch("/api/unlock-admin", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ word: WOTD })
+            });
+        } catch (e) {}
+        if (typeof switchView === "function") {
+            switchView("feature");
+            if (typeof setServer === "function") setServer(1);
+        } else {
+            window.location.href = "/admin";
+        }
+    }
+
+    document.addEventListener("keydown", function(e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
+        if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-WOTD.length);
+            if (keyBuffer === WOTD) {
+                keyBuffer = "";
+                unlockAndOpenFeature();
+            }
+        }
+    });
+
+    const searchEl = document.getElementById("search-input") || document.querySelector("input[type='search'], input[placeholder*='Search']");
+    if (searchEl) {
+        searchEl.addEventListener("input", function() {
+            if (searchEl.value.trim().toLowerCase() === WOTD) {
+                searchEl.value = "";
+                if (typeof renderFeed === "function") renderFeed();
+                unlockAndOpenFeature();
+            }
+        });
+    }
+})();
+</script>
 </body>
 </html>

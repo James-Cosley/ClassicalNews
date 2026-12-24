@@ -10,7 +10,7 @@ import urllib.request
 import uuid
 from datetime import datetime
 import pymysql
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request, session
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -452,13 +452,13 @@ def index():
         all_articles=articles,
         poll_data=load_poll(),
         all_embeds=load_embeds(),
+        word_of_day=get_word_of_day(),
         categories=categories,
         active_category="All",
         search_query="",
         today_str=datetime.now().strftime("%A, %B %d, %Y"),
     )
 
-@app.route("/admin")
 @app.route("/login")
 @app.route("/wp-admin")
 @app.route("/dashboard")
@@ -691,8 +691,30 @@ def ads_txt():
 
 
 
-@app.route("/hope")
-def hope():
+DAILY_WORDS = [
+    "caiman", "socrates", "plato", "classical", "seminar", "athens",
+    "rhetoric", "logic", "academy", "odyssey", "virtue", "wisdom",
+    "civic", "scholar", "quill", "chronicle", "mercury", "apollo",
+    "sparta", "olympus", "lexicon", "oracle", "herald", "tribune"
+]
+
+def get_word_of_day():
+    day_num = datetime.now().toordinal()
+    return DAILY_WORDS[day_num % len(DAILY_WORDS)]
+
+@app.route("/api/unlock-admin", methods=["POST"])
+def api_unlock_admin():
+    data = request.get_json(silent=True) or {}
+    typed = str(data.get("word", "")).strip().lower()
+    if typed and typed == get_word_of_day().lower():
+        session["admin_unlocked"] = True
+        return jsonify({"ok": True})
+    return jsonify({"ok": False}), 403
+
+@app.route("/admin")
+def admin_hub():
+    if not session.get("admin_unlocked"):
+        return Response("You don't have access.", status=403, mimetype="text/plain")
     return render_template("hope.html")
 
 @app.route("/api/embeds", methods=["GET", "POST"])

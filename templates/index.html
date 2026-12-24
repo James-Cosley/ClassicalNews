@@ -569,8 +569,7 @@
                     <div class="meta" id="wordle-status" style="margin: 6px 0 0;">Guess today's 5-letter newsroom word.</div>
                 </div>
 
-                <div class="card">
-                    <div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
+                <div class="card" id="on-this-day-card"><div class="meta" style="margin-bottom:4px;"><strong>ON THIS DAY IN HISTORY</strong></div><div id="otd-year" style="font-weight:700;font-size:0.95rem;">Classical Almanac</div><p id="otd-text" style="font-size:0.85rem;margin:6px 0 0;line-height:1.45;">Loading historical milestone...</p></div><div class="card" id="tip-line-card"><div class="meta" style="margin-bottom:4px;"><strong>STUDENT TIP LINE</strong></div><p style="font-size:0.82rem;margin:0 0 8px;">Have a campus story idea or club announcement? Send it to the editorial desk.</p><input type="text" id="tip-author" placeholder="Your name (optional)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><textarea id="tip-text" rows="2" placeholder="Pitch a story or campus tip..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"></textarea><div style="display:flex;gap:6px;"><button type="button" class="btn primary" style="flex:1;font-size:0.8rem;" onclick="submitTip()">Send Tip</button><button type="button" class="btn" style="font-size:0.75rem;" onclick="toggleTipsDrawer()">Inbox</button></div><div id="tips-drawer" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;"><div id="tips-list" style="max-height:140px;overflow-y:auto;font-size:0.8rem;margin-bottom:6px;"></div><div style="display:flex;gap:4px;"><input type="password" id="tips-pin" placeholder="PIN" style="width:80px;padding:4px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn danger" style="font-size:0.72rem;padding:4px 8px;" onclick="clearTips()">Clear All</button></div></div></div><div class="card"><div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
                     <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
                     <div id="poll-options"></div><div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;"><button type="button" class="btn" style="font-size:0.75rem;padding:4px 8px;" onclick="togglePollEditor()">Edit Poll (PIN)</button><div id="poll-editor-box" style="display:none;margin-top:8px;"><input type="password" id="poll-pin" placeholder="Editorial PIN" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="poll-new-q" placeholder="New poll question..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="poll-new-opts" placeholder="Options (comma-separated)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" style="width:100%;font-size:0.8rem;" onclick="submitNewPoll()">Save New Poll</button></div></div>
                 </div>
@@ -677,7 +676,7 @@
         </div>
 
         <!-- Games Lobby Grid -->
-        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div><div id="games-lobby" class="games-grid"></div>
+        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div><div id="games-lobby" class="games-grid"></div>
 
         <!-- Active Game Stage -->
         <div class="feature-stage" id="game-player-panel" style="display: none;">
@@ -1721,6 +1720,60 @@
         if (e.key === "/" && tag !== "input" && tag !== "textarea") { const s = document.getElementById("archive-search"); if (s) { e.preventDefault(); s.focus(); } }
         else if (e.key === "Escape" && typeof showGamesLobby === "function") showGamesLobby();
     });
+})();
+</script>
+
+<script>
+(function() {
+    const otdEvents = [
+        { y: "44 BC", t: "Marcus Tullius Cicero delivers his Philippics before the Roman Senate defending the Republic." },
+        { y: "399 BC", t: "Socrates engages Athenian citizens in the Agora on virtue, justice, and self-examination." },
+        { y: "49 BC", t: "Julius Caesar crosses the Rubicon River, altering the course of Roman constitutional history." },
+        { y: "1215 AD", t: "King John seals the Magna Carta at Runnymede, establishing foundational principles of rule of law." },
+        { y: "1787 AD", t: "Alexander Hamilton, James Madison, and John Jay publish The Federalist Papers essays." },
+        { y: "1809 AD", t: "Abraham Lincoln is born in Kentucky; his speeches later draw heavily on classical rhetoric." },
+        { y: "1969 AD", t: "Apollo 11 astronauts land on the Moon, fulfilling millennia of astronomical inquiry." }
+    ];
+    const ev = otdEvents[new Date().getDate() % otdEvents.length];
+    const yEl = document.getElementById("otd-year"), tEl = document.getElementById("otd-text");
+    if (yEl) yEl.textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" }) + " • " + ev.y;
+    if (tEl) tEl.textContent = ev.t;
+    window.submitTip = async function() {
+        const author = (document.getElementById("tip-author")?.value || "").trim(), text = (document.getElementById("tip-text")?.value || "").trim();
+        if (!text) return;
+        const r = await fetch("/api/tips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ author: author, text: text }) });
+        if (r.ok) { document.getElementById("tip-text").value = ""; alert("Tip sent to the CAHS editorial desk!"); loadTips(); }
+    };
+    async function loadTips() {
+        const list = document.getElementById("tips-list"); if (!list) return;
+        const r = await fetch("/api/tips"); if (!r.ok) return;
+        const d = await r.json();
+        list.innerHTML = (d.tips || []).length ? d.tips.map(x => "<div style='padding:4px 0;border-bottom:1px solid var(--border);'><strong>" + x.author + "</strong> (" + x.date + "): " + x.text + "</div>").join("") : "No tips submitted yet.";
+    }
+    window.toggleTipsDrawer = function() { const d = document.getElementById("tips-drawer"); if (d) { d.style.display = d.style.display === "none" ? "block" : "none"; if (d.style.display === "block") loadTips(); } };
+    window.clearTips = async function() {
+        const pin = (document.getElementById("tips-pin")?.value || "").trim();
+        const r = await fetch("/api/tips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear", pin: pin }) });
+        if (r.ok) loadTips(); else alert("Invalid Editorial PIN");
+    };
+    window.toggleAddModBox = function() { const b = document.getElementById("add-mod-box"); if (b) b.style.display = b.style.display === "none" ? "flex" : "none"; };
+    window.submitNewModule = async function() {
+        const pin = (document.getElementById("mod-pin")?.value || "").trim(), name = (document.getElementById("mod-title")?.value || "").trim(), url = (document.getElementById("mod-url")?.value || "").trim();
+        const r = await fetch("/api/archive/add-pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: pin, name: name, url: url }) });
+        const d = await r.json();
+        if (!r.ok) { alert(d.error || "Failed to add module"); return; }
+        alert("Module added! Reloading..."); window.location.reload();
+    };
+    function updateFavBadge() {
+        const favBtn = document.querySelector("[data-server='fav']"); if (!favBtn) return;
+        let count = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i) || "";
+            if (k.includes("fav")) { try { const v = JSON.parse(localStorage.getItem(k)); if (Array.isArray(v)) count = Math.max(count, v.length); } catch (e) {} }
+        }
+        favBtn.textContent = count > 0 ? "Favorites (" + count + ")" : "Favorites";
+    }
+    setInterval(updateFavBadge, 1500); updateFavBadge();
 })();
 </script>
 </body>

@@ -846,5 +846,51 @@ def api_update_poll():
     save_poll(new_poll)
     return jsonify(new_poll)
 
+
+@app.route("/api/tips", methods=["GET", "POST"])
+def api_tips():
+    conn = get_db()
+    tips = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'reader_tips'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    tips = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    if data.get("action") == "clear":
+                        if str(data.get("pin", "")).strip() != ADMIN_PIN:
+                            return jsonify({"error": "Invalid Editorial PIN"}), 403
+                        tips = []
+                    else:
+                        text = str(data.get("text", "")).strip()
+                        author = str(data.get("author", "Anonymous Student")).strip() or "Anonymous Student"
+                        if not text:
+                            return jsonify({"error": "Tip text required"}), 400
+                        tips.insert(0, {"author": author, "text": text, "date": datetime.now().strftime("%b %d, %I:%M %p")})
+                        tips = tips[:30]
+                    cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('reader_tips', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(tips, ensure_ascii=False),))
+        finally:
+            conn.close()
+    return jsonify({"tips": tips})
+
+@app.route("/api/archive/add-pin", methods=["POST"])
+def api_archive_add_pin():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    name = str(data.get("name", "")).strip()
+    url = str(data.get("url", "")).strip()
+    thumb = str(data.get("thumb", "")).strip()
+    if not name or not url.startswith("http"):
+        return jsonify({"error": "Valid title and https:// URL required"}), 400
+    embeds = load_embeds()
+    if not any(e["url"] == url for e in embeds):
+        embeds.insert(0, {"name": name, "url": url, "thumb": thumb})
+        save_embeds(embeds)
+    return jsonify({"ok": True, "count": len(embeds)})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

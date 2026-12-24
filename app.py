@@ -552,10 +552,8 @@ def api_publish():
             if featured:
                 cur.execute("UPDATE articles SET featured = FALSE")
             cur.execute(
-                """
-                INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """,
+                "INSERT INTO articles (id, title, subtitle, category, author, date, featured, reactions, body, comments) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 (
                     new_article["id"],
                     new_article["title"],
@@ -574,6 +572,7 @@ def api_publish():
             conn.close()
     return jsonify({"article": new_article, "articles": load_articles()})
 
+
 @app.route("/api/article/<article_id>/react", methods=["POST"])
 def api_react_article(article_id):
     data = request.get_json(silent=True) or {}
@@ -586,14 +585,22 @@ def api_react_article(article_id):
             cur.execute("SELECT reactions FROM articles WHERE id = %s", (article_id,))
             row = cur.fetchone()
             if row:
-                reactions = json.loads(row["reactions"]) if isinstance(row["reactions"], str) else (row["reactions"] or {"likes": 0, "fire": 0})
+                reactions = (
+                    json.loads(row["reactions"])
+                    if isinstance(row["reactions"], str)
+                    else (row["reactions"] or {"likes": 0, "fire": 0})
+                )
                 if kind in reactions:
                     reactions[kind] += 1
-                cur.execute("UPDATE articles SET reactions = %s WHERE id = %s", (json.dumps(reactions), article_id))
+                cur.execute(
+                    "UPDATE articles SET reactions = %s WHERE id = %s",
+                    (json.dumps(reactions), article_id),
+                )
     finally:
         if conn is not None:
             conn.close()
     return jsonify({"articles": load_articles()})
+
 
 @app.route("/api/article/<article_id>/comment", methods=["POST"])
 def api_add_comment(article_id):
@@ -610,7 +617,11 @@ def api_add_comment(article_id):
             cur.execute("SELECT comments FROM articles WHERE id = %s", (article_id,))
             row = cur.fetchone()
             if row:
-                comments = json.loads(row["comments"]) if isinstance(row["comments"], str) else (row["comments"] or [])
+                comments = (
+                    json.loads(row["comments"])
+                    if isinstance(row["comments"], str)
+                    else (row["comments"] or [])
+                )
                 comments.append(
                     {
                         "author": author,
@@ -618,13 +629,17 @@ def api_add_comment(article_id):
                         "date": datetime.now().strftime("%b %d, %Y %I:%M %p"),
                     }
                 )
-                cur.execute("UPDATE articles SET comments = %s WHERE id = %s", (json.dumps(comments), article_id))
+                cur.execute(
+                    "UPDATE articles SET comments = %s WHERE id = %s",
+                    (json.dumps(comments), article_id),
+                )
     finally:
         if conn is not None:
             conn.close()
     articles = load_articles()
     updated_article = next((a for a in articles if a["id"] == article_id), None)
     return jsonify({"article": updated_article, "articles": articles})
+
 
 @app.route("/api/article/<article_id>/delete", methods=["POST"])
 def api_delete_article(article_id):
@@ -643,6 +658,7 @@ def api_delete_article(article_id):
             conn.close()
     return jsonify({"articles": load_articles()})
 
+
 @app.route("/api/poll/vote", methods=["POST"])
 def api_vote_poll():
     data = request.get_json(silent=True) or {}
@@ -655,10 +671,12 @@ def api_vote_poll():
             break
     return jsonify(poll)
 
+
 @app.route("/robots.txt")
 def robots_txt():
     content = "User-agent: *\nDisallow: /\n"
     return Response(content, mimetype="text/plain")
+
 
 @app.route("/ads.txt")
 def ads_txt():
@@ -669,6 +687,7 @@ def ads_txt():
     else:
         content = ""
     return Response(content, mimetype="text/plain")
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

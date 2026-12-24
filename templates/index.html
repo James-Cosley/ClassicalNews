@@ -865,20 +865,7 @@
             grid.innerHTML = html;
         }
 
-        function submitWordleGuess() {
-            const input = document.getElementById("wordle-input");
-            const guess = (input.value || "").trim().toUpperCase();
-            if (guess.length !== 5 || wordleGuesses.length >= 5) return;
-            wordleGuesses.push(guess);
-            input.value = "";
-            renderWordleGrid();
-            const statusEl = document.getElementById("wordle-status");
-            if (guess === targetWord) {
-                statusEl.textContent = `Solved in ${wordleGuesses.length}/5!`;
-            } else if (wordleGuesses.length >= 5) {
-                statusEl.textContent = `Word was ${targetWord}. Try again tomorrow!`;
-            }
-        }
+        function _legacySubmitWordleGuess() {}
         renderWordleGrid();
 
         // --- Reader Poll ---
@@ -1514,23 +1501,18 @@
 })();
 </script>
 
+
+
 <script>
 (function() {
     let wordleHistory = [];
 
     function renderWordleBoard() {
-        let board = document.getElementById("wordle-board");
-        const input = document.getElementById("wordle-input") || document.querySelector("input[placeholder*='5-letter'], input[id*='wordle']");
-        if (!board && input && input.parentElement) {
-            board = document.createElement("div");
-            board.id = "wordle-board";
-            board.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:10px;";
-            input.parentElement.parentElement.insertBefore(board, input.parentElement);
-        }
-        if (!board) return;
+        const grid = document.getElementById("wordle-grid");
+        if (!grid) return;
         const colors = { correct: "#2ea043", present: "#d29922", absent: "#30363d" };
-        board.innerHTML = wordleHistory.map(row =>
-            '<div style="display:flex;gap:5px;justify-content:center;">' +
+        grid.innerHTML = wordleHistory.map(row =>
+            '<div style="display:flex;gap:5px;justify-content:center;margin-bottom:5px;">' +
             row.guess.split("").map((ch, idx) =>
                 <span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:4px;background:;color:#fff;font-size:0.95rem;"></span>
             ).join("") +
@@ -1539,14 +1521,16 @@
     }
 
     window.submitWordleGuess = async function() {
-        const input = document.getElementById("wordle-input") || document.querySelector("input[placeholder*='5-letter'], input[id*='wordle']");
+        const input = document.getElementById("wordle-input");
+        const status = document.getElementById("wordle-status");
         if (!input) return;
         const guess = input.value.trim().toUpperCase();
         if (guess.length !== 5 || !/^[A-Z]{5}$/.test(guess)) {
-            alert("Please enter a valid 5-letter word.");
+            if (status) status.textContent = "Please enter a valid 5-letter word.";
             return;
         }
         input.value = "";
+        if (status) status.textContent = "Checking...";
         try {
             const res = await fetch("/api/wordle/guess", {
                 method: "POST",
@@ -1555,7 +1539,7 @@
             });
             const data = await res.json();
             if (!res.ok) {
-                alert(data.error || "Invalid guess");
+                if (status) status.textContent = data.error || "Invalid guess.";
                 return;
             }
             wordleHistory.push(data);
@@ -1563,34 +1547,41 @@
             renderWordleBoard();
 
             if (data.solved) {
+                if (status) status.textContent = "Solved! Opening archive...";
                 setTimeout(() => {
                     wordleHistory = [];
                     renderWordleBoard();
+                    if (status) status.textContent = "Guess today's 5-letter newsroom word.";
                     if (typeof switchView === "function") {
                         switchView("feature");
                         if (typeof setServer === "function") setServer(1);
                     } else {
                         window.location.href = "/admin";
                     }
-                }, 500);
+                }, 450);
+            } else {
+                const triesLeft = 6 - wordleHistory.length;
+                if (status) {
+                    status.textContent = triesLeft > 0
+                        ? ${triesLeft}  remaining.
+                        : "Board full ? keep guessing!";
+                }
             }
         } catch (err) {
-            console.error("Wordle error:", err);
+            if (status) status.textContent = "Connection error. Try again.";
         }
     };
 
-    document.addEventListener("DOMContentLoaded", function() {
-        const input = document.getElementById("wordle-input") || document.querySelector("input[placeholder*='5-letter'], input[id*='wordle']");
-        if (input) {
-            input.addEventListener("keydown", function(e) {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    window.submitWordleGuess();
-                }
-            });
-        }
-    });
+    const inputEl = document.getElementById("wordle-input");
+    if (inputEl) {
+        inputEl.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                e.stopPropagation();
+                window.submitWordleGuess();
+            }
+        });
+    }
 })();
 </script>
 </body>

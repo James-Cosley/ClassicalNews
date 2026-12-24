@@ -826,5 +826,25 @@ def api_wordle_guess():
 
     return jsonify({"guess": guess, "result": result, "solved": solved})
 
+
+@app.route("/api/poll/update", methods=["POST"])
+def api_update_poll():
+    data = request.get_json(silent=True) or {}
+    pin = str(data.get("pin", "")).strip()
+    if pin != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    question = str(data.get("question", "")).strip()
+    raw_opts = data.get("options", [])
+    if isinstance(raw_opts, str):
+        raw_opts = [o.strip() for o in raw_opts.split(",") if o.strip()]
+    if not question or len(raw_opts) < 2:
+        return jsonify({"error": "Question and at least 2 options required"}), 400
+    new_poll = {
+        "question": question,
+        "options": [{"id": "opt" + str(i + 1), "label": str(lbl).strip(), "votes": 0} for i, lbl in enumerate(raw_opts[:6])]
+    }
+    save_poll(new_poll)
+    return jsonify(new_poll)
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

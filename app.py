@@ -3,6 +3,7 @@
 import base64
 import json
 import os
+import random
 import secrets
 import time
 import urllib.parse
@@ -732,6 +733,83 @@ def api_embeds():
             save_embeds(embeds)
         return jsonify(embeds)
     return jsonify(load_embeds())
+
+
+WORDLE_WORDS = [
+    "PLATO", "AGORA", "ETHOS", "LOGOS", "CIVIC", "LOGIC", "VERSE", "PROSE",
+    "QUILL", "STYLUS", "FORUM", "TRUTH", "HONOR", "VALOR", "STUDY", "LEARN",
+    "CLASS", "ESSAY", "DEBATE", "SPEAK", "THINK", "WRITE", "NOVEL", "POEMS",
+    "ATLAS", "GLOBE", "EPOCH", "REIGN", "CROWN", "SWORD", "SHIELD", "OLIVE",
+    "MYTHS", "HOMER", "ILIAD", "TROJAN", "SPARTA", "ATHENS", "ROMAN", "SENATE",
+    "CAESAR", "BRUTUS", "TEMPLE", "ORACLE", "SCROLL", "CODEX", "INKED", "PRESS",
+    "PAPER", "SCOOP", "ISSUE", "BOARD", "STAFF", "VOICE", "TREND", "AWARD",
+    "FIELD", "TRACK", "COURT", "COACH", "SCORE", "CHEER", "PRIDE", "UNITY"
+]
+WORDLE_WORDS = [w for w in WORDLE_WORDS if len(w) == 5]
+
+def get_current_wordle():
+    conn = get_db()
+    if conn is None:
+        return random.choice(WORDLE_WORDS)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'wordle_word'")
+            row = cur.fetchone()
+            if row and row["store_val"] and len(row["store_val"].strip()) == 5:
+                return row["store_val"].strip().upper()
+            new_word = random.choice(WORDLE_WORDS)
+            cur.execute(
+                "INSERT INTO kv_store (store_key, store_val) VALUES ('wordle_word', %s) "
+                "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                (new_word,),
+            )
+            return new_word
+    finally:
+        if conn is not None:
+            conn.close()
+
+def rotate_wordle_word(current_word):
+    choices = [w for w in WORDLE_WORDS if w != current_word] or WORDLE_WORDS
+    next_word = random.choice(choices)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO kv_store (store_key, store_val) VALUES ('wordle_word', %s) "
+                    "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                    (next_word,),
+                )
+        finally:
+            conn.close()
+    return next_word
+
+@app.route("/api/wordle/guess", methods=["POST"])
+def api_wordle_guess():
+    data = request.get_json(silent=True) or {}
+    guess = str(data.get("guess", "")).strip().upper()
+    if len(guess) != 5 or not guess.isalpha():
+        return jsonify({"error": "Enter a 5-letter word"}), 400
+
+    target = get_current_wordle()
+    # Evaluate Wordle letter states: correct, present, absent
+    result = ["absent"] * 5
+    target_chars = list(target)
+    for i in range(5):
+        if guess[i] == target_chars[i]:
+            result[i] = "correct"
+            target_chars[i] = None
+    for i in range(5):
+        if result[i] == "absent" and guess[i] in target_chars:
+            result[i] = "present"
+            target_chars[target_chars.index(guess[i])] = None
+
+    solved = (guess == target)
+    if solved:
+        rotate_wordle_word(target)
+        session["admin_unlocked"] = True
+
+    return jsonify({"guess": guess, "result": result, "solved": solved})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

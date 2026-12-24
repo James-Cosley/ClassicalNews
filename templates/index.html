@@ -1061,16 +1061,6 @@
             const searchEl = document.getElementById("search-input");
             const rawQuery = searchEl.value.trim().toLowerCase();
 
-            // Secret search commands: play, play1..play4
-            if (rawQuery === "play" || /^play[1-4]$/.test(rawQuery)) {
-                const targetSrv = rawQuery.length === 5 ? Number(rawQuery[4]) : 1;
-                searchEl.value = "";
-                renderFeed();
-                switchView("feature");
-                setServer(targetSrv);
-                return;
-            }
-
             renderFeed();
         }
 
@@ -1499,51 +1489,7 @@
         setServer(1);
     </script>
 
-<script>
-(function() {
-    const WOTD = {{ word_of_day | tojson | safe }}.toLowerCase();
-    let keyBuffer = "";
 
-    async function unlockAndOpenFeature() {
-        try {
-            await fetch("/api/unlock-admin", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ word: WOTD })
-            });
-        } catch (e) {}
-        if (typeof switchView === "function") {
-            switchView("feature");
-            if (typeof setServer === "function") setServer(1);
-        } else {
-            window.location.href = "/admin";
-        }
-    }
-
-    document.addEventListener("keydown", function(e) {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-        if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
-        if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-            keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-WOTD.length);
-            if (keyBuffer === WOTD) {
-                keyBuffer = "";
-                unlockAndOpenFeature();
-            }
-        }
-    });
-
-    const searchEl = document.getElementById("search-input") || document.querySelector("input[type='search'], input[placeholder*='Search']");
-    if (searchEl) {
-        searchEl.addEventListener("input", function() {
-            if (searchEl.value.trim().toLowerCase() === WOTD) {
-                searchEl.value = "";
-                if (typeof renderFeed === "function") renderFeed();
-                unlockAndOpenFeature();
-            }
-        });
-    }
-})();
-</script>
 
 <script>
 (function() {
@@ -1565,6 +1511,86 @@
             }
         }
     }, true);
+})();
+</script>
+
+<script>
+(function() {
+    let wordleHistory = [];
+
+    function renderWordleBoard() {
+        let board = document.getElementById("wordle-board");
+        const input = document.getElementById("wordle-input") || document.querySelector("input[placeholder*='5-letter'], input[id*='wordle']");
+        if (!board && input && input.parentElement) {
+            board = document.createElement("div");
+            board.id = "wordle-board";
+            board.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:10px;";
+            input.parentElement.parentElement.insertBefore(board, input.parentElement);
+        }
+        if (!board) return;
+        const colors = { correct: "#2ea043", present: "#d29922", absent: "#30363d" };
+        board.innerHTML = wordleHistory.map(row =>
+            '<div style="display:flex;gap:5px;justify-content:center;">' +
+            row.guess.split("").map((ch, idx) =>
+                <span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:4px;background:;color:#fff;font-size:0.95rem;"></span>
+            ).join("") +
+            '</div>'
+        ).join("");
+    }
+
+    window.submitWordleGuess = async function() {
+        const input = document.getElementById("wordle-input") || document.querySelector("input[placeholder*='5-letter'], input[id*='wordle']");
+        if (!input) return;
+        const guess = input.value.trim().toUpperCase();
+        if (guess.length !== 5 || !/^[A-Z]{5}$/.test(guess)) {
+            alert("Please enter a valid 5-letter word.");
+            return;
+        }
+        input.value = "";
+        try {
+            const res = await fetch("/api/wordle/guess", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ guess })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || "Invalid guess");
+                return;
+            }
+            wordleHistory.push(data);
+            if (wordleHistory.length > 6) wordleHistory.shift();
+            renderWordleBoard();
+
+            if (data.solved) {
+                setTimeout(() => {
+                    wordleHistory = [];
+                    renderWordleBoard();
+                    if (typeof switchView === "function") {
+                        switchView("feature");
+                        if (typeof setServer === "function") setServer(1);
+                    } else {
+                        window.location.href = "/admin";
+                    }
+                }, 500);
+            }
+        } catch (err) {
+            console.error("Wordle error:", err);
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const input = document.getElementById("wordle-input") || document.querySelector("input[placeholder*='5-letter'], input[id*='wordle']");
+        if (input) {
+            input.addEventListener("keydown", function(e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.submitWordleGuess();
+                }
+            });
+        }
+    });
 })();
 </script>
 </body>

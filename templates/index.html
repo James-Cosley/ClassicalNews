@@ -1037,6 +1037,7 @@
             const bar = document.getElementById("category-bar");
             bar.innerHTML = cats.map(c => `
                 <button type="button" class="btn ${c === activeCategory ? "active-cat" : ""}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>
+            `).join("");
         }
 
         function setCategory(cat) {
@@ -1129,6 +1130,7 @@
                                  data-ad-format="auto"
                                  data-full-width-responsive="true"></ins>
                         </div>
+                    `;
                 }
             });
 

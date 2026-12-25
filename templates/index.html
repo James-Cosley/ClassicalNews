@@ -962,6 +962,7 @@
                         <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
                             Advertisement<br>(160x600)
                         </div>
+                    `;
                 }
             } else {
                 sidebarAdEl.classList.remove("visible");
@@ -1153,6 +1154,7 @@
                 ${article.subtitle ? `<p style="color: var(--muted); font-size: 1.05rem;">${article.subtitle}</p>` : ''}
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
                 <div style="line-height: 1.65; white-space: pre-line;">${article.body}</div>
+            `;
 
             const comments = article.comments || [];
             document.getElementById("comments-list").innerHTML = comments.length
@@ -1161,6 +1163,7 @@
                         <div class="meta"><strong>${c.author}</strong> &bull; ${c.date}</div>
                         <div>${c.text}</div>
                     </div>
+                `).join("")
                 : `<p class="meta">No comments yet.</p>`;
 
             switchView("article");
@@ -1376,7 +1379,7 @@
                             <span class="play-pill">Open</span>
                         </div>
                     </div>
-                ;
+                `;
             }).join("");
         }
 

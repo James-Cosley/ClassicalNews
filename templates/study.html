@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caiman Study Hall &amp; Flashcards &bull; The Caiman Chronicle</title>
+<style>
+  :root { --bg:#f6f3ea; --card:#fcfaf3; --text:#181715; --muted:#57534d; --border:#cfc8b8; --accent:#7f1d1d; }
+  body.dark { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#f85149; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:3px double var(--border); padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:2rem; text-transform:uppercase; }
+  .sub { font-family:system-ui, sans-serif; font-size:0.76rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+  .bar { background:var(--card); border-bottom:1px solid var(--border); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .btn { font-family:Georgia, serif; font-size:0.82rem; padding:6px 11px; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:2px; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .wrap { max-width:1120px; margin:18px auto 28px; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-top:2px solid var(--text); padding:18px; border-radius:2px; }
+  .meta { font-family:system-ui, sans-serif; font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .flash-box { min-height:130px; border:1px solid var(--border); border-radius:4px; padding:16px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.05rem; font-weight:700; cursor:pointer; margin:10px 0; background:var(--bg); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="sub">The Caiman Chronicle &bull; Escondido, CA</div>
+    <h1>Caiman Study Hall &amp; Academic Desk</h1>
+    <div class="sub">Pomodoro Focus Timer &bull; Weighted GPA Calculator &bull; Classical Flashcards</div>
+  </header>
+  <div class="bar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn" href="/">&larr; Front Page</a>
+      <a class="btn" href="/sports">Sports Desk</a>
+      <a class="btn" href="/clubs">Clubs &amp; Events</a>
+    </div>
+    <button type="button" class="btn" onclick="document.body.classList.toggle('dark')">Newsprint / Dark</button>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="meta">Focus Session</div>
+      <h2 style="margin:4px 0 8px;">Pomodoro Study Timer</h2>
+      <div id="pomo-clock" style="font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0;">25:00</div>
+      <div id="pomo-label" class="meta" style="margin-bottom:12px;">25-Minute Study Block</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn primary" onclick="startPomo()">Start</button>
+        <button type="button" class="btn" onclick="pausePomo()">Pause</button>
+        <button type="button" class="btn" onclick="setPomo(25, '25-Minute Study Block')">25m Study</button>
+        <button type="button" class="btn" onclick="setPomo(5, '5-Minute Break')">5m Break</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">Active Recall</div>
+      <h2 style="margin:4px 0 8px;">Classical &amp; Custom Flashcards</h2>
+      <div id="flash-card" class="flash-box" onclick="flipCard()">Click to flip card</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+        <button type="button" class="btn" onclick="nextCard()">Next Card &raquo;</button>
+        <button type="button" class="btn primary" onclick="addFlashCard()">+ Add Card</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="meta">Semester Estimator</div>
+      <h2 style="margin:4px 0 8px;">Weighted GPA Calculator</h2>
+      <div id="gpa-rows" style="display:flex;flex-direction:column;gap:6px;margin:10px 0;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+        <button type="button" class="btn" onclick="addGpaRow()">+ Add Course</button>
+        <strong id="gpa-out" style="font-size:1.1rem;">GPA: 4.00</strong>
+      </div>
+    </div>
+  </div>
+<script>
+let pomoSec = 1500, pomoInt = null;
+function renderPomo() {
+    const m = String(Math.floor(pomoSec / 60)).padStart(2, "0");
+    const s = String(pomoSec % 60).padStart(2, "0");
+    document.getElementById("pomo-clock").textContent = m + ":" + s;
+}
+function startPomo() {
+    if (pomoInt) return;
+    pomoInt = setInterval(() => {
+        if (pomoSec > 0) { pomoSec--; renderPomo(); }
+        else { clearInterval(pomoInt); pomoInt = null; alert("Session complete!"); }
+    }, 1000);
+}
+function pausePomo() { clearInterval(pomoInt); pomoInt = null; }
+function setPomo(mins, lbl) { pausePomo(); pomoSec = mins * 60; document.getElementById("pomo-label").textContent = lbl; renderPomo(); }
+
+const DECK_KEY = "cahs_study_deck_v1";
+const defaultDeck = [
+    { q: "Ethos, Pathos, Logos", a: "Aristotle's three modes of persuasion: credibility, emotion, and logic." },
+    { q: "Carpe Diem (Latin)", a: "Seize the day ? make the most of present time." },
+    { q: "Socratic Method", a: "Cooperative argumentative dialogue using probing questions to stimulate critical thinking." }
+];
+let deck = JSON.parse(localStorage.getItem(DECK_KEY) || "null") || defaultDeck;
+let cardIdx = 0, flipped = false;
+function renderCard() {
+    const c = deck[cardIdx % deck.length];
+    document.getElementById("flash-card").textContent = (flipped ? "ANSWER: " + c.a : "TERM: " + c.q) + "  (Click to flip)";
+}
+function flipCard() { flipped = !flipped; renderCard(); }
+function nextCard() { cardIdx = (cardIdx + 1) % deck.length; flipped = false; renderCard(); }
+function addFlashCard() {
+    const q = prompt("Front (Term / Question):"); if (!q) return;
+    const a = prompt("Back (Definition / Answer):"); if (!a) return;
+    deck.unshift({ q: q.trim(), a: a.trim() });
+    localStorage.setItem(DECK_KEY, JSON.stringify(deck));
+    cardIdx = 0; flipped = false; renderCard();
+}
+renderCard();
+
+function addGpaRow() {
+    const box = document.getElementById("gpa-rows");
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:6px;";
+    row.innerHTML = '<input placeholder="Course" style="flex:1;padding:5px;border:1px solid var(--border);background:var(--card);color:inherit;">' +
+        '<select onchange="calcGpa()" style="padding:5px;border:1px solid var(--border);background:var(--card);color:inherit;">' +
+        '<option value="4">A (4.0)</option><option value="3">B (3.0)</option><option value="2">C (2.0)</option><option value="1">D (1.0)</option></select>' +
+        '<select onchange="calcGpa()" style="padding:5px;border:1px solid var(--border);background:var(--card);color:inherit;">' +
+        '<option value="0">Regular</option><option value="1">Honors / AP (+1.0)</option></select>';
+    box.appendChild(row);
+    calcGpa();
+}
+function calcGpa() {
+    const rows = document.querySelectorAll("#gpa-rows > div");
+    if (!rows.length) return;
+    let sum = 0;
+    rows.forEach(r => {
+        const sels = r.querySelectorAll("select");
+        sum += Number(sels[0].value) + Number(sels[1].value);
+    });
+    document.getElementById("gpa-out").textContent = "Weighted GPA: " + (sum / rows.length).toFixed(2);
+}
+for (let i = 0; i < 4; i++) addGpaRow();
+</script>
+</body>
+</html>

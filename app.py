@@ -1302,5 +1302,9 @@ def ad_frame(slot):
         "</body></html>"
     )
 
+@app.route("/study")
+def study_hub():
+    return render_template("study.html")
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

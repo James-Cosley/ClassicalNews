@@ -1521,9 +1521,9 @@
         const colors = { correct: "#2ea043", present: "#d29922", absent: "#30363d" };
         grid.innerHTML = wordleHistory.map(row =>
             '<div style="display:flex;gap:5px;justify-content:center;margin-bottom:5px;">' +
-            row.guess.split("").map((ch, idx) =>
-                <span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:4px;background:;color:#fff;font-size:0.95rem;"></span>
-            ).join("") +
+            row.guess.split("").map(function(ch, idx) {
+                return '<span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:4px;background:' + colors[row.result[idx]] + ';color:#fff;font-size:0.95rem;">' + ch + '</span>';
+            }).join("") +
             '</div>'
         ).join("");
     }

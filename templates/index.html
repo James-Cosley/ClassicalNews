@@ -2249,7 +2249,7 @@
         if (t) t.textContent = sp.tagline || "";
         if (l) {
             l.textContent = sp.cta || "Learn More ->";
-            if (sp.url && sp.url.startsWith("http")) {
+            if (sp.url && (sp.url.startsWith("http") || sp.url.startsWith("/"))) {
                 l.href = sp.url;
                 l.target = "_blank";
                 l.rel = "noopener noreferrer";

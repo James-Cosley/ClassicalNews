@@ -357,3 +357,15 @@ window.cycleNextServer = function() {
     const next = (typeof activeServer === "number" && activeServer >= 1 && activeServer < 4) ? activeServer + 1 : 1;
     if (typeof setServer === "function") setServer(next);
 };
+
+
+setInterval(function() {
+    if (document.visibilityState !== "visible") return;
+    document.querySelectorAll("iframe[src*='/ad-frame/']").forEach(function(ifr) {
+        const rect = ifr.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight) {
+            const base = ifr.getAttribute("src").split("?")[0];
+            ifr.src = base + "?r=" + Date.now();
+        }
+    });
+}, 60000);

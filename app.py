@@ -1363,5 +1363,45 @@ def api_sponsor():
                 conn.close()
     return jsonify({"ok": True, "sponsor": sponsor})
 
+
+@app.route("/advertise")
+def advertise_page():
+    return render_template("advertise.html")
+
+@app.route("/api/sponsor-inquiry", methods=["GET", "POST"])
+def api_sponsor_inquiry():
+    conn = get_db()
+    leads = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'sponsor_leads'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    leads = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    leads.insert(0, {
+                        "biz": str(data.get("biz", "")).strip(),
+                        "contact": str(data.get("contact", "")).strip(),
+                        "tier": str(data.get("tier", "")).strip(),
+                        "msg": str(data.get("msg", "")).strip(),
+                        "date": datetime.now().strftime("%b %d, %I:%M %p")
+                    })
+                    leads = leads[:50]
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('sponsor_leads', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(leads, ensure_ascii=False),)
+                    )
+                    return jsonify({"ok": True})
+        finally:
+            conn.close()
+    if request.method == "GET":
+        if str(request.args.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        return jsonify({"leads": leads})
+    return jsonify({"ok": True})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

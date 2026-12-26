@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advertise &amp; Sponsor &bull; The Caiman Chronicle</title>
+<style>
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:#f6f3ea; color:#181715; }
+  header { background:#fcfaf3; border-bottom:3px double #cfc8b8; padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:2rem; text-transform:uppercase; }
+  .sub { font-family:system-ui, sans-serif; font-size:0.76rem; letter-spacing:0.08em; text-transform:uppercase; color:#57534d; margin-top:4px; }
+  .bar { background:#fcfaf3; border-bottom:1px solid #cfc8b8; padding:8px 16px; display:flex; justify-content:space-between; align-items:center; }
+  .btn { font-family:Georgia, serif; font-size:0.84rem; padding:6px 12px; border:1px solid #cfc8b8; background:#fff; color:#181715; border-radius:2px; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:#7f1d1d; color:#fff; border-color:#7f1d1d; }
+  .wrap { max-width:980px; margin:20px auto 32px; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:18px; }
+  .card { background:#fcfaf3; border:1px solid #cfc8b8; border-top:2px solid #181715; padding:18px; border-radius:2px; }
+  .meta { font-family:system-ui, sans-serif; font-size:0.74rem; color:#57534d; text-transform:uppercase; letter-spacing:0.06em; }
+  .price { font-size:1.7rem; font-weight:800; color:#7f1d1d; margin:6px 0; }
+  input, select, textarea { width:100%; box-sizing:border-box; padding:8px; margin:6px 0 10px; border:1px solid #cfc8b8; background:#fff; font-family:inherit; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="sub">The Caiman Chronicle &bull; Escondido &amp; Ramona, CA</div>
+    <h1>Local Sponsorships &amp; Media Kit</h1>
+    <div class="sub">Reach Classical Academy High School Students, Parents &amp; Faculty</div>
+  </header>
+  <div class="bar">
+    <a class="btn" href="/">&larr; Back to Front Page</a>
+    <button type="button" class="btn" onclick="viewLeads()">View Sponsor Leads (PIN)</button>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="meta">Tier 1 &bull; Athletics &amp; Clubs</div>
+      <h2 style="margin:4px 0;">Section Sponsor</h2>
+      <div class="price">$25 <span class="meta">/ month</span></div>
+      <p style="font-size:0.9rem;line-height:1.5;">Featured sponsor callout on our <strong>Sports Desk (/sports)</strong> or <strong>Clubs &amp; Events (/clubs)</strong> hub with a direct link to your website or offer.</p>
+    </div>
+    <div class="card" style="border-top:3px solid #7f1d1d;">
+      <div class="meta">Tier 2 &bull; Most Popular</div>
+      <h2 style="margin:4px 0;">Front-Page Community Sponsor</h2>
+      <div class="price">$40 <span class="meta">/ month</span></div>
+      <p style="font-size:0.9rem;line-height:1.5;">Prime placement in the <strong>Community Sponsor</strong> box on the main newspaper front page seen by every daily reader.</p>
+    </div>
+    <div class="card">
+      <div class="meta">Tier 3 &bull; Maximum Reach</div>
+      <h2 style="margin:4px 0;">Full-Edition Partner</h2>
+      <div class="price">$60 <span class="meta">/ month</span></div>
+      <p style="font-size:0.9rem;line-height:1.5;">Front-page placement plus mentions in our <strong>Morning Briefing</strong> digest and <strong>Study Hall (/study)</strong> resource desk.</p>
+    </div>
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="meta">Reserve Your Spot</div>
+      <h2 style="margin:4px 0 8px;">Sponsor Inquiry Form</h2>
+      <form id="lead-form">
+        <input id="l-biz" required placeholder="Business or Organization Name (e.g., Escondido SAT Prep)">
+        <input id="l-contact" required placeholder="Contact Name &amp; Email or Phone">
+        <select id="l-tier">
+          <option value="Front-Page Community Sponsor ($40/mo)">Front-Page Community Sponsor ($40/mo)</option>
+          <option value="Section Sponsor ($25/mo)">Section Sponsor ($25/mo)</option>
+          <option value="Full-Edition Partner ($60/mo)">Full-Edition Partner ($60/mo)</option>
+        </select>
+        <textarea id="l-msg" rows="3" placeholder="Short tagline or promotion you would like featured..."></textarea>
+        <button type="submit" class="btn primary">Submit Sponsorship Request</button>
+      </form>
+    </div>
+  </div>
+<script>
+document.getElementById("lead-form").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const res = await fetch("/api/sponsor-inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            biz: document.getElementById("l-biz").value,
+            contact: document.getElementById("l-contact").value,
+            tier: document.getElementById("l-tier").value,
+            msg: document.getElementById("l-msg").value
+        })
+    });
+    if (res.ok) {
+        alert("Thank you! Our editorial business desk received your sponsorship inquiry.");
+        e.target.reset();
+    }
+});
+async function viewLeads() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const res = await fetch("/api/sponsor-inquiry?pin=" + encodeURIComponent(pin.trim()));
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+    const list = d.leads || [];
+    if (!list.length) { alert("No sponsor inquiries yet."); return; }
+    alert(list.map(x => x.date + " | " + x.biz + " (" + x.tier + ") - " + x.contact + ": " + x.msg).join("
+
+"));
+}
+</script>
+</body>
+</html>

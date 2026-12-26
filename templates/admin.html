@@ -1008,8 +1008,8 @@
                     adContainerEl.innerHTML = `
                         <iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;"
                             srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
-                            <script>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<\/script>
-                            <script data-cfasync='false' src='https://bauval.org'><\/script>
+                            <script>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<\/script>
+                            <script data-cfasync='false' src='https://bauval.org/22/35e83166af7930846b27ba1232f8b8e0'><\/script>
                             
 <script>
 (function() {
@@ -1026,7 +1026,7 @@
         ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:0;overflow:hidden;display:block;margin:6px auto;";
         ifr.srcdoc = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;'>" +
             "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
-            "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt>" +
+            "<scr" + "ipt data-cfasync='false' src='https://bauval.org/22/" + key + "'><" + "/scr" + "ipt>" +
             "
 <script>
 (function() {
@@ -1037,7 +1037,7 @@
         ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:0;overflow:hidden;display:block;margin:0 auto;";
         ifr.srcdoc = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;background:transparent;'>" +
             "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
-            "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt>" +
+            "<scr" + "ipt data-cfasync='false' src='https://bauval.org/22/" + key + "'><" + "/scr" + "ipt>" +
             "
 <script>
 (function() {
@@ -1098,22 +1098,29 @@
         const leftRail = document.createElement("div");
         leftRail.id = "admin-left-rail";
         leftRail.className = "admin-side-rail";
-        leftRail.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 160, 600));
+        leftRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+        leftRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
 
         const rightRail = document.createElement("div");
         rightRail.id = "admin-right-rail";
         rightRail.className = "admin-side-rail";
-        rightRail.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 160, 600));
+        rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+        rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
 
         playerPanel.parentElement.insertBefore(wrap, playerPanel);
         wrap.appendChild(leftRail);
         wrap.appendChild(playerPanel);
         wrap.appendChild(rightRail);
 
-        // Under-player 728x90 banner right beneath the player stage
+        // Under-player 728x90 banner + dual 300x250 boxes right beneath the player stage
         const underBar = document.createElement("div");
-        underBar.style.cssText = "width:100%;display:flex;justify-content:center;margin:10px auto;";
+        underBar.style.cssText = "width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px auto;";
         underBar.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+        const boxRow = document.createElement("div");
+        boxRow.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;";
+        boxRow.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+        boxRow.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+        underBar.appendChild(boxRow);
         wrap.insertAdjacentElement("afterend", underBar);
     }
 
@@ -1122,10 +1129,10 @@
         const lobby = document.getElementById("games-lobby");
         if (!lobby) return;
         const cards = Array.from(lobby.querySelectorAll(".game-card"));
-        if (cards.length < 24) return;
+        if (cards.length < 12) return;
         lobby.querySelectorAll(".in-grid-ad-row").forEach(el => el.remove());
         cards.forEach(function(card, idx) {
-            if ((idx + 1) % 24 === 0 && idx < cards.length - 1) {
+            if ((idx + 1) % 12 === 0 && idx < cards.length - 1) {
                 const row = document.createElement("div");
                 row.className = "in-grid-ad-row";
                 row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));

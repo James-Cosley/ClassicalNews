@@ -574,7 +574,7 @@
                 <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
             </div>
             <div class="toolbar-group">
-                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button><button type="button" class="btn" onclick="adjustFontSize(-1)" title="Decrease text size">A-</button><button type="button" class="btn" onclick="adjustFontSize(1)" title="Increase text size">A+</button><button type="button" class="btn" onclick="promptAlertBanner()">Alert Banner (PIN)</button><button type="button" class="btn" onclick="seedStarterEdition()">Seed Edition (PIN)</button>
+                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button><button type="button" class="btn primary" onclick="switchView('puzzles')">Puzzles &amp; Diversions</button><button type="button" class="btn" onclick="adjustFontSize(-1)" title="Decrease text size">A-</button><button type="button" class="btn" onclick="adjustFontSize(1)" title="Increase text size">A+</button><button type="button" class="btn" onclick="promptAlertBanner()">Alert Banner (PIN)</button><button type="button" class="btn" onclick="seedStarterEdition()">Seed Edition (PIN)</button>
                 <button type="button" class="btn" onclick="window.print()">Print Edition</button>
                 <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
             </div>
@@ -725,7 +725,48 @@
         </div>
     </div>
 
-        <!-- VIEW 4: About, Privacy Policy & Contact -->
+        
+    <!-- VIEW 5: Caiman Puzzles & Diversions Suite -->
+    <div id="view-puzzles" class="view">
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to Front Page</button>
+            </div>
+            <strong>The Caiman Diversions Desk &bull; Daily Puzzles</strong>
+        </div>
+        <div class="container" style="max-width: 1040px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+            <div class="card">
+                <div class="meta" style="text-transform:uppercase;letter-spacing:0.08em;">Daily Word Grouping</div>
+                <h2 style="margin: 4px 0 8px;">Caiman Connections</h2>
+                <p class="meta" style="margin-bottom: 12px;">Create four groups of four related terms.</p>
+                <div id="conn-solved" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+                <div id="conn-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <span class="meta" id="conn-mistakes">Mistakes remaining: &bull; &bull; &bull; &bull;</span>
+                    <span class="meta" id="conn-msg" style="font-weight:700;"></span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn" onclick="shuffleConn()">Shuffle</button>
+                    <button type="button" class="btn" onclick="deselectConn()">Deselect All</button>
+                    <button type="button" class="btn primary" onclick="submitConn()">Submit Group</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="meta" style="text-transform:uppercase;letter-spacing:0.08em;">Daily Grid</div>
+                <h2 style="margin: 4px 0 8px;">The Caiman 5&times;5 Mini</h2>
+                <p class="meta" style="margin-bottom: 12px;">Fill in the 5&times;5 classical &amp; campus crossword.</p>
+                <div id="cw-grid" style="display:grid;grid-template-columns:repeat(5,44px);gap:4px;justify-content:center;margin-bottom:14px;"></div>
+                <div id="cw-clues" style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;"></div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button type="button" class="btn primary" onclick="checkCrossword()">Check Puzzle</button>
+                    <button type="button" class="btn" onclick="revealCrossword()">Reveal</button>
+                    <span class="meta" id="cw-status" style="font-weight:700;"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 4: About, Privacy Policy & Contact -->
     <div id="view-policy" class="view">
         <div class="toolbar">
             <div class="toolbar-group">
@@ -2031,6 +2072,100 @@
             if (typeof renderCategories === "function") renderCategories();
             if (typeof renderFeed === "function") renderFeed();
         }
+    };
+})();
+</script>
+
+<script>
+(function() {
+    const connGroups = [
+        { title: "GREEK PHILOSOPHERS", color: "#2ea043", words: ["SOCRATES", "PLATO", "ARISTOTLE", "EPICURUS"] },
+        { title: "ROMAN EMPERORS", color: "#1f6feb", words: ["AUGUSTUS", "TRAJAN", "HADRIAN", "AURELIUS"] },
+        { title: "NEWSPAPER SECTIONS", color: "#8957e5", words: ["OPINION", "ATHLETICS", "EDITORIAL", "ALMANAC"] },
+        { title: "CLASSICAL VIRTUES", color: "#d29922", words: ["PRUDENCE", "JUSTICE", "FORTITUDE", "TEMPERANCE"] }
+    ];
+    let remainingWords = connGroups.flatMap(g => g.words).sort(() => Math.random() - 0.5);
+    let selectedWords = new Set();
+    let solvedGroups = [];
+    let mistakesLeft = 4;
+
+    function renderConnections() {
+        const solvedEl = document.getElementById("conn-solved");
+        const gridEl = document.getElementById("conn-grid");
+        const mistEl = document.getElementById("conn-mistakes");
+        if (!solvedEl || !gridEl) return;
+        solvedEl.innerHTML = solvedGroups.map(g =>
+            '<div style="background:' + g.color + ';color:#fff;padding:8px 10px;border-radius:3px;text-align:center;">' +
+            '<div style="font-weight:800;font-size:0.78rem;">' + g.title + '</div>' +
+            '<div style="font-size:0.76rem;">' + g.words.join(", ") + '</div></div>'
+        ).join("");
+        gridEl.innerHTML = remainingWords.map(w => {
+            const sel = selectedWords.has(w);
+            return '<button type="button" class="btn" onclick="toggleConnWord('' + w + '')" style="padding:12px 4px;font-size:0.72rem;font-weight:700;' +
+                (sel ? 'background:var(--text);color:var(--bg);border-color:var(--text);' : '') + '">' + w + '</button>';
+        }).join("");
+        if (mistEl) mistEl.innerHTML = "Mistakes remaining: " + Array(Math.max(0, mistakesLeft)).fill("&bull;").join(" ");
+    }
+
+    window.toggleConnWord = function(w) {
+        if (selectedWords.has(w)) selectedWords.delete(w);
+        else if (selectedWords.size < 4) selectedWords.add(w);
+        renderConnections();
+    };
+    window.shuffleConn = function() { remainingWords.sort(() => Math.random() - 0.5); renderConnections(); };
+    window.deselectConn = function() { selectedWords.clear(); renderConnections(); };
+    window.submitConn = function() {
+        const msgEl = document.getElementById("conn-msg");
+        if (selectedWords.size !== 4) { if (msgEl) msgEl.textContent = "Select 4 words first."; return; }
+        const pick = Array.from(selectedWords);
+        const match = connGroups.find(g => g.words.every(w => pick.includes(w)));
+        if (match) {
+            solvedGroups.push(match);
+            remainingWords = remainingWords.filter(w => !match.words.includes(w));
+            selectedWords.clear();
+            if (msgEl) msgEl.textContent = solvedGroups.length === 4 ? "Solved! Brilliant work." : "Correct group!";
+        } else {
+            mistakesLeft -= 1;
+            const oneAway = connGroups.some(g => g.words.filter(w => pick.includes(w)).length === 3);
+            if (msgEl) msgEl.textContent = mistakesLeft <= 0 ? "Out of tries!" : (oneAway ? "One away..." : "Not a match.");
+            if (mistakesLeft <= 0) { solvedGroups = [...connGroups]; remainingWords = []; selectedWords.clear(); }
+        }
+        renderConnections();
+    };
+    renderConnections();
+
+    const cwSol = [["P","R","E","S","S"],["R","O","M","A","N"],["O","V","I","D","S"],["S","E","T","U","P"],["E","R","S","T","S"]];
+    const cluesEl = document.getElementById("cw-clues");
+    if (cluesEl) {
+        cluesEl.innerHTML = "<strong>ACROSS:</strong> 1. Newsroom printing &bull; 6. Citizen of Rome &bull; 7. Poet of Metamorphoses (pl.) &bull; 8. Layout &bull; 9. Formerly (archaic pl.)<br>" +
+            "<strong>DOWN:</strong> 1. Non-verse writing &bull; 2. Traveler &bull; 3. Radiates &bull; 4. Serious &amp; mature &bull; 5. Quick photos";
+    }
+    const cwGrid = document.getElementById("cw-grid");
+    if (cwGrid) {
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+                const inp = document.createElement("input");
+                inp.type = "text"; inp.maxLength = 1; inp.dataset.r = String(r); inp.dataset.c = String(c);
+                inp.style.cssText = "width:44px;height:44px;text-align:center;font-size:1.15rem;font-weight:800;text-transform:uppercase;border:1px solid var(--border);background:var(--card);color:inherit;";
+                inp.addEventListener("input", function() {
+                    this.value = this.value.toUpperCase().replace(/[^A-Z]/g, "");
+                    if (this.value && c < 4) { const n = cwGrid.querySelector('input[data-r="' + r + '"][data-c="' + (c + 1) + '"]'); if (n) n.focus(); }
+                });
+                cwGrid.appendChild(inp);
+            }
+        }
+    }
+    window.checkCrossword = function() {
+        let ok = true;
+        document.querySelectorAll("#cw-grid input").forEach(inp => {
+            const match = inp.value === cwSol[Number(inp.dataset.r)][Number(inp.dataset.c)];
+            if (match) inp.style.borderColor = "#2ea043"; else { ok = false; if (inp.value) inp.style.borderColor = "#d29922"; }
+        });
+        const st = document.getElementById("cw-status"); if (st) st.textContent = ok ? "100% Solved!" : "Keep going!";
+    };
+    window.revealCrossword = function() {
+        document.querySelectorAll("#cw-grid input").forEach(inp => { inp.value = cwSol[Number(inp.dataset.r)][Number(inp.dataset.c)]; inp.style.borderColor = "#2ea043"; });
+        const st = document.getElementById("cw-status"); if (st) st.textContent = "Solution revealed.";
     };
 })();
 </script>

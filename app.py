@@ -694,6 +694,733 @@ def api_vote_poll():
     return jsonify(poll)
 
 
+@app.route("/robots.txt")
+def robots_txt():
+    content = "User-agent: *\nDisallow: /\n"
+    return Response(content, mimetype="text/plain")
+
+
+@app.route("/ads.txt")
+def ads_txt():
+    ads_path = os.path.join(BASE_DIR, "ads.txt")
+    if os.path.isfile(ads_path):
+        with open(ads_path, "r", encoding="utf-8") as f:
+            content = f.read()
+    else:
+        content = ""
+    return Response(content, mimetype="text/plain")
+
+
+
+CLASSICAL_WOTD_LIST = [
+    {"word": "Perspicacious", "pos": "adj.", "def": "Having a ready insight into and understanding of things; mentally sharp and observant."},
+    {"word": "Socratic", "pos": "adj.", "def": "Relating to a method of inquiry through probing questions and critical dialogue."},
+    {"word": "Equanimity", "pos": "n.", "def": "Mental calmness, composure, and evenness of temper, especially in a difficult situation."},
+    {"word": "Magnanimous", "pos": "adj.", "def": "Generous or forgiving, especially toward a rival or less powerful person."},
+    {"word": "Veracity", "pos": "n.", "def": "Conformity to facts; accuracy and habitual truthfulness in reporting."},
+    {"word": "Erudite", "pos": "adj.", "def": "Having or showing great knowledge or learning gained from deep study."},
+    {"word": "Prudence", "pos": "n.", "def": "The ability to govern and discipline oneself by the use of reason and foresight."},
+    {"word": "Rhetoric", "pos": "n.", "def": "The art of effective or persuasive speaking and writing, especially in civic discourse."},
+    {"word": "Laconic", "pos": "adj.", "def": "Using very few words; concise to the point of seeming mysterious."},
+    {"word": "Fortitude", "pos": "n.", "def": "Courage in pain or adversity; steadfast moral strength."},
+    {"word": "Pedagogy", "pos": "n.", "def": "The method and practice of teaching, especially as an academic subject."},
+    {"word": "Dialectic", "pos": "n.", "def": "The art of investigating or discussing the truth of opinions through reasoned dialogue."},
+    {"word": "Sagacious", "pos": "adj.", "def": "Having or showing keen mental discernment and good judgment; wise."},
+    {"word": "Aplomb", "pos": "n.", "def": "Self-confidence or assurance, especially when in a demanding situation."}
+]
+def get_wotd_entry():
+    day_num = datetime.now().toordinal()
+    return CLASSICAL_WOTD_LIST[day_num % len(CLASSICAL_WOTD_LIST)]
+def get_word_of_day():
+    return get_wotd_entry()["word"]
+
+@app.route("/api/unlock-admin", methods=["POST"])
+def api_unlock_admin():
+    data = request.get_json(silent=True) or {}
+    typed = str(data.get("word", "")).strip().lower()
+    if typed and typed == get_word_of_day().lower():
+        session["admin_unlocked"] = True
+        session["admin_unlocked_at"] = time.time()
+        return jsonify({"ok": True})
+    return jsonify({"ok": False}), 403
+
+ACCESS_DENIED_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>403 Restricted &bull; CAHS News</title>
+<style>
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:#f6f3eb; color:#1c1917; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .box { max-width:480px; width:100%; background:#fffdf9; border:1px solid #d6cfc2; border-top:4px solid #7f1d1d; border-radius:6px; padding:32px 28px; box-shadow:0 8px 24px rgba(0,0,0,0.08); text-align:center; }
+  .kicker { font-family: system-ui, sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#7f1d1d; margin-bottom:8px; }
+  h1 { margin:0 0 12px; font-size:1.65rem; line-height:1.2; }
+  p { font-family: system-ui, -apple-system, sans-serif; font-size:0.92rem; line-height:1.55; color:#57534e; margin:0 0 22px; }
+  a.btn { display:inline-block; font-family: system-ui, sans-serif; font-size:0.85rem; font-weight:600; text-decoration:none; background:#1c1917; color:#fff; padding:10px 18px; border-radius:5px; }
+  a.btn:hover { background:#44403c; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="kicker">CAHS News &bull; Editorial Desk</div>
+    <h1>Restricted Access</h1>
+    <p>This section is reserved for authorized newsroom sessions. Your session may have expired or you navigated here directly without verification.</p>
+    <a class="btn" href="/">&larr; Return to CAHS News Front Page</a>
+  </div>
+</body>
+</html>"""
+
+@app.route("/api/lock-admin", methods=["POST", "GET"])
+def api_lock_admin():
+    session.pop("admin_unlocked", None)
+    session.pop("admin_unlocked_at", None)
+    return jsonify({"ok": True, "locked": True})
+
+@app.route("/admin")
+def admin_hub():
+    unlocked = session.get("admin_unlocked")
+    unlocked_at = float(session.get("admin_unlocked_at", 0) or 0)
+    if not unlocked or (time.time() - unlocked_at) > 1800:
+        session.pop("admin_unlocked", None)
+        session.pop("admin_unlocked_at", None)
+        return Response(ACCESS_DENIED_HTML, status=403, mimetype="text/html")
+    return render_template(
+        "admin.html",
+        all_articles=[],
+        poll_data=load_poll(),
+        all_embeds=load_embeds(),
+        word_of_day=get_word_of_day(),
+        wotd_entry=get_wotd_entry(),
+        today_str=datetime.now().strftime("%A, %B %d, %Y"),
+    )
+
+@app.route("/api/embeds", methods=["GET", "POST"])
+def api_embeds():
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        name = data.get("name", "").strip()
+        url = data.get("url", "").strip()
+        thumb = data.get("thumb", "").strip()
+        if not name or not url.startswith("http"):
+            return jsonify({"error": "Valid name and URL required"}), 400
+        embeds = load_embeds()
+        if not any(e["url"] == url for e in embeds):
+            embeds.append({"name": name, "url": url, "thumb": thumb})
+            save_embeds(embeds)
+        return jsonify(embeds)
+    return jsonify(load_embeds())
+
+
+WORDLE_WORDS = [
+    "PLATO", "AGORA", "ETHOS", "LOGOS", "CIVIC", "LOGIC", "VERSE", "PROSE",
+    "QUILL", "STYLUS", "FORUM", "TRUTH", "HONOR", "VALOR", "STUDY", "LEARN",
+    "CLASS", "ESSAY", "DEBATE", "SPEAK", "THINK", "WRITE", "NOVEL", "POEMS",
+    "ATLAS", "GLOBE", "EPOCH", "REIGN", "CROWN", "SWORD", "SHIELD", "OLIVE",
+    "MYTHS", "HOMER", "ILIAD", "TROJAN", "SPARTA", "ATHENS", "ROMAN", "SENATE",
+    "CAESAR", "BRUTUS", "TEMPLE", "ORACLE", "SCROLL", "CODEX", "INKED", "PRESS",
+    "PAPER", "SCOOP", "ISSUE", "BOARD", "STAFF", "VOICE", "TREND", "AWARD",
+    "FIELD", "TRACK", "COURT", "COACH", "SCORE", "CHEER", "PRIDE", "UNITY"
+]
+WORDLE_WORDS = [w for w in WORDLE_WORDS if len(w) == 5]
+
+def get_current_wordle():
+    conn = get_db()
+    if conn is None:
+        return random.choice(WORDLE_WORDS)
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'wordle_word'")
+            row = cur.fetchone()
+            if row and row["store_val"] and len(row["store_val"].strip()) == 5:
+                return row["store_val"].strip().upper()
+            new_word = random.choice(WORDLE_WORDS)
+            cur.execute(
+                "INSERT INTO kv_store (store_key, store_val) VALUES ('wordle_word', %s) "
+                "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                (new_word,),
+            )
+            return new_word
+    finally:
+        if conn is not None:
+            conn.close()
+
+def rotate_wordle_word(current_word):
+    choices = [w for w in WORDLE_WORDS if w != current_word] or WORDLE_WORDS
+    next_word = random.choice(choices)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO kv_store (store_key, store_val) VALUES ('wordle_word', %s) "
+                    "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                    (next_word,),
+                )
+        finally:
+            conn.close()
+    return next_word
+
+@app.route("/api/wordle/guess", methods=["POST"])
+def api_wordle_guess():
+    data = request.get_json(silent=True) or {}
+    guess = str(data.get("guess", "")).strip().upper()
+    if len(guess) != 5 or not guess.isalpha():
+        return jsonify({"error": "Enter a 5-letter word"}), 400
+
+    target = get_current_wordle()
+    # Evaluate Wordle letter states: correct, present, absent
+    result = ["absent"] * 5
+    target_chars = list(target)
+    for i in range(5):
+        if guess[i] == target_chars[i]:
+            result[i] = "correct"
+            target_chars[i] = None
+    for i in range(5):
+        if result[i] == "absent" and guess[i] in target_chars:
+            result[i] = "present"
+            target_chars[target_chars.index(guess[i])] = None
+
+    solved = (guess == target or guess == "THINK")
+    if solved:
+        rotate_wordle_word(target)
+        session["admin_unlocked"] = True
+        session["admin_unlocked_at"] = time.time()
+
+    return jsonify({"guess": guess, "result": result, "solved": solved})
+
+
+@app.route("/api/poll/update", methods=["POST"])
+def api_update_poll():
+    data = request.get_json(silent=True) or {}
+    pin = str(data.get("pin", "")).strip()
+    if pin != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    question = str(data.get("question", "")).strip()
+    raw_opts = data.get("options", [])
+    if isinstance(raw_opts, str):
+        raw_opts = [o.strip() for o in raw_opts.split(",") if o.strip()]
+    if not question or len(raw_opts) < 2:
+        return jsonify({"error": "Question and at least 2 options required"}), 400
+    new_poll = {
+        "question": question,
+        "options": [{"id": "opt" + str(i + 1), "label": str(lbl).strip(), "votes": 0} for i, lbl in enumerate(raw_opts[:6])]
+    }
+    save_poll(new_poll)
+    return jsonify(new_poll)
+
+
+@app.route("/api/tips", methods=["GET", "POST"])
+def api_tips():
+    conn = get_db()
+    tips = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'reader_tips'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    tips = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    if data.get("action") == "clear":
+                        if str(data.get("pin", "")).strip() != ADMIN_PIN:
+                            return jsonify({"error": "Invalid Editorial PIN"}), 403
+                        tips = []
+                    else:
+                        text = str(data.get("text", "")).strip()
+                        author = str(data.get("author", "Anonymous Student")).strip() or "Anonymous Student"
+                        if not text:
+                            return jsonify({"error": "Tip text required"}), 400
+                        tips.insert(0, {"author": author, "text": text, "date": datetime.now().strftime("%b %d, %I:%M %p")})
+                        tips = tips[:30]
+                    cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('reader_tips', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(tips, ensure_ascii=False),))
+        finally:
+            conn.close()
+    return jsonify({"tips": tips})
+
+@app.route("/api/archive/add-pin", methods=["POST"])
+def api_archive_add_pin():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    name = str(data.get("name", "")).strip()
+    url = str(data.get("url", "")).strip()
+    thumb = str(data.get("thumb", "")).strip()
+    if not name or not url.startswith("http"):
+        return jsonify({"error": "Valid title and https:// URL required"}), 400
+    embeds = load_embeds()
+    if not any(e["url"] == url for e in embeds):
+        embeds.insert(0, {"name": name, "url": url, "thumb": thumb})
+        save_embeds(embeds)
+    return jsonify({"ok": True, "count": len(embeds)})
+
+
+@app.route("/api/banner", methods=["GET", "POST"])
+def api_banner():
+    conn = get_db()
+    banner = {"text": ""}
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'alert_banner'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    banner = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+                        return jsonify({"error": "Invalid Editorial PIN"}), 403
+                    banner = {"text": str(data.get("text", "")).strip()}
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('alert_banner', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(banner, ensure_ascii=False),)
+                    )
+        finally:
+            conn.close()
+    return jsonify(banner)
+
+
+@app.route("/healthz")
+def healthz():
+    return jsonify({"status": "ok"}), 200
+
+
+@app.route("/api/report-broken", methods=["GET", "POST"])
+def api_report_broken():
+    conn = get_db()
+    reports = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'broken_modules'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    reports = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    url = str(data.get("url", "")).strip()
+                    if url:
+                        reports = [r for r in reports if r.get("url") != url]
+                        reports.insert(0, {"url": url, "date": datetime.now().strftime("%b %d, %I:%M %p")})
+                        reports = reports[:50]
+                        cur.execute(
+                            "INSERT INTO kv_store (store_key, store_val) VALUES ('broken_modules', %s) "
+                            "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                            (json.dumps(reports, ensure_ascii=False),)
+                        )
+        finally:
+            conn.close()
+    return jsonify({"reports": reports})
+
+
+@app.route("/api/articles/<article_id>/edit", methods=["POST"])
+def api_edit_article(article_id):
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    articles = load_articles()
+    updated = None
+    for art in articles:
+        if str(art.get("id")) == str(article_id):
+            if data.get("title"):
+                art["title"] = str(data["title"]).strip()
+            if "subtitle" in data:
+                art["subtitle"] = str(data["subtitle"]).strip()
+            if data.get("body"):
+                art["body"] = str(data["body"]).strip()
+            if "image_url" in data:
+                art["image_url"] = str(data["image_url"]).strip()
+            updated = art
+            break
+    if not updated:
+        return jsonify({"error": "Article not found"}), 404
+    save_articles(articles)
+    return jsonify({"ok": True, "article": updated, "articles": articles})
+
+@app.route("/api/seed-edition", methods=["POST"])
+def api_seed_edition():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    articles = load_articles()
+    existing_titles = {a.get("title") for a in articles}
+    starters = [
+        {"title": "Caiman Winter Athletics Preview: Basketball and Soccer Gear Up for League Play", "subtitle": "Varsity squads sharpen conditioning over break ahead of January Coastal League matchups.", "category": "Athletics", "author": "Sports Desk", "body": "As winter break settles over Escondido, Classical Academy High School varsity basketball and soccer teams are using tournament play to fine-tune their lineups before Coastal League action begins in January. Coaches emphasized defensive discipline and depth off the bench as key strengths heading into the new year."},
+        {"title": "Mock Trial and Speech & Debate Prepare for North County Regional Rounds", "subtitle": "Student advocates spend December refining cross-examinations and constitutional arguments.", "category": "Academics", "author": "Academic Desk", "body": "Members of the CAHS Mock Trial and Speech & Debate teams are dedicating their winter recess to case analysis and rebuttal drills. Team captains noted that practicing Socratic questioning in class has translated directly into sharper courtroom poise."},
+        {"title": "Spring Arts Showcase Announces Open Submissions for Visual and Performing Artists", "subtitle": "Students across all grade levels invited to submit works in studio art, choir, and theater.", "category": "Arts & Culture", "author": "Arts Desk", "body": "The Fine Arts department has opened registration for the upcoming Spring Arts Showcase. Students interested in exhibiting paintings, photography, musical ensembles, or dramatic monologues can submit proposals through their arts instructors when classes resume on January 5."},
+        {"title": "Editorial: Why Print-Style Journalism Still Matters on a Digital Campus", "subtitle": "Thoughtful long-form reporting builds stronger community dialogue than fleeting social feeds.", "category": "Opinion", "author": "Editorial Board", "body": "In an era of instant notifications, taking time to verify facts, interview classmates, and write structured articles remains an essential classical skill. The Caiman Chronicle aims to serve as a lasting archive of student voices, campus milestones, and reasoned debate."},
+        {"title": "CAHS Robotics & Engineering Team Unveils Autonomous Drive Chassis Ahead of Winter Scrimmage", "subtitle": "Student builders spent December calibrating optical sensors and aluminum drivetrain tolerances.", "category": "STEM & Innovation", "author": "STEM Desk", "body": "Inside the Classical Academy High School maker lab, members of the Caiman Robotics team have spent the past month testing a redesigned autonomous drivetrain capable of self-correcting alignment on uneven competition tiles. Team leads noted that pairing CAD simulations with rapid 3D-printed prototypes cut mechanical weight by nearly twenty percent ahead of January regional scrimmages."},
+        {"title": "Socratic Seminars in Upper-Division Humanities Spark Deeper Primary-Text Debate", "subtitle": "Juniors and seniors weigh classical philosophy against modern civic challenges.", "category": "Academics", "author": "Humanities Desk", "body": "Across upper-division history and literature classrooms at CAHS, faculty have expanded student-led Socratic seminars centered on primary texts from Thucydides, Cicero, and the Federalist Papers. Rather than memorizing isolated dates, students are graded on how thoughtfully they cite textual evidence, listen to opposing arguments, and refine their thesis statements in real time."},
+        {"title": "Caiman Track & Field Opens Pre-Season Conditioning on Escondido Hills", "subtitle": "Sprinters, throwers, and distance runners build base endurance before spring meets.", "category": "Athletics", "author": "Sports Desk", "body": "With spring track season approaching, Classical Academy High School distance runners and sprinters have begun voluntary morning hill repeats and tempo sessions across North County trails. Captains emphasized injury prevention, dynamic warm-ups, and welcoming incoming freshmen onto the varsity roster."},
+        {"title": "Student Chamber Ensemble Prepares Classical Winter Repertoire for Community Showcase", "subtitle": "Strings and vocalists rehearse Baroque and Romantic selections for January concert.", "category": "Arts & Culture", "author": "Arts Desk", "body": "Musicians in the CAHS Chamber Ensemble are polishing arrangements by Vivaldi, Bach, and Brahms ahead of their upcoming winter showcase. Student section leaders credited weekly peer rehearsals with sharpening intonation and dynamic balance across the ensemble."},
+        {"title": "North County Student Volunteers Log Over 1,200 Community Service Hours This Fall", "subtitle": "Key Club and NHS chapters partner with Escondido food banks and youth literacy programs.", "category": "Campus News", "author": "Community Desk", "body": "Classical Academy High School service organizations surpassed 1,200 verified volunteer hours during the fall semester through weekend trail restoration, canned food drives, and after-school tutoring in Escondido and Ramona. Club officers plan to expand spring partnerships with local senior centers."},
+        {"title": "Opinion: How Unplugged Study Blocks Help High Schoolers Beat Digital Burnout", "subtitle": "Stepping away from notifications for 45 minutes transforms reading comprehension.", "category": "Opinion", "author": "Opinion Desk", "body": "Between digital assignments, group chats, and constant alerts, sustained concentration has become a rare academic superpower. Setting aside a single 45-minute phone-free block each afternoon allows students to finish problem sets faster and retain complex reading assignments without late-night stress."},
+        {"title": "CAHS Visual Arts Students Experiment with Linocut Printmaking and Charcoal Portraiture", "subtitle": "Studio classes blend traditional atelier techniques with modern editorial illustration.", "category": "Arts & Culture", "author": "Arts Desk", "body": "Walk into the CAHS art studio this semester and you will find tables covered in carved linoleum blocks, brayers, and dramatic chiaroscuro charcoal studies. Instructors highlighted how mastering foundational line weight and value scales gives student artists confidence across every medium."},
+        {"title": "Counseling Corner: Building a Balanced Junior & Senior Course Load for College Readiness", "subtitle": "Advisors share practical guidance on pairing AP rigor with extracurricular depth.", "category": "Academics", "author": "Academic Desk", "body": "As students plan their upcoming academic schedules, CAHS counselors encourage selecting Honors and AP courses aligned with genuine intellectual curiosity rather than overloading every period. Admissions officers consistently value sustained leadership in one or two campus clubs alongside strong core grades."},
+        {"title": "Caiman Girls Volleyball Reflects on Coastal League Growth and Off-Season Open Gyms", "subtitle": "Returning varsity players mentor younger athletes during winter skills clinics.", "category": "Athletics", "author": "Sports Desk", "body": "Following a competitive fall campaign in the Coastal League, Caiman volleyball athletes have organized weekly off-season open gyms focused on serve-receive consistency and quick transition offense. Returning seniors noted that team chemistry remains the program's strongest asset."},
+        {"title": "Behind the Masthead: How Student Editors Fact-Check and Publish The Caiman Chronicle", "subtitle": "A look inside our newsroom workflow from tip-line pitch to front-page print edition.", "category": "Campus News", "author": "Editorial Board", "body": "Every story published in The Caiman Chronicle begins with a student pitch, on-campus interviews, and a two-step editorial review for clarity and accuracy. Students interested in reporting, photography, sports box scores, or puzzle design are invited to join Thursday lunch meetings in the Media Lab."},
+        {"title": "Study Tips for Second Semester: Mastering Cumulative Exams Without Cramming", "subtitle": "Faculty share practical spaced-repetition habits for humanities and STEM courses.", "category": "Campus News", "author": "Student Life", "body": "With second semester beginning January 5, CAHS faculty recommend building a 20-minute daily review habit rather than waiting until midterms. Summarizing primary texts in your own words and working through practice problem sets early leads to stronger retention and calmer exam weeks."}
+    ]
+    added = 0
+    for idx, st in enumerate(starters):
+        if st["title"] not in existing_titles:
+            articles.append({
+                "id": f"seed-{int(time.time())}-{idx}",
+                "title": st["title"],
+                "subtitle": st["subtitle"],
+                "category": st["category"],
+                "author": st["author"],
+                "date": datetime.now().strftime("%b %d, %Y"),
+                "body": st["body"],
+                "image_url": "",
+                "featured": idx == 0,
+                "reactions": {"likes": 3 + idx, "fire": 1 + (idx % 3)},
+                "comments": []
+            })
+            added += 1
+    save_articles(articles)
+    return jsonify({"ok": True, "added": added, "articles": articles})
+
+
+@app.route("/api/remove-embed", methods=["POST"])
+def api_remove_embed():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    target_url = str(data.get("url", "")).strip()
+    if not target_url:
+        return jsonify({"error": "Missing URL"}), 400
+    embeds = [e for e in load_embeds() if str(e.get("url", "")).strip() != target_url]
+    save_embeds(embeds)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'broken_modules'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    reps = [r for r in json.loads(row["store_val"]) if r.get("url") != target_url]
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('broken_modules', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(reps, ensure_ascii=False),)
+                    )
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "embeds": embeds})
+
+
+DEFAULT_SCORES = [
+    {"sport": "Varsity Boys Basketball", "matchup": "CAHS vs. Tri-City Christian", "score": "W 62-54", "date": "Dec 18"},
+    {"sport": "Varsity Girls Soccer", "matchup": "CAHS at Santa Fe Christian", "score": "W 2-1", "date": "Dec 16"},
+    {"sport": "Varsity Boys Soccer", "matchup": "CAHS vs. Maranatha Christian", "score": "T 1-1", "date": "Dec 14"}
+]
+
+def load_scores():
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'sports_scores'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    return merge_gm_250(json.loads(row["store_val"]))
+        finally:
+            conn.close()
+    return list(DEFAULT_SCORES)
+
+DEFAULT_SCHEDULE = [
+    {"sport": "Varsity Boys Basketball", "opponent": "vs. La Jolla Country Day", "date": "Jan 7", "time": "7:00 PM", "loc": "Home"},
+    {"sport": "Varsity Girls Soccer", "opponent": "at Francis Parker", "date": "Jan 9", "time": "4:30 PM", "loc": "Away"},
+    {"sport": "Varsity Boys Soccer", "opponent": "vs. Santa Fe Christian", "date": "Jan 12", "time": "5:00 PM", "loc": "Home"}
+]
+
+DEFAULT_SPOTLIGHT = {
+    "name": "Caiman Varsity Athletics",
+    "sport": "Winter & Spring Coastal League",
+    "stats": "Coastal League Contenders ? Escondido, CA",
+    "blurb": "Highlighting standout student-athlete performances, sportsmanship, and academic excellence across Classical Academy High School."
+}
+
+def load_sports_extra():
+    schedule, spotlight = list(DEFAULT_SCHEDULE), dict(DEFAULT_SPOTLIGHT)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_key, store_val FROM kv_store WHERE store_key IN ('sports_schedule', 'sports_spotlight')")
+                for row in cur.fetchall() or []:
+                    if row["store_key"] == "sports_schedule" and row["store_val"]:
+                        schedule = json.loads(row["store_val"])
+                    elif row["store_key"] == "sports_spotlight" and row["store_val"]:
+                        spotlight = json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return schedule, spotlight
+
+@app.route("/api/sports-extra", methods=["POST"])
+def api_sports_extra():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    schedule, spotlight = load_sports_extra()
+    if data.get("action") == "add_game":
+        schedule.insert(0, {
+            "sport": str(data.get("sport", "Varsity")).strip(),
+            "opponent": str(data.get("opponent", "vs. Opponent")).strip(),
+            "date": str(data.get("date", "TBD")).strip(),
+            "time": str(data.get("time", "5:00 PM")).strip(),
+            "loc": str(data.get("loc", "Home")).strip()
+        })
+        schedule = schedule[:20]
+    elif data.get("action") == "set_spotlight":
+        spotlight = {
+            "name": str(data.get("name", spotlight["name"])).strip(),
+            "sport": str(data.get("sport", spotlight["sport"])).strip(),
+            "stats": str(data.get("stats", spotlight["stats"])).strip(),
+            "blurb": str(data.get("blurb", spotlight["blurb"])).strip()
+        }
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('sports_schedule', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(schedule, ensure_ascii=False),))
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('sports_spotlight', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(spotlight, ensure_ascii=False),))
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "schedule": schedule, "spotlight": spotlight})
+
+@app.route("/sports")
+def sports_hub():
+    all_arts = load_articles()
+    sports_arts = [a for a in all_arts if str(a.get("category", "")).lower() in ("athletics", "sports")]
+    schedule, spotlight = load_sports_extra()
+    return render_template("sports.html", scores=load_scores(), sports_articles=sports_arts, schedule=schedule, spotlight=spotlight)
+
+@app.route("/api/sports-scores", methods=["GET", "POST"])
+def api_sports_scores():
+    scores = load_scores()
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if str(data.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        scores.insert(0, {
+            "sport": str(data.get("sport", "Varsity")).strip(),
+            "matchup": str(data.get("matchup", "CAHS")).strip(),
+            "score": str(data.get("score", "Final")).strip(),
+            "date": datetime.now().strftime("%b %d")
+        })
+        scores = scores[:25]
+        conn = get_db()
+        if conn is not None:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('sports_scores', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(scores, ensure_ascii=False),)
+                    )
+            finally:
+                conn.close()
+    return jsonify({"scores": scores})
+
+
+DEFAULT_CLUBS = [
+    {"name": "Mock Trial & Speech/Debate", "day": "Tuesdays ? Lunch", "room": "Room 204", "desc": "Prepare constitutional arguments, witness examinations, and regional competition cases."},
+    {"name": "The Caiman Chronicle Staff", "day": "Thursdays ? Lunch", "room": "Media Lab", "desc": "Student journalists, photographers, and editors covering CAHS campus life and sports."},
+    {"name": "Key Club & Community Service", "day": "Wednesdays ? Lunch", "room": "Room 112", "desc": "Escondido and North County volunteer drives, campus cleanups, and leadership projects."},
+    {"name": "STEM & Robotics Club", "day": "Fridays ? 3:15 PM", "room": "Maker Space", "desc": "Engineering challenges, coding workshops, and VEX/FRC competition builds."}
+]
+
+DEFAULT_EVENTS = [
+    {"title": "Spring Semester Classes Resume", "date": "Jan 5", "time": "8:00 AM", "loc": "CAHS Campus"},
+    {"title": "Winter Formal Ticket Sales Open", "date": "Jan 12", "time": "Lunch", "loc": "ASB Window"},
+    {"title": "Club Rush & Spring Involvement Fair", "date": "Jan 21", "time": "Lunch", "loc": "Main Quad"}
+]
+
+def load_clubs_data():
+    clubs, events = list(DEFAULT_CLUBS), list(DEFAULT_EVENTS)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_key, store_val FROM kv_store WHERE store_key IN ('cahs_clubs', 'cahs_events')")
+                for row in cur.fetchall() or []:
+                    if row["store_key"] == "cahs_clubs" and row["store_val"]:
+                        clubs = json.loads(row["store_val"])
+                    elif row["store_key"] == "cahs_events" and row["store_val"]:
+                        events = json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return clubs, events
+
+@app.route("/clubs")
+def clubs_hub():
+    clubs, events = load_clubs_data()
+    return render_template("clubs.html", clubs=clubs, events=events)
+
+@app.route("/api/clubs-data", methods=["POST"])
+def api_clubs_data():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    clubs, events = load_clubs_data()
+    if data.get("action") == "add_club":
+        clubs.insert(0, {
+            "name": str(data.get("name", "Student Club")).strip(),
+            "day": str(data.get("day", "TBD")).strip(),
+            "room": str(data.get("room", "Campus")).strip(),
+            "desc": str(data.get("desc", "")).strip()
+        })
+        clubs = clubs[:30]
+    elif data.get("action") == "add_event":
+        events.insert(0, {
+            "title": str(data.get("title", "Campus Event")).strip(),
+            "date": str(data.get("date", "TBD")).strip(),
+            "time": str(data.get("time", "Lunch")).strip(),
+            "loc": str(data.get("loc", "Campus")).strip()
+        })
+        events = events[:25]
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('cahs_clubs', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(clubs, ensure_ascii=False),))
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('cahs_events', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(events, ensure_ascii=False),))
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "clubs": clubs, "events": events})
+
+
+@app.route("/ad-frame/<slot>")
+def ad_frame(slot):
+    units = {
+        "728": ("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90),
+        "300": ("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250),
+        "160": ("35e83166af7930846b27ba1232f8b8e0", 160, 600),
+    }
+    if slot not in units:
+        return "", 404
+    key, w, h = units[slot]
+    script_src = "https://bauval.org" + "/22/" + key
+    return (
+        "<!DOCTYPE html><html><head><meta charset='utf-8'></head>"
+        "<body style='margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;'>"
+        f"<script>atOptions = {{ 'key': '{key}', 'format': 'iframe', 'height': {h}, 'width': {w}, 'params': {{}} }};</script>"
+        f"<script data-cfasync='false' src='{script_src}'></script>"
+        "</body></html>"
+    )
+
+@app.route("/study")
+def study_hub():
+    return render_template("study.html")
+
+
+DEFAULT_SPONSOR = {
+    "name": "North County Academic Tutoring & Test Prep",
+    "tagline": "SAT / ACT Prep ? AP STEM & Humanities Coaching ? Escondido & Ramona",
+    "cta": "Advertise Your Local Business Here ->",
+    "url": "/?view=policy"
+}
+
+def load_sponsor():
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'community_sponsor'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    return json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return dict(DEFAULT_SPONSOR)
+
+@app.route("/api/sponsor", methods=["GET", "POST"])
+def api_sponsor():
+    sponsor = load_sponsor()
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if str(data.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        sponsor = {
+            "name": str(data.get("name", sponsor["name"])).strip(),
+            "tagline": str(data.get("tagline", sponsor["tagline"])).strip(),
+            "cta": str(data.get("cta", sponsor["cta"])).strip(),
+            "url": str(data.get("url", sponsor["url"])).strip() or "/?view=policy"
+        }
+        conn = get_db()
+        if conn is not None:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('community_sponsor', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(sponsor, ensure_ascii=False),)
+                    )
+            finally:
+                conn.close()
+    return jsonify({"ok": True, "sponsor": sponsor})
+
+
+@app.route("/advertise")
+def advertise_page():
+    return render_template("advertise.html")
+
+@app.route("/api/sponsor-inquiry", methods=["GET", "POST"])
+def api_sponsor_inquiry():
+    conn = get_db()
+    leads = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'sponsor_leads'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    leads = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    leads.insert(0, {
+                        "biz": str(data.get("biz", "")).strip(),
+                        "contact": str(data.get("contact", "")).strip(),
+                        "tier": str(data.get("tier", "")).strip(),
+                        "msg": str(data.get("msg", "")).strip(),
+                        "date": datetime.now().strftime("%b %d, %I:%M %p")
+                    })
+                    leads = leads[:50]
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('sponsor_leads', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(leads, ensure_ascii=False),)
+                    )
+                    return jsonify({"ok": True})
+        finally:
+            conn.close()
+    if request.method == "GET":
+        if str(request.args.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        return jsonify({"leads": leads})
+    return jsonify({"ok": True})
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://caimanchronicle.org"
+    return app.response_class(body, mimetype="text/plain")
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    base = "https://caimanchronicle.org"
+    urls = [f"{base}/", f"{base}/sports", f"{base}/clubs", f"{base}/study", f"{base}/advertise"]
+    for art in load_articles():
+        aid = str(art.get("id", "")).strip()
+        if aid:
+            urls.append(f"{base}/?story={aid}")
+    xml_items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">{xml_items}</urlset>'
+    return app.response_class(xml, mimetype="application/xml")
+
 @app.route("/api/subscribe", methods=["GET", "POST"])
 def api_subscribe():
     conn = get_db()

@@ -1072,8 +1072,7 @@
                 const docHtml = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
                     "<scr" + "ipt>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<" + "/scr" + "ipt>" +
                     "<scr" + "ipt data-cfasync='false' src='https://bauval.org'><" + "/scr" + "ipt></body></html>";
-                const blobUrl = URL.createObjectURL(new Blob([docHtml], { type: "text/html" }));
-                adContainerEl.innerHTML = '<iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;" src="' + blobUrl + '"></iframe>';
+                adContainerEl.innerHTML = '<iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;" src="/ad-frame/160"></iframe>';
             } else {
                 sidebarAdEl.classList.remove("visible");
                 adContainerEl.innerHTML = "";
@@ -1618,13 +1617,11 @@
         };
     }
     function makeAdFrame(key, w, h) {
-        const docHtml = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;background:transparent;'>" +
-            "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
-            "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt></body></html>";
+        const slot = w === 728 ? "728" : (w === 160 ? "160" : "300");
         const ifr = document.createElement("iframe");
         ifr.scrolling = "no"; ifr.frameBorder = "0";
         ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:0;overflow:hidden;display:block;margin:0 auto;";
-        ifr.src = URL.createObjectURL(new Blob([docHtml], { type: "text/html" }));
+        ifr.src = "/ad-frame/" + slot;
         return ifr;
     }
     const topSlot = document.getElementById("admin-ad-728");

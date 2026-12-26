@@ -1282,5 +1282,25 @@ def api_clubs_data():
             conn.close()
     return jsonify({"ok": True, "clubs": clubs, "events": events})
 
+
+@app.route("/ad-frame/<slot>")
+def ad_frame(slot):
+    units = {
+        "728": ("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90),
+        "300": ("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250),
+        "160": ("35e83166af7930846b27ba1232f8b8e0", 160, 600),
+    }
+    if slot not in units:
+        return "", 404
+    key, w, h = units[slot]
+    return f"""<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;">
+<script>
+  atOptions = {{ 'key': '{key}', 'format': 'iframe', 'height': {h}, 'width': {w}, 'params': {{}} }};
+</script>
+<script data-cfasync="false" src="https://bauval.org{key}"></script>
+</body></html>"""
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

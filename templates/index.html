@@ -569,7 +569,7 @@
                     <div class="meta" id="wordle-status" style="margin: 6px 0 0;">Guess today's 5-letter newsroom word.</div>
                 </div>
 
-                <div class="card" id="on-this-day-card"><div class="meta" style="margin-bottom:4px;"><strong>ON THIS DAY IN HISTORY</strong></div><div id="otd-year" style="font-weight:700;font-size:0.95rem;">Classical Almanac</div><p id="otd-text" style="font-size:0.85rem;margin:6px 0 0;line-height:1.45;">Loading historical milestone...</p></div><div class="card" id="tip-line-card"><div class="meta" style="margin-bottom:4px;"><strong>STUDENT TIP LINE</strong></div><p style="font-size:0.82rem;margin:0 0 8px;">Have a campus story idea or club announcement? Send it to the editorial desk.</p><input type="text" id="tip-author" placeholder="Your name (optional)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><textarea id="tip-text" rows="2" placeholder="Pitch a story or campus tip..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"></textarea><div style="display:flex;gap:6px;"><button type="button" class="btn primary" style="flex:1;font-size:0.8rem;" onclick="submitTip()">Send Tip</button><button type="button" class="btn" style="font-size:0.75rem;" onclick="toggleTipsDrawer()">Inbox</button></div><div id="tips-drawer" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;"><div id="tips-list" style="max-height:140px;overflow-y:auto;font-size:0.8rem;margin-bottom:6px;"></div><div style="display:flex;gap:4px;"><input type="password" id="tips-pin" placeholder="PIN" style="width:80px;padding:4px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn danger" style="font-size:0.72rem;padding:4px 8px;" onclick="clearTips()">Clear All</button></div></div></div><div class="card"><div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
+                <div class="card" id="cahs-bell-card"><div class="meta" style="margin-bottom:4px;"><strong>CAHS CAMPUS CLOCK</strong></div><div id="bell-status" style="font-weight:700;font-size:1rem;">Checking schedule...</div><div id="bell-sub" class="meta" style="margin:4px 0 0;">Classical Academy High School &bull; Escondido</div></div><div class="card" id="trending-stories-card"><div class="meta" style="margin-bottom:6px;"><strong>MOST READ &amp; TRENDING</strong></div><div id="trending-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;"></div></div><div class="card" id="on-this-day-card"><div class="meta" style="margin-bottom:4px;"><strong>ON THIS DAY IN HISTORY</strong></div><div id="otd-year" style="font-weight:700;font-size:0.95rem;">Classical Almanac</div><p id="otd-text" style="font-size:0.85rem;margin:6px 0 0;line-height:1.45;">Loading historical milestone...</p></div><div class="card" id="tip-line-card"><div class="meta" style="margin-bottom:4px;"><strong>STUDENT TIP LINE</strong></div><p style="font-size:0.82rem;margin:0 0 8px;">Have a campus story idea or club announcement? Send it to the editorial desk.</p><input type="text" id="tip-author" placeholder="Your name (optional)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><textarea id="tip-text" rows="2" placeholder="Pitch a story or campus tip..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"></textarea><div style="display:flex;gap:6px;"><button type="button" class="btn primary" style="flex:1;font-size:0.8rem;" onclick="submitTip()">Send Tip</button><button type="button" class="btn" style="font-size:0.75rem;" onclick="toggleTipsDrawer()">Inbox</button></div><div id="tips-drawer" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;"><div id="tips-list" style="max-height:140px;overflow-y:auto;font-size:0.8rem;margin-bottom:6px;"></div><div style="display:flex;gap:4px;"><input type="password" id="tips-pin" placeholder="PIN" style="width:80px;padding:4px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn danger" style="font-size:0.72rem;padding:4px 8px;" onclick="clearTips()">Clear All</button></div></div></div><div class="card"><div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
                     <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
                     <div id="poll-options"></div><div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;"><button type="button" class="btn" style="font-size:0.75rem;padding:4px 8px;" onclick="togglePollEditor()">Edit Poll (PIN)</button><div id="poll-editor-box" style="display:none;margin-top:8px;"><input type="password" id="poll-pin" placeholder="Editorial PIN" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="poll-new-q" placeholder="New poll question..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="poll-new-opts" placeholder="Options (comma-separated)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" style="width:100%;font-size:0.8rem;" onclick="submitNewPoll()">Save New Poll</button></div></div>
                 </div>
@@ -1703,6 +1703,67 @@
         favBtn.textContent = count > 0 ? "Favorites (" + count + ")" : "Favorites";
     }
     setInterval(updateFavBadge, 1500); updateFavBadge();
+})();
+</script>
+
+<script>
+(function() {
+    function updateCampusClock() {
+        const statusEl = document.getElementById("bell-status");
+        const subEl = document.getElementById("bell-sub");
+        if (!statusEl || !subEl) return;
+        const now = new Date();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const day = now.getDay();
+        const mins = now.getHours() * 60 + now.getMinutes();
+
+        if ((m === 12 && d >= 19) || (m === 1 && d <= 4)) {
+            statusEl.textContent = "Winter Break";
+            subEl.textContent = "No classes today • Spring Semester begins Jan 5";
+            return;
+        }
+        if (day === 0 || day === 6) {
+            statusEl.textContent = "Weekend Recess";
+            subEl.textContent = "Campus closed • Classes resume Monday at 8:00 AM";
+            return;
+        }
+        const bells = [
+            { name: "Before School", end: 480 },
+            { name: "Period 1", end: 565 },
+            { name: "Passing Period", end: 575 },
+            { name: "Period 2", end: 660 },
+            { name: "Break / Advisory", end: 680 },
+            { name: "Period 3", end: 765 },
+            { name: "Lunch", end: 805 },
+            { name: "Period 4", end: 890 },
+            { name: "After School", end: 1440 }
+        ];
+        const cur = bells.find(b => mins < b.end) || bells[bells.length - 1];
+        const left = cur.end - mins;
+        statusEl.textContent = cur.name + (cur.name !== "After School" ? " (" + left + "m left)" : "");
+        subEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " • Caiman Bell Schedule";
+    }
+    updateCampusClock();
+    setInterval(updateCampusClock, 30000);
+
+    function renderTrending() {
+        const list = document.getElementById("trending-list");
+        if (!list || typeof allArticles === "undefined" || !Array.isArray(allArticles)) return;
+        const ranked = [...allArticles].sort(function(a, b) {
+            const sa = ((a.reactions && a.reactions.likes) || 0) + ((a.reactions && a.reactions.fire) || 0) * 2 + ((a.comments && a.comments.length) || 0);
+            const sb = ((b.reactions && b.reactions.likes) || 0) + ((b.reactions && b.reactions.fire) || 0) * 2 + ((b.comments && b.comments.length) || 0);
+            return sb - sa;
+        }).slice(0, 3);
+        list.innerHTML = ranked.map(function(art, idx) {
+            const score = ((art.reactions && art.reactions.likes) || 0) + ((art.reactions && art.reactions.fire) || 0);
+            return '<div style="cursor:pointer;border-bottom:1px solid var(--border);padding-bottom:6px;" onclick="openArticle('' + art.id + '')">' +
+                '<div style="font-weight:700;">' + (idx + 1) + '. ' + art.title + '</div>' +
+                '<div class="meta">' + (art.category || "Campus") + ' &bull; ' + score + ' reactions</div>' +
+                '</div>';
+        }).join("");
+    }
+    setTimeout(renderTrending, 300);
 })();
 </script>
 </body>

@@ -60,6 +60,12 @@
           <option value="Full-Edition Partner ($60/mo)">Full-Edition Partner ($60/mo)</option>
         </select>
         <textarea id="l-msg" rows="3" placeholder="Short tagline or promotion you would like featured..."></textarea>
+                <div id="sponsor-preview" style="border:1px solid #cfc8b8;border-top:3px double #cfc8b8;padding:12px;background:#fcfaf3;margin-bottom:10px;">
+          <div class="meta">Live Front-Page Sponsor Card Preview</div>
+          <h3 id="prev-biz" style="margin:4px 0;">Your Business Name Here</h3>
+          <div id="prev-msg" class="meta" style="margin-bottom:6px;">Your tagline or special student offer appears here.</div>
+          <span style="font-size:0.82rem;font-weight:700;color:#7f1d1d;text-decoration:underline;">Visit Sponsor Website &rarr;</span>
+        </div>
         <button type="submit" class="btn primary">Submit Sponsorship Request</button>
       </form>
     </div>
@@ -94,6 +100,8 @@ async function viewLeads() {
 
 "));
 }
+document.getElementById("l-biz").addEventListener("input", e => { document.getElementById("prev-biz").textContent = e.target.value || "Your Business Name Here"; });
+document.getElementById("l-msg").addEventListener("input", e => { document.getElementById("prev-msg").textContent = e.target.value || "Your tagline or special student offer appears here."; });
 </script>
 </body>
 </html>

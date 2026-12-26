@@ -65,6 +65,16 @@
         <strong id="gpa-out" style="font-size:1.1rem;">GPA: 4.00</strong>
       </div>
     </div>
+    <div class="card" style="grid-column: 1 / -1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div class="meta">Academic Resources &bull; Affiliate Disclosure: May earn commission on qualifying purchases</div>
+          <h2 style="margin:4px 0 8px;">Recommended AP Prep &amp; Study Gear</h2>
+        </div>
+        <button type="button" class="btn" onclick="addStudyResource()">+ Add Affiliate Link (PIN)</button>
+      </div>
+      <div id="study-gear-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px;"></div>
+    </div>
   </div>
 <script>
 let pomoSec = 1500, pomoInt = null;
@@ -129,6 +139,41 @@ function calcGpa() {
     document.getElementById("gpa-out").textContent = "Weighted GPA: " + (sum / rows.length).toFixed(2);
 }
 for (let i = 0; i < 4; i++) addGpaRow();
+
+const GEAR_KEY = "cahs_study_gear_v1";
+const defaultGear = [
+    { title: "AP Calculus & Statistics Prep Guide", desc: "Practice exams, formula sheets, and step-by-step solutions.", url: "https://amazon.com" },
+    { title: "Graphing & Scientific Calculator (TI-84 Plus CE)", desc: "Approved for SAT, ACT, and AP STEM coursework.", url: "https://amazon.com" },
+    { title: "Classical Rhetoric & Essay Style Handbook", desc: "Essential reference for upper-division humanities seminars.", url: "https://amazon.com" }
+];
+let gearList = JSON.parse(localStorage.getItem(GEAR_KEY) || "null") || defaultGear;
+
+function renderStudyGear() {
+    const box = document.getElementById("study-gear-grid");
+    if (!box) return;
+    box.innerHTML = gearList.map(g =>
+        '<div style="border:1px solid var(--border);padding:12px;border-radius:2px;">' +
+        '<strong>' + g.title + '</strong>' +
+        '<p class="meta" style="margin:6px 0 10px;text-transform:none;letter-spacing:0;">' + g.desc + '</p>' +
+        '<a class="btn primary" href="' + g.url + '" target="_blank" rel="noopener noreferrer">View Resource &rarr;</a>' +
+        '</div>'
+    ).join("");
+}
+
+function addStudyResource() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const title = prompt("Resource / Book Title:");
+    if (!title) return;
+    const desc = prompt("Short Description:", "Recommended for CAHS students.");
+    if (desc === null) return;
+    const url = prompt("Affiliate URL (https://...):");
+    if (!url || !url.startsWith("http")) { alert("Valid https:// URL required."); return; }
+    gearList.unshift({ title: title.trim(), desc: desc.trim(), url: url.trim() });
+    localStorage.setItem(GEAR_KEY, JSON.stringify(gearList));
+    renderStudyGear();
+}
+renderStudyGear();
 </script>
 </body>
 </html>

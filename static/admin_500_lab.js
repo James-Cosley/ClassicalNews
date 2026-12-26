@@ -1,7 +1,7 @@
 /* Caiman /admin 500 Interactive Labs Engine */
 (function() {
     const CATEGORIES = [
-        { id: "arcade", label: "Arcade & Physics", count: 100, colors: ["#f43f5e", "#fb7185"] },
+        { id: "archive", label: "Physics & Motion", count: 100, colors: ["#f43f5e", "#fb7185"] },
         { id: "visual", label: "Visualizers & Art", count: 100, colors: ["#8b5cf6", "#a78bfa"] },
         { id: "synth",  label: "Sound & Synths",    count: 100, colors: ["#06b6d4", "#22d3ee"] },
         { id: "puzzle", label: "Brain & Reflex",    count: 100, colors: ["#10b981", "#34d399"] },
@@ -9,7 +9,7 @@
     ];
 
     const SUBTYPES = {
-        arcade: ["Neon Dodger", "Brick Breaker", "Space Defender", "Orbit Hopper", "Meteor Blaster", "Tunnel Dash", "Gravity Lander", "Paddle Rally", "Star Collector", "Laser Dodge"],
+        archive: ["Neon Dodger", "Brick Breaker", "Space Defender", "Orbit Hopper", "Meteor Blaster", "Tunnel Dash", "Gravity Lander", "Paddle Rally", "Star Collector", "Laser Dodge"],
         visual: ["Particle Well", "Kaleidoscope", "Matrix Rain", "Fractal Bloom", "Firework Show", "Boids Swarm", "Warp Starfield", "Spirograph", "Wave Interference", "Life Automaton"],
         synth:  ["Chiptune Pad", "Beat Sequencer", "Mouse Theremin", "Chord Synth", "Retro FX Lab", "Pulse Arpeggio", "Harmonic Bell", "Bassline Loop", "Drone Space", "Rhythm Grid"],
         puzzle: ["Reflex Timer", "Aim Targets", "Memory Flash", "Lights Out", "Hue Matcher", "Math Sprint", "Pattern Lock", "Quick Clicker", "Sequence Recall", "Grid Flip"],
@@ -147,7 +147,7 @@
                 if (Math.hypot(en.x - mx, en.y - my) < en.r + 16) {
                     score += 1;
                     if (scoreEl) scoreEl.textContent = "Score: " + score;
-                    if (meta.cat === "arcade" || meta.cat === "puzzle") {
+                    if (meta.cat === "archive" || meta.cat === "puzzle") {
                         en.x = Math.random() * 700 + 30;
                         en.y = 20;
                     }

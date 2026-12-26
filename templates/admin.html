@@ -273,7 +273,7 @@
             background: #3fb950;
             margin-right: 5px;
         }
-        .games-grid {
+        .modules-grid {
             width: 100%;
             max-width: 1220px;
             display: grid;
@@ -478,10 +478,10 @@
     </style>
 
 <style id="image-only-cards">
-  #games-lobby .game-card-body { display: none !important; }
-  #games-lobby .game-thumb-wrap { height: 150px !important; border-radius: 6px; }
-  #games-lobby .game-thumb-fallback { font-size: 0 !important; }
-  #games-lobby .game-thumb-fallback::after { content: "?"; font-size: 1.8rem; opacity: 0.35; }
+  #modules-lobby .game-card-body { display: none !important; }
+  #modules-lobby .game-thumb-wrap { height: 150px !important; border-radius: 6px; }
+  #modules-lobby .game-thumb-fallback { font-size: 0 !important; }
+  #modules-lobby .game-thumb-fallback::after { content: "?"; font-size: 1.8rem; opacity: 0.35; }
   #game-select { display: none !important; }
 </style>
 
@@ -529,22 +529,22 @@
     height: 215px !important;
     min-height: 215px !important;
   }
-  #games-lobby.grid-compact {
+  #modules-lobby.grid-compact {
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important;
     gap: 8px !important;
   }
-  #games-lobby.grid-compact .game-thumb-wrap { height: 95px !important; }
-  #games-lobby.grid-large {
+  #modules-lobby.grid-compact .game-thumb-wrap { height: 95px !important; }
+  #modules-lobby.grid-large {
     grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important;
     gap: 16px !important;
   }
-  #games-lobby.grid-large .game-thumb-wrap { height: 205px !important; }
+  #modules-lobby.grid-large .game-thumb-wrap { height: 205px !important; }
 </style>
 
 <style id="admin-split-rails-css">
   @media (min-width: 1180px) {
     #game-player-panel:not(.pip-floating),
-    #games-lobby,
+    #modules-lobby,
     #admin-collections-bar,
     #admin-ad-728,
     #admin-ad-300 {
@@ -737,14 +737,14 @@
         </div>
     </div>
 
-    <!-- VIEW 3: 4-Server Arcade (Opened by typing "play" in the search bar) -->
+    <!-- VIEW 3: 4-Server Archive (Opened by typing "play" in the search bar) -->
     <div id="view-feature" class="view active">
         <div class="toolbar">
             <div class="toolbar-group">
                 <strong style="font-size: 1.05rem; margin-right: 4px;">CAHS Archive</strong>
-                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Modules</button>
+                <button type="button" class="btn" id="modules-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Modules</button>
                 <button type="button" class="btn" onclick="playRandomGame()">Random Module</button>
-                <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
+                <input type="text" id="game-filter" placeholder="Search server modules..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
                 <select id="embed-select" class="select" title="Choose module"></select>
                 <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
                 <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
@@ -775,7 +775,7 @@
             <span class="meta" id="server-count-label" style="margin: 0;"></span>
         </div>
 
-        <!-- Games Lobby Grid -->
+        <!-- Modules Lobby Grid -->
         <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn" id="mute-toggle-btn" onclick="toggleAdminMute()">Unmute Audio (Muted)</button><button type="button" class="btn" id="dim-lights-btn" onclick="toggleDimLights()">Dim Lights</button><button type="button" class="btn" id="split-screen-btn" onclick="toggleSplitScreen()">Split Screen</button><button type="button" class="btn" id="pip-toggle-btn" onclick="togglePipPlayer()">Float Mini-Player</button><button type="button" class="btn" id="grid-zoom-btn" onclick="cycleGridZoom()">Grid: Standard</button><span id="admin-session-timer" class="meta" style="padding:4px 8px;border:1px solid var(--border);border-radius:4px;font-variant-numeric:tabular-nums;">Session: 00:00</span><button type="button" class="btn primary" onclick="launchRandomModule()">Random Module</button><button type="button" class="btn" onclick="reportBrokenModule()">Flag Broken</button><button type="button" class="btn" onclick="reviewFlaggedModules()">Review Flagged (PIN)</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
 <div id="admin-ad-728" style="width:100%;max-width:1220px;display:flex;justify-content:center;margin:10px auto;">
 <script>
@@ -789,11 +789,11 @@
 </script>
 <script data-cfasync="false" src="https://bauval.org/22/6cd1598fabdcb3653dcd7d4c28b04bb6"></script>
 </div>
-<div id="popular-modules-strip" style="display:none;max-width:1220px;margin:10px auto 6px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);"><div class="meta" style="margin-bottom:6px;font-weight:700;letter-spacing:0.06em;">MOST PLAYED &bull; QUICK LAUNCH</div><div id="popular-thumbs-row" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;"></div></div>
+<div id="popular-modules-strip" style="display:none;max-width:1220px;margin:10px auto 6px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);"><div class="meta" style="margin-bottom:6px;font-weight:700;letter-spacing:0.06em;">MOST VIEWED &bull; QUICK LAUNCH</div><div id="popular-thumbs-row" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;"></div></div>
 <div id="admin-collections-bar" style="max-width:1220px;margin:10px auto;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><div id="custom-folder-tabs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn" onclick="createCustomFolder()">+ New Folder</button><button type="button" class="btn primary" onclick="playNextInQueue()">Next in Queue (<span id="queue-count">0</span>) &raquo;</button><button type="button" class="btn" onclick="clearPlayQueue()">Clear Queue</button></div></div><div id="play-queue-strip" style="display:none;gap:8px;overflow-x:auto;padding-top:6px;border-top:1px dashed var(--border);"></div></div>
-<div id="games-lobby" class="games-grid"></div>
+<div id="modules-lobby" class="modules-grid"></div>
 
-        <!-- Active Game Stage -->
+        <!-- Active Module Stage -->
         <div class="feature-stage" id="game-player-panel" style="display: none;">
             <div class="study-pane" id="study-pane">
                 <h3 style="margin-top: 0;">Study &amp; Scratchpad Notes</h3>
@@ -904,7 +904,7 @@
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
-        const lobbyEl = document.getElementById("games-lobby");
+        const lobbyEl = document.getElementById("modules-lobby");
         const playerPanelEl = document.getElementById("game-player-panel");
         const sidebarAdEl = document.getElementById("sidebar-ad-slot");
         const adContainerEl = document.getElementById("ad-container");
@@ -912,7 +912,7 @@
         const prerollAdSlotEl = document.getElementById("preroll-ad-slot");
         const prerollSkipBtn = document.getElementById("preroll-skip-btn");
 
-        const playerControls = ["games-home-btn", "prev-btn", "next-btn", "study-btn", "theater-btn", "reload-btn", "open-tab-btn", "fs-btn"];
+        const playerControls = ["modules-home-btn", "prev-btn", "next-btn", "study-btn", "theater-btn", "reload-btn", "open-tab-btn", "fs-btn"];
         const APPROVED_AD_HOSTS = ["gamemonetize.co", "gamedistribution.com"];
 
         function isApprovedForAds(url) {
@@ -1159,7 +1159,7 @@
 <script>
 (function() {
     window.launchRandomModule = function() {
-        const cards = Array.from(document.querySelectorAll("#games-lobby .game-card"));
+        const cards = Array.from(document.querySelectorAll("#modules-lobby .game-card"));
         if (!cards.length) return;
         const pick = cards[Math.floor(Math.random() * cards.length)];
         pick.click();
@@ -1171,7 +1171,7 @@
             if (srcdoc) ifr.setAttribute("srcdoc", srcdoc);
         });
     }
-    const lobby = document.getElementById("games-lobby");
+    const lobby = document.getElementById("modules-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             if (e.target.closest(".game-card")) {
@@ -1247,7 +1247,7 @@
         const btn = document.getElementById("dim-lights-btn");
         if (btn) btn.textContent = lightsDimmed ? "Lights On" : "Dim Lights";
         document.body.style.backgroundColor = lightsDimmed ? "#05070a" : "";
-        ["games-lobby", "popular-modules-strip", "admin-ad-728", "admin-ad-300"].forEach(function(id) {
+        ["modules-lobby", "popular-modules-strip", "admin-ad-728", "admin-ad-300"].forEach(function(id) {
             const el = document.getElementById(id);
             if (el) el.style.opacity = lightsDimmed ? "0.18" : "1";
         });
@@ -1283,7 +1283,7 @@
         ).join("");
     }
 
-    const lobby = document.getElementById("games-lobby");
+    const lobby = document.getElementById("modules-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             const card = e.target.closest(".game-card");
@@ -1363,7 +1363,7 @@
 <script>
 (function() {
     // Shift+Click any thumbnail card to load directly into Player 2 (#game-frame-2)
-    const lobby = document.getElementById("games-lobby");
+    const lobby = document.getElementById("modules-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             if (!e.shiftKey) return;
@@ -1384,7 +1384,7 @@
         }, true);
     }
 
-    // Number keys 1-5 launch top 5 Most Played / Favorite items when not typing in an input
+    // Number keys 1-5 launch top 5 Most Opened / Favorite items when not typing in an input
     document.addEventListener("keydown", function(e) {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea") return;
@@ -1513,7 +1513,7 @@
     window.clearPlayQueue = function() { saveQueue([]); };
 
     // Right-click any card to add to Up Next queue; Alt+Click to save into active custom folder
-    const lobby = document.getElementById("games-lobby");
+    const lobby = document.getElementById("modules-lobby");
     if (lobby) {
         lobby.addEventListener("contextmenu", function(e) {
             const card = e.target.closest(".game-card");
@@ -1573,7 +1573,7 @@
 
     window.togglePipPlayer = function() {
         const panel = document.getElementById("game-player-panel");
-        const lobby = document.getElementById("games-lobby");
+        const lobby = document.getElementById("modules-lobby");
         const frame = document.getElementById("game-frame");
         const btn = document.getElementById("pip-toggle-btn");
         if (!panel) return;
@@ -1602,7 +1602,7 @@
     let zoomIdx = Number(localStorage.getItem("cahs_grid_zoom_idx") || "0") % ZOOM_MODES.length;
 
     function applyGridZoom() {
-        const lobby = document.getElementById("games-lobby");
+        const lobby = document.getElementById("modules-lobby");
         const btn = document.getElementById("grid-zoom-btn");
         const mode = ZOOM_MODES[zoomIdx];
         if (btn) btn.textContent = "Grid: " + mode;
@@ -1700,7 +1700,7 @@
         }, 1000);
     }
 
-    const lobby = document.getElementById("games-lobby");
+    const lobby = document.getElementById("modules-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             if (e.target.closest(".game-card") && !e.target.closest(".fav-star")) {
@@ -1718,7 +1718,7 @@
         return ifr;
     }
 
-    // A. Add fixed Left & Right 160x600 Side Rails on wide screens without altering #games-lobby layout
+    // A. Add fixed Left & Right 160x600 Side Rails on wide screens without altering #modules-lobby layout
     if (!document.getElementById("admin-left-rail")) {
         const leftRail = document.createElement("div");
         leftRail.id = "admin-left-rail";
@@ -1752,7 +1752,7 @@
         : null;
 
     function injectGridAds() {
-        const lobby = document.getElementById("games-lobby");
+        const lobby = document.getElementById("modules-lobby");
         if (!lobby) return;
         const cards = Array.from(lobby.querySelectorAll(".game-card"));
         if (cards.length < 12) return;
@@ -1773,7 +1773,7 @@
         });
     }
 
-    const lobbyEl = document.getElementById("games-lobby");
+    const lobbyEl = document.getElementById("modules-lobby");
     if (lobbyEl) {
         const obs = new MutationObserver(function() {
             clearTimeout(lobbyEl._adTimer);
@@ -2188,7 +2188,7 @@
             document.getElementById("server-count-label").textContent = label + " (" + filtered.length + ")";
 
             if (!filtered.length) {
-                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No games found in ${label}.</p></div>`;
+                lobbyEl.innerHTML = `<div class="card" style="grid-column: 1 / -1;"><p class="meta">No modules found in ${label}.</p></div>`;
                 return;
             }
 
@@ -2359,7 +2359,7 @@
         const picks = withThumbs.sort(() => Math.random() - 0.5).slice(0, 14);
         leftRail.innerHTML =
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-            '<span class="meta" style="font-size:0.68rem;font-weight:700;">MORE GAMES</span>' +
+            '<span class="meta" style="font-size:0.68rem;font-weight:700;">MORE MODULES</span>' +
             '<button type="button" class="btn" style="padding:1px 6px;font-size:0.72rem;" onclick="populateLeftGamesRail()" title="Shuffle">?</button>' +
             '</div>' +
             '<div style="display:flex;flex-direction:column;gap:6px;">' +
@@ -2395,7 +2395,7 @@
     }, { rootMargin: "250px 0px" }) : null;
 
     function injectGridAds() {
-        const lobby = document.getElementById("games-lobby");
+        const lobby = document.getElementById("modules-lobby");
         if (!lobby) return;
         const cards = Array.from(lobby.querySelectorAll(".game-card"));
         if (cards.length < 12) return;
@@ -2410,7 +2410,7 @@
             }
         });
     }
-    const lobbyEl = document.getElementById("games-lobby");
+    const lobbyEl = document.getElementById("modules-lobby");
     if (lobbyEl) {
         new MutationObserver(function() { clearTimeout(lobbyEl._t); lobbyEl._t = setTimeout(injectGridAds, 200); }).observe(lobbyEl, { childList: true });
         setTimeout(injectGridAds, 300);
@@ -2455,7 +2455,7 @@
         }
     };
     window.launchRandomModule = function() {
-        const cards = Array.from(document.querySelectorAll("#games-lobby .game-card"));
+        const cards = Array.from(document.querySelectorAll("#modules-lobby .game-card"));
         if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
     };
     window.reportBrokenModule = async function() {

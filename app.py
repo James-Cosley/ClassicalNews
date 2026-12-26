@@ -350,7 +350,7 @@ def load_poll():
         if not row:
             save_poll(DEFAULT_POLL)
             return dict(DEFAULT_POLL)
-        return json.loads(row["store_val"])
+        return merge_gm_250(json.loads(row["store_val"]))
     finally:
         if conn is not None:
             conn.close()
@@ -373,6 +373,22 @@ def save_poll(poll):
         if conn is not None:
             conn.close()
 
+
+
+def merge_gm_250(base_list):
+    try:
+        gm_path = os.path.join(os.path.dirname(__file__), "static", "gm_250.json")
+        if os.path.exists(gm_path):
+            gm_items = json.loads(open(gm_path, encoding="utf-8").read())
+            seen = {str(x.get("url", "")).strip() for x in base_list}
+            for item in gm_items:
+                u = str(item.get("url", "")).strip()
+                if u and u not in seen:
+                    base_list.append(item)
+                    seen.add(u)
+    except Exception:
+        pass
+    return base_list
 
 def load_embeds():
     conn = get_db()
@@ -1099,7 +1115,7 @@ def load_scores():
                 cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'sports_scores'")
                 row = cur.fetchone()
                 if row and row["store_val"]:
-                    return json.loads(row["store_val"])
+                    return merge_gm_250(json.loads(row["store_val"]))
         finally:
             conn.close()
     return list(DEFAULT_SCORES)

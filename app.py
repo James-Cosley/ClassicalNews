@@ -1056,5 +1056,33 @@ def api_seed_edition():
     save_articles(articles)
     return jsonify({"ok": True, "added": added, "articles": articles})
 
+
+@app.route("/api/remove-embed", methods=["POST"])
+def api_remove_embed():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    target_url = str(data.get("url", "")).strip()
+    if not target_url:
+        return jsonify({"error": "Missing URL"}), 400
+    embeds = [e for e in load_embeds() if str(e.get("url", "")).strip() != target_url]
+    save_embeds(embeds)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'broken_modules'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    reps = [r for r in json.loads(row["store_val"]) if r.get("url") != target_url]
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('broken_modules', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(reps, ensure_ascii=False),)
+                    )
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "embeds": embeds})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

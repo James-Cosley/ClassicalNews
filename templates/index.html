@@ -563,6 +563,16 @@
     font-family: Georgia, "Times New Roman", serif;
   }
 </style>
+
+<style id="newspaper-print-sheet">
+  @media print {
+    .toolbar, .ticker-wrap, #campus-alert-bar, .btn, input, textarea, select, #wordle-grid, #trivia-opts {
+      display: none !important;
+    }
+    body { background: #fff !important; color: #000 !important; }
+    .card { border: 1px solid #999 !important; box-shadow: none !important; break-inside: avoid; }
+  }
+</style>
 </head>
 <body>
 

@@ -1379,38 +1379,22 @@
         return ifr;
     }
 
-    // A. Add Left & Right Side Rails next to #game-box / #player-panel when wide enough
-    const playerPanel = document.getElementById("player-panel") || document.getElementById("game-box");
-    if (playerPanel && playerPanel.parentElement && !document.getElementById("admin-left-rail")) {
-        const wrap = document.createElement("div");
-        wrap.style.cssText = "display:flex;justify-content:center;align-items:flex-start;gap:14px;width:100%;max-width:1580px;margin:0 auto;";
+    // A. Add fixed Left & Right 160x600 Side Rails on wide screens without altering #games-lobby layout
+    if (!document.getElementById("admin-left-rail")) {
         const leftRail = document.createElement("div");
         leftRail.id = "admin-left-rail";
         leftRail.className = "admin-side-rail";
-        leftRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+        leftRail.style.cssText = "position:fixed;left:8px;top:76px;width:160px;z-index:20;";
         leftRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
 
         const rightRail = document.createElement("div");
         rightRail.id = "admin-right-rail";
         rightRail.className = "admin-side-rail";
-        rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+        rightRail.style.cssText = "position:fixed;right:8px;top:76px;width:160px;z-index:20;";
         rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
 
-        playerPanel.parentElement.insertBefore(wrap, playerPanel);
-        wrap.appendChild(leftRail);
-        wrap.appendChild(playerPanel);
-        wrap.appendChild(rightRail);
-
-        // Under-player 728x90 banner + dual 300x250 boxes right beneath the player stage
-        const underBar = document.createElement("div");
-        underBar.style.cssText = "width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px auto;";
-        underBar.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
-        const boxRow = document.createElement("div");
-        boxRow.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;";
-        boxRow.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
-        boxRow.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
-        underBar.appendChild(boxRow);
-        wrap.insertAdjacentElement("afterend", underBar);
+        document.body.appendChild(leftRail);
+        document.body.appendChild(rightRail);
     }
 
     // B. Lazy-load 728x90 ad rows every 12 cards only when scrolled within 250px of viewport

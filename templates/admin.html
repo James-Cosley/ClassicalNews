@@ -540,6 +540,42 @@
   }
   #games-lobby.grid-large .game-thumb-wrap { height: 205px !important; }
 </style>
+
+<style id="admin-split-rails-css">
+  @media (min-width: 1180px) {
+    #game-player-panel:not(.pip-floating),
+    #games-lobby,
+    #admin-collections-bar,
+    #admin-ad-728,
+    #admin-ad-300 {
+      max-width: calc(100vw - 360px) !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+  }
+  #admin-left-rail {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px;
+    max-height: calc(100vh - 92px);
+    overflow-y: auto;
+  }
+  .rail-mini-thumb {
+    width: 100%;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: block;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .rail-mini-thumb:hover {
+    transform: scale(1.03);
+    border-color: #58a6ff;
+  }
+</style>
 </head>
 <body>
 
@@ -2267,15 +2303,35 @@
         botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
         botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
     }
+    window.populateLeftGamesRail = function() {
+        const leftRail = document.getElementById("admin-left-rail");
+        if (!leftRail || typeof embeds === "undefined" || !Array.isArray(embeds)) return;
+        const withThumbs = embeds.map((item, idx) => ({ item, idx })).filter(x => x.item && x.item.thumb);
+        const picks = withThumbs.sort(() => Math.random() - 0.5).slice(0, 14);
+        leftRail.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<span class="meta" style="font-size:0.68rem;font-weight:700;">MORE GAMES</span>' +
+            '<button type="button" class="btn" style="padding:1px 6px;font-size:0.72rem;" onclick="populateLeftGamesRail()" title="Shuffle">?</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:6px;">' +
+            picks.map(p => '<img class="rail-mini-thumb" src="' + p.item.thumb + '" alt="" loading="lazy" onclick="loadEmbed(' + p.idx + ')">').join("") +
+            '</div>';
+    };
+
     if (!document.getElementById("admin-left-rail")) {
-        ["left", "right"].forEach(function(side) {
-            const rail = document.createElement("div");
-            rail.id = "admin-" + side + "-rail";
-            rail.className = "admin-side-rail";
-            rail.style.cssText = "position:fixed;" + side + ":8px;top:76px;width:160px;z-index:20;";
-            rail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
-            document.body.appendChild(rail);
-        });
+        const leftRail = document.createElement("div");
+        leftRail.id = "admin-left-rail";
+        leftRail.className = "admin-side-rail";
+        leftRail.style.cssText = "position:fixed;left:8px;top:76px;width:148px;z-index:20;";
+        document.body.appendChild(leftRail);
+        window.populateLeftGamesRail();
+
+        const rightRail = document.createElement("div");
+        rightRail.id = "admin-right-rail";
+        rightRail.className = "admin-side-rail";
+        rightRail.style.cssText = "position:fixed;right:8px;top:76px;width:160px;z-index:20;";
+        rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+        document.body.appendChild(rightRail);
     }
 
     const lazyObs = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries, obs) {

@@ -1066,7 +1066,7 @@
         function updateSidebarAdState(url) {
             if (!sidebarAdEl || !adContainerEl) return;
             const isTheater = playerPanelEl && playerPanelEl.classList.contains("theater-mode");
-            if (url && !isTheater && window.innerWidth >= 1100) {
+            if (!isTheater && window.innerWidth >= 900) {
                 sidebarAdEl.classList.add("visible");
                 const docHtml = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
                     "<scr" + "ipt>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<" + "/scr" + "ipt>" +
@@ -1654,12 +1654,23 @@
         botSlot.appendChild(botWide);
     }
     if (!document.getElementById("admin-left-rail")) {
+        window.populateLeftThumbRail = function() {
+            const lr = document.getElementById("admin-left-rail");
+            if (!lr || typeof embeds === "undefined" || !Array.isArray(embeds)) return;
+            const pool = embeds.map((item, idx) => ({ item, idx })).filter(x => x.item && x.item.thumb);
+            const picks = pool.sort(() => Math.random() - 0.5).slice(0, 14);
+            lr.innerHTML =
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+                '<span class="meta" style="font-size:0.68rem;font-weight:700;">MORE</span>' +
+                '<button type="button" class="btn" style="padding:1px 6px;font-size:0.72rem;" onclick="populateLeftThumbRail()">?</button>' +
+                '</div>' +
+                picks.map(x => '<img class="rail-mini-thumb" src="' + x.item.thumb + '" alt="" loading="lazy" onclick="loadEmbed(' + x.idx + ')">').join("");
+        };
         const leftRail = document.createElement("div");
         leftRail.id = "admin-left-rail"; leftRail.className = "admin-side-rail";
-        leftRail.style.cssText = "position:fixed;left:8px;top:76px;width:160px;max-height:calc(100vh - 90px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:20;";
-        leftRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
-        leftRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+        leftRail.style.cssText = "position:fixed;left:8px;top:76px;width:148px;max-height:calc(100vh - 90px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;z-index:20;";
         document.body.appendChild(leftRail);
+        window.populateLeftThumbRail();
         const rightRail = document.createElement("div");
         rightRail.id = "admin-right-rail"; rightRail.className = "admin-side-rail";
         rightRail.style.cssText = "position:fixed;right:8px;top:76px;width:160px;max-height:calc(100vh - 90px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:20;";

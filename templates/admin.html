@@ -1112,6 +1112,84 @@
     }
 })();
 </script>
+
+<script>
+(function() {
+    let prerollTimer = null;
+
+    function showLoadingPreroll() {
+        const box = document.getElementById("game-box") || document.getElementById("player-panel");
+        if (!box) return;
+        if (getComputedStyle(box).position === "static") {
+            box.style.position = "relative";
+        }
+
+        let overlay = document.getElementById("admin-loading-preroll");
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "admin-loading-preroll";
+            overlay.style.cssText = "position:absolute;inset:0;background:rgba(13,17,23,0.94);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;";
+            box.appendChild(overlay);
+        }
+
+        overlay.innerHTML =
+            '<div style="color:#8b949e;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;">Loading Module &bull; Advertisement</div>' +
+            '<div id="preroll-ad-slot" style="width:300px;height:250px;display:flex;align-items:center;justify-content:center;background:#161b22;border:1px solid #30363d;border-radius:6px;overflow:hidden;"></div>' +
+            '<button type="button" id="preroll-close-btn" class="btn" disabled style="min-width:140px;opacity:0.7;">Starting in 5s...</button>';
+
+        const slot = document.getElementById("preroll-ad-slot");
+        if (slot) {
+            const ifr = document.createElement("iframe");
+            ifr.scrolling = "no";
+            ifr.frameBorder = "0";
+            ifr.style.cssText = "width:300px;height:250px;border:0;overflow:hidden;";
+            ifr.srcdoc = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>" +
+                "<scr" + "ipt>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<" + "/scr" + "ipt>" +
+                "<scr" + "ipt data-cfasync='false' src='https://bauval.org'><" + "/scr" + "ipt>" +
+                "</body></html>";
+            slot.appendChild(ifr);
+        }
+
+        overlay.style.display = "flex";
+        clearInterval(prerollTimer);
+        let secs = 5;
+        const btn = document.getElementById("preroll-close-btn");
+        function closeOverlay() {
+            clearInterval(prerollTimer);
+            overlay.style.display = "none";
+            if (slot) slot.innerHTML = "";
+        }
+        if (btn) btn.onclick = closeOverlay;
+
+        prerollTimer = setInterval(function() {
+            secs -= 1;
+            if (secs <= 0) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = "1";
+                    btn.textContent = "Continue to Module";
+                }
+                closeOverlay();
+            } else if (btn) {
+                btn.textContent = "Starting in " + secs + "s...";
+            }
+        }, 1000);
+    }
+
+    const lobby = document.getElementById("games-lobby");
+    if (lobby) {
+        lobby.addEventListener("click", function(e) {
+            if (e.target.closest(".game-card") && !e.target.closest(".fav-star")) {
+                setTimeout(showLoadingPreroll, 50);
+            }
+        });
+    }
+    ["prev-btn", "next-btn", "reload-btn"].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", function() { setTimeout(showLoadingPreroll, 50); });
+    });
+})();
+</script>
 </body></html>";
         return ifr;
     }

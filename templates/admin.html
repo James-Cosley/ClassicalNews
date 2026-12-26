@@ -709,7 +709,7 @@
         </div>
 
         <!-- Games Lobby Grid -->
-        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn" id="mute-toggle-btn" onclick="toggleAdminMute()">Unmute Audio (Muted)</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn" id="mute-toggle-btn" onclick="toggleAdminMute()">Unmute Audio (Muted)</button><button type="button" class="btn primary" onclick="launchRandomModule()">Random Module</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
 <div id="admin-ad-728" style="width:100%;max-width:1220px;display:flex;justify-content:center;margin:10px auto;">
 <script>
   atOptions = {
@@ -1084,6 +1084,32 @@
         frameEl.addEventListener("load", enforceMuteState);
     }
     enforceMuteState();
+})();
+</script>
+
+<script>
+(function() {
+    window.launchRandomModule = function() {
+        const cards = Array.from(document.querySelectorAll("#games-lobby .game-card"));
+        if (!cards.length) return;
+        const pick = cards[Math.floor(Math.random() * cards.length)];
+        pick.click();
+    };
+    function refreshAdminAdFrames() {
+        if (document.visibilityState !== "visible") return;
+        document.querySelectorAll("#admin-left-rail iframe, #admin-right-rail iframe, #admin-ad-728 iframe, #admin-ad-300 iframe").forEach(function(ifr) {
+            const srcdoc = ifr.getAttribute("srcdoc");
+            if (srcdoc) ifr.setAttribute("srcdoc", srcdoc);
+        });
+    }
+    const lobby = document.getElementById("games-lobby");
+    if (lobby) {
+        lobby.addEventListener("click", function(e) {
+            if (e.target.closest(".game-card")) {
+                setTimeout(refreshAdminAdFrames, 400);
+            }
+        });
+    }
 })();
 </script>
 </body></html>";

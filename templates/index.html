@@ -657,7 +657,7 @@
                     <div class="meta" id="wordle-status" style="margin: 6px 0 0;">Guess today's 5-letter newsroom word.</div>
                 </div>
 
-                <div class="card" id="cahs-bell-card"><div class="meta" style="margin-bottom:4px;"><strong>CAHS CAMPUS CLOCK</strong></div><div id="bell-status" style="font-weight:700;font-size:1rem;">Checking schedule...</div><div id="bell-sub" class="meta" style="margin:4px 0 0;">Classical Academy High School &bull; Escondido</div></div><div class="card" id="trending-stories-card"><div class="meta" style="margin-bottom:6px;"><strong>MOST READ &amp; TRENDING</strong></div><div id="trending-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;"></div></div><div class="card" id="on-this-day-card"><div class="meta" style="margin-bottom:4px;"><strong>ON THIS DAY IN HISTORY</strong></div><div id="otd-year" style="font-weight:700;font-size:0.95rem;">Classical Almanac</div><p id="otd-text" style="font-size:0.85rem;margin:6px 0 0;line-height:1.45;">Loading historical milestone...</p></div><div class="card" id="tip-line-card"><div class="meta" style="margin-bottom:4px;"><strong>STUDENT TIP LINE</strong></div><p style="font-size:0.82rem;margin:0 0 8px;">Have a campus story idea or club announcement? Send it to the editorial desk.</p><input type="text" id="tip-author" placeholder="Your name (optional)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><textarea id="tip-text" rows="2" placeholder="Pitch a story or campus tip..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"></textarea><div style="display:flex;gap:6px;"><button type="button" class="btn primary" style="flex:1;font-size:0.8rem;" onclick="submitTip()">Send Tip</button><button type="button" class="btn" style="font-size:0.75rem;" onclick="toggleTipsDrawer()">Inbox</button></div><div id="tips-drawer" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;"><div id="tips-list" style="max-height:140px;overflow-y:auto;font-size:0.8rem;margin-bottom:6px;"></div><div style="display:flex;gap:4px;"><input type="password" id="tips-pin" placeholder="PIN" style="width:80px;padding:4px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn danger" style="font-size:0.72rem;padding:4px 8px;" onclick="clearTips()">Clear All</button></div></div></div><div class="card"><div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
+                <div class="card" id="caiman-trivia-card"><div class="meta" style="margin-bottom:4px;"><strong>DAILY CAIMAN TRIVIA</strong></div><div id="trivia-q" style="font-weight:700;font-size:0.9rem;margin-bottom:8px;">Loading question...</div><div id="trivia-opts" style="display:flex;flex-direction:column;gap:5px;"></div><div id="trivia-res" class="meta" style="margin-top:6px;"></div></div><div class="card" id="cahs-bell-card"><div class="meta" style="margin-bottom:4px;"><strong>CAHS CAMPUS CLOCK</strong></div><div id="bell-status" style="font-weight:700;font-size:1rem;">Checking schedule...</div><div id="bell-sub" class="meta" style="margin:4px 0 0;">Classical Academy High School &bull; Escondido</div></div><div class="card" id="trending-stories-card"><div class="meta" style="margin-bottom:6px;"><strong>MOST READ &amp; TRENDING</strong></div><div id="trending-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;"></div></div><div class="card" id="on-this-day-card"><div class="meta" style="margin-bottom:4px;"><strong>ON THIS DAY IN HISTORY</strong></div><div id="otd-year" style="font-weight:700;font-size:0.95rem;">Classical Almanac</div><p id="otd-text" style="font-size:0.85rem;margin:6px 0 0;line-height:1.45;">Loading historical milestone...</p></div><div class="card" id="tip-line-card"><div class="meta" style="margin-bottom:4px;"><strong>STUDENT TIP LINE</strong></div><p style="font-size:0.82rem;margin:0 0 8px;">Have a campus story idea or club announcement? Send it to the editorial desk.</p><input type="text" id="tip-author" placeholder="Your name (optional)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><textarea id="tip-text" rows="2" placeholder="Pitch a story or campus tip..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"></textarea><div style="display:flex;gap:6px;"><button type="button" class="btn primary" style="flex:1;font-size:0.8rem;" onclick="submitTip()">Send Tip</button><button type="button" class="btn" style="font-size:0.75rem;" onclick="toggleTipsDrawer()">Inbox</button></div><div id="tips-drawer" style="display:none;margin-top:8px;border-top:1px solid var(--border);padding-top:8px;"><div id="tips-list" style="max-height:140px;overflow-y:auto;font-size:0.8rem;margin-bottom:6px;"></div><div style="display:flex;gap:4px;"><input type="password" id="tips-pin" placeholder="PIN" style="width:80px;padding:4px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn danger" style="font-size:0.72rem;padding:4px 8px;" onclick="clearTips()">Clear All</button></div></div></div><div class="card"><div class="meta" style="margin-bottom: 4px;"><strong>CAIMAN READER POLL</strong></div>
                     <div id="poll-question" style="font-weight: 700; font-size: 0.92rem; margin-bottom: 10px;"></div>
                     <div id="poll-options"></div><div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;"><button type="button" class="btn" style="font-size:0.75rem;padding:4px 8px;" onclick="togglePollEditor()">Edit Poll (PIN)</button><div id="poll-editor-box" style="display:none;margin-top:8px;"><input type="password" id="poll-pin" placeholder="Editorial PIN" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="poll-new-q" placeholder="New poll question..." style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="poll-new-opts" placeholder="Options (comma-separated)" style="width:100%;margin-bottom:6px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" style="width:100%;font-size:0.8rem;" onclick="submitNewPoll()">Save New Poll</button></div></div>
                 </div>
@@ -1893,6 +1893,45 @@
         if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
         renderAlertBar(d.text || "");
     };
+})();
+</script>
+
+<script>
+(function() {
+    const bank = [
+        { q: "Which ancient Greek philosopher taught by asking probing questions?", opts: ["Socrates", "Archimedes", "Herodotus"], ans: 0 },
+        { q: "What river did Julius Caesar famously cross in 49 BC?", opts: ["Tiber", "Rubicon", "Danube"], ans: 1 },
+        { q: "Who wrote the epic poems The Iliad and The Odyssey?", opts: ["Virgil", "Homer", "Sophocles"], ans: 1 },
+        { q: "In Roman numerals, what value does the letter C represent?", opts: ["50", "100", "500"], ans: 1 },
+        { q: "Which Classical virtue represents steadfast courage in adversity?", opts: ["Fortitude", "Prudence", "Temperance"], ans: 0 },
+        { q: "What was the public gathering place at the center of ancient Athens?", opts: ["Forum", "Agora", "Colosseum"], ans: 1 },
+        { q: "Which author penned The Republic?", opts: ["Plato", "Aristotle", "Cicero"], ans: 0 }
+    ];
+    const item = bank[new Date().getDate() % bank.length];
+    const qEl = document.getElementById("trivia-q");
+    const optsEl = document.getElementById("trivia-opts");
+    const resEl = document.getElementById("trivia-res");
+    if (qEl && optsEl) {
+        qEl.textContent = item.q;
+        item.opts.forEach(function(opt, idx) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn";
+            b.style.cssText = "text-align:left;font-size:0.82rem;padding:5px 8px;";
+            b.textContent = opt;
+            b.onclick = function() {
+                if (!resEl) return;
+                if (idx === item.ans) {
+                    resEl.textContent = "Correct! Well reasoned.";
+                    resEl.style.color = "#2ea043";
+                } else {
+                    resEl.textContent = "Not quite ? the correct answer is " + item.opts[item.ans] + ".";
+                    resEl.style.color = "#d29922";
+                }
+            };
+            optsEl.appendChild(b);
+        });
+    }
 })();
 </script>
 </body>

@@ -369,3 +369,44 @@ setInterval(function() {
         }
     });
 }, 60000);
+
+
+(function() {
+    function makeAutoThumb(seed) {
+        const hues =;
+        const h1 = hues[seed % hues.length];
+        const h2 = (h1 + 45) % 360;
+        const svg = "<svg xmlns='http://w3.org' width='320' height='200' viewBox='0 0 320 200'>" +
+            "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+            "<stop offset='0%' stop-color='hsl(" + h1 + ",65%,24%)'/>" +
+            "<stop offset='100%' stop-color='hsl(" + h2 + ",70%,16%)'/>" +
+            "</linearGradient></defs>" +
+            "<rect width='320' height='200' fill='url(#g)'/>" +
+            "<circle cx='" + (70 + (seed * 31) % 180) + "' cy='" + (50 + (seed * 23) % 100) + "' r='" + (26 + seed % 22) + "' fill='hsl(" + h2 + ",80%,55%)' fill-opacity='0.28'/>" +
+            "<rect x='22' y='22' width='276' height='156' rx='8' fill='none' stroke='rgba(255,255,255,0.2)' stroke-width='2'/>" +
+            "<text x='160' y='106' fill='rgba(255,255,255,0.85)' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle'>#" + (seed + 1) + "</text>" +
+            "</svg>";
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    function upgradeMissingThumbs() {
+        document.querySelectorAll("#games-lobby .game-card").forEach(function(card, i) {
+            const img = card.querySelector("img");
+            const fb = card.querySelector(".game-thumb-fallback");
+            if (!img || img.style.display === "none" || (fb && fb.style.display !== "none")) {
+                if (fb) fb.style.display = "none";
+                if (img) {
+                    img.src = makeAutoThumb(i);
+                    img.style.display = "block";
+                }
+            }
+        });
+    }
+
+    const lobby = document.getElementById("games-lobby");
+    if (lobby) {
+        new MutationObserver(function() { setTimeout(upgradeMissingThumbs, 120); }).observe(lobby, { childList: true });
+        setTimeout(upgradeMissingThumbs, 300);
+        setTimeout(upgradeMissingThumbs, 1500);
+    }
+})();

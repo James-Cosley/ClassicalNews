@@ -731,7 +731,15 @@ def api_unlock_admin():
 def admin_hub():
     if not session.get("admin_unlocked"):
         return Response("You don't have access.", status=403, mimetype="text/plain")
-    return render_template("hope.html")
+    return render_template(
+        "admin.html",
+        articles=[],
+        poll_data=load_poll(),
+        all_embeds=load_embeds(),
+        word_of_day=get_word_of_day(),
+        wotd_entry=get_wotd_entry(),
+        today_str=datetime.now().strftime("%A, %B %d, %Y"),
+    )
 
 @app.route("/api/embeds", methods=["GET", "POST"])
 def api_embeds():

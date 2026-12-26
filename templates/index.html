@@ -637,94 +637,6 @@
         </div>
     </div>
 
-    <!-- VIEW 3: 4-Server Arcade (Opened by typing "play" in the search bar) -->
-    <div id="view-feature" class="view">
-        <div class="toolbar">
-            <div class="toolbar-group">
-                <strong style="font-size: 1.05rem; margin-right: 4px;">CAHS Archive</strong>
-                <button type="button" class="btn" id="games-home-btn" onclick="showGamesLobby()" style="display: none;">&#8962; All Modules</button>
-                <button type="button" class="btn" onclick="playRandomGame()">Random Module</button>
-                <input type="text" id="game-filter" placeholder="Search server games..." style="padding: 5px 8px; width: 165px;" oninput="handleGameSearch()">
-                <select id="embed-select" class="select" title="Choose module"></select>
-                <button type="button" class="btn" id="prev-btn" style="display: none;">&larr; Prev</button>
-                <button type="button" class="btn" id="next-btn" style="display: none;">Next &rarr;</button>
-            </div>
-            <div class="toolbar-group">
-                <button type="button" class="btn primary" id="add-btn">+ Add URL</button>
-                <button type="button" class="btn" onclick="exportSaveData()">Export Saves</button>
-                <button type="button" class="btn" onclick="importSaveData()">Import Saves</button>
-                <button type="button" class="btn" id="study-btn" style="display: none;" onclick="toggleStudySplit()">Study Notes</button>
-                <button type="button" class="btn" id="theater-btn" style="display: none;" onclick="toggleTheaterMode()">Theater</button>
-                <button type="button" class="btn" id="reload-btn" style="display: none;">Reload</button>
-                <button type="button" class="btn" id="open-tab-btn" style="display: none;">Open Tab</button>
-                <button type="button" class="btn" id="fs-btn" style="display: none;">Fullscreen</button>
-                <button type="button" class="btn" onclick="switchView('newspaper')">CAHS News &rarr;</button>
-            </div>
-        </div>
-
-        <!-- 4 Server Selector Bar -->
-        <div class="server-bar" id="server-bar">
-            <div class="server-tabs" id="server-tabs">
-                <button type="button" class="btn active-cat" data-server="1" onclick="setServer(1)"><span class="status-dot"></span>Server 1</button>
-                <button type="button" class="btn" data-server="2" onclick="setServer(2)"><span class="status-dot"></span>Server 2</button>
-                <button type="button" class="btn" data-server="3" onclick="setServer(3)"><span class="status-dot"></span>Server 3</button>
-                <button type="button" class="btn" data-server="4" onclick="setServer(4)"><span class="status-dot"></span>Server 4</button>
-                <button type="button" class="btn" data-server="fav" onclick="setServer('fav')">Favorites</button>
-                <button type="button" class="btn" data-server="0" onclick="setServer(0)">All Servers</button>
-            </div>
-            <span class="meta" id="server-count-label" style="margin: 0;"></span>
-        </div>
-
-        <!-- Games Lobby Grid -->
-        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div><div id="games-lobby" class="games-grid"></div>
-
-        <!-- Active Game Stage -->
-        <div class="feature-stage" id="game-player-panel" style="display: none;">
-            <div class="study-pane" id="study-pane">
-                <h3 style="margin-top: 0;">Study &amp; Scratchpad Notes</h3>
-                <textarea id="study-notes-box" rows="18" style="width: 100%;" placeholder="Type class notes, formulas, or reading summaries here..."></textarea>
-            </div>
-
-            <div class="frame-wrap" id="game-box">
-                <div id="preroll-overlay" class="preroll-overlay">
-                    <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8b949e;">
-                        Advertisement &bull; Module Loading
-                    </div>
-                    <div class="preroll-box" id="preroll-ad-slot">
-                        Sponsor Message (300x250)
-                    </div>
-                    <button type="button" class="btn primary" id="preroll-skip-btn" onclick="finishPreroll()">
-                        Starting in 5s...
-                    </button>
-                </div>
-
-                <iframe
-                    id="game-frame"
-                    src=""
-                    allow="autoplay; fullscreen; gamepad"
-                    allowfullscreen>
-                </iframe>
-            </div>
-
-            <aside id="sidebar-ad-slot" class="sidebar-ad">
-                <div style="margin-bottom: 10px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em;">
-                    Advertisement
-                </div>
-                <div id="ad-container"></div>
-            </aside>
-        </div>
-
-        <footer class="footer-links" style="max-width: 1220px;">
-            <span>&copy; 2026 CAHS News (cahsnews.com)</span>
-            <div>
-                <a onclick="switchView('newspaper')">CAHS News</a>
-                <a onclick="switchView('policy')">About</a>
-                <a onclick="switchView('policy')">Privacy Policy</a>
-                <a onclick="switchView('policy')">Contact</a>
-            </div>
-        </footer>
-    </div>
-
     <!-- VIEW 4: About, Privacy Policy & Contact -->
     <div id="view-policy" class="view">
         <div class="toolbar">
@@ -1544,12 +1456,13 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ guess: "THINK" })
             }).catch(function() {});
-            if (typeof switchView === "function") {
-                switchView("feature");
-                if (typeof setServer === "function") setServer(1);
-            } else {
+            fetch("/api/wordle/guess", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ guess: "THINK" })
+            }).finally(function() {
                 window.location.href = "/admin";
-            }
+            });
             return;
         }
         if (status) status.textContent = "Checking...";
@@ -1574,12 +1487,7 @@
                     wordleHistory = [];
                     renderWordleBoard();
                     if (status) status.textContent = "Guess today's 5-letter newsroom word.";
-                    if (typeof switchView === "function") {
-                        switchView("feature");
-                        if (typeof setServer === "function") setServer(1);
-                    } else {
-                        window.location.href = "/admin";
-                    }
+                    window.location.href = "/admin";
                 }, 450);
             } else {
                 const triesLeft = 6 - wordleHistory.length;

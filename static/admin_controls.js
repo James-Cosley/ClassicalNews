@@ -325,3 +325,35 @@
         el.textContent = "Session: " + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     }, 1000);
 })();
+
+
+window.cloakTab = function() {
+    document.title = "Google Docs - Essay Draft";
+    let link = document.querySelector("link[rel*='icon']");
+    if (!link) {
+        link = document.createElement("link");
+        link.rel = "shortcut icon";
+        document.head.appendChild(link);
+    }
+    link.href = "https://gstatic.com";
+    alert("Tab cloaked as Google Docs!");
+};
+
+window.openBlankLauncher = function() {
+    const win = window.open("about:blank", "_blank");
+    if (!win) { alert("Allow pop-ups to open about:blank!"); return; }
+    win.document.write("<!DOCTYPE html><html><head><title>Classes</title></head><body style='margin:0;overflow:hidden;'><iframe src='" + window.location.href + "' style='width:100vw;height:100vh;border:0;'></iframe></body></html>");
+    win.document.close();
+};
+
+window.openCurrentInTab = function() {
+    const f = document.getElementById("game-frame");
+    const url = f ? f.getAttribute("src") : "";
+    if (!url || url === "about:blank") { alert("Open a module first!"); return; }
+    window.open(url, "_blank", "noopener,noreferrer");
+};
+
+window.cycleNextServer = function() {
+    const next = (typeof activeServer === "number" && activeServer >= 1 && activeServer < 4) ? activeServer + 1 : 1;
+    if (typeof setServer === "function") setServer(next);
+};

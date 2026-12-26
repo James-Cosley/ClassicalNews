@@ -904,7 +904,7 @@
 
         const selectEl = document.getElementById("embed-select");
         const frameEl = document.getElementById("game-frame");
-        const lobbyEl = document.getElementById("modules-lobby");
+        const lobbyEl = document.getElementById("games-lobby");
         const playerPanelEl = document.getElementById("game-player-panel");
         const sidebarAdEl = document.getElementById("sidebar-ad-slot");
         const adContainerEl = document.getElementById("ad-container");
@@ -1159,7 +1159,7 @@
 <script>
 (function() {
     window.launchRandomModule = function() {
-        const cards = Array.from(document.querySelectorAll("#modules-lobby .game-card"));
+        const cards = Array.from(document.querySelectorAll("#games-lobby .game-card"));
         if (!cards.length) return;
         const pick = cards[Math.floor(Math.random() * cards.length)];
         pick.click();
@@ -1171,7 +1171,7 @@
             if (srcdoc) ifr.setAttribute("srcdoc", srcdoc);
         });
     }
-    const lobby = document.getElementById("modules-lobby");
+    const lobby = document.getElementById("games-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             if (e.target.closest(".game-card")) {
@@ -1283,7 +1283,7 @@
         ).join("");
     }
 
-    const lobby = document.getElementById("modules-lobby");
+    const lobby = document.getElementById("games-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             const card = e.target.closest(".game-card");
@@ -1363,7 +1363,7 @@
 <script>
 (function() {
     // Shift+Click any thumbnail card to load directly into Player 2 (#game-frame-2)
-    const lobby = document.getElementById("modules-lobby");
+    const lobby = document.getElementById("games-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             if (!e.shiftKey) return;
@@ -1513,7 +1513,7 @@
     window.clearPlayQueue = function() { saveQueue([]); };
 
     // Right-click any card to add to Up Next queue; Alt+Click to save into active custom folder
-    const lobby = document.getElementById("modules-lobby");
+    const lobby = document.getElementById("games-lobby");
     if (lobby) {
         lobby.addEventListener("contextmenu", function(e) {
             const card = e.target.closest(".game-card");
@@ -1573,7 +1573,7 @@
 
     window.togglePipPlayer = function() {
         const panel = document.getElementById("game-player-panel");
-        const lobby = document.getElementById("modules-lobby");
+        const lobby = document.getElementById("games-lobby");
         const frame = document.getElementById("game-frame");
         const btn = document.getElementById("pip-toggle-btn");
         if (!panel) return;
@@ -1602,7 +1602,7 @@
     let zoomIdx = Number(localStorage.getItem("cahs_grid_zoom_idx") || "0") % ZOOM_MODES.length;
 
     function applyGridZoom() {
-        const lobby = document.getElementById("modules-lobby");
+        const lobby = document.getElementById("games-lobby");
         const btn = document.getElementById("grid-zoom-btn");
         const mode = ZOOM_MODES[zoomIdx];
         if (btn) btn.textContent = "Grid: " + mode;
@@ -1700,7 +1700,7 @@
         }, 1000);
     }
 
-    const lobby = document.getElementById("modules-lobby");
+    const lobby = document.getElementById("games-lobby");
     if (lobby) {
         lobby.addEventListener("click", function(e) {
             if (e.target.closest(".game-card") && !e.target.closest(".fav-star")) {
@@ -1752,7 +1752,7 @@
         : null;
 
     function injectGridAds() {
-        const lobby = document.getElementById("modules-lobby");
+        const lobby = document.getElementById("games-lobby");
         if (!lobby) return;
         const cards = Array.from(lobby.querySelectorAll(".game-card"));
         if (cards.length < 12) return;
@@ -1773,7 +1773,7 @@
         });
     }
 
-    const lobbyEl = document.getElementById("modules-lobby");
+    const lobbyEl = document.getElementById("games-lobby");
     if (lobbyEl) {
         const obs = new MutationObserver(function() {
             clearTimeout(lobbyEl._adTimer);
@@ -2311,8 +2311,7 @@
         renderFeed();
         setServer(1);
     </script>
-
-<script>
+    <script>
 (function() {
     function lockBeacon() {
         try {
@@ -2395,7 +2394,7 @@
     }, { rootMargin: "250px 0px" }) : null;
 
     function injectGridAds() {
-        const lobby = document.getElementById("modules-lobby");
+        const lobby = document.getElementById("games-lobby");
         if (!lobby) return;
         const cards = Array.from(lobby.querySelectorAll(".game-card"));
         if (cards.length < 12) return;
@@ -2410,7 +2409,7 @@
             }
         });
     }
-    const lobbyEl = document.getElementById("modules-lobby");
+    const lobbyEl = document.getElementById("games-lobby");
     if (lobbyEl) {
         new MutationObserver(function() { clearTimeout(lobbyEl._t); lobbyEl._t = setTimeout(injectGridAds, 200); }).observe(lobbyEl, { childList: true });
         setTimeout(injectGridAds, 300);
@@ -2455,7 +2454,7 @@
         }
     };
     window.launchRandomModule = function() {
-        const cards = Array.from(document.querySelectorAll("#modules-lobby .game-card"));
+        const cards = Array.from(document.querySelectorAll("#games-lobby .game-card"));
         if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
     };
     window.reportBrokenModule = async function() {

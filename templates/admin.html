@@ -1797,5 +1797,40 @@
     setInterval(updateFavBadge, 1500); updateFavBadge();
 })();
 </script>
+
+<script>
+(function() {
+    function lockSessionBeacon() {
+        try {
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon("/api/lock-admin");
+            } else {
+                fetch("/api/lock-admin", { method: "POST", keepalive: true }).catch(function() {});
+            }
+        } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "hidden") {
+            lockSessionBeacon();
+        }
+    });
+    window.addEventListener("pagehide", lockSessionBeacon);
+    let lastEnter = 0;
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            const now = Date.now();
+            if (now - lastEnter < 1000) {
+                lastEnter = 0;
+                lockSessionBeacon();
+                const frame = document.getElementById("game-frame");
+                if (frame) frame.src = "about:blank";
+                window.location.href = "/";
+            } else {
+                lastEnter = now;
+            }
+        }
+    }, true);
+})();
+</script>
 </body>
 </html>

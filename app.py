@@ -724,13 +724,50 @@ def api_unlock_admin():
     typed = str(data.get("word", "")).strip().lower()
     if typed and typed == get_word_of_day().lower():
         session["admin_unlocked"] = True
+        session["admin_unlocked_at"] = time.time()
         return jsonify({"ok": True})
     return jsonify({"ok": False}), 403
 
+ACCESS_DENIED_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>403 Restricted &bull; CAHS News</title>
+<style>
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:#f6f3eb; color:#1c1917; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .box { max-width:480px; width:100%; background:#fffdf9; border:1px solid #d6cfc2; border-top:4px solid #7f1d1d; border-radius:6px; padding:32px 28px; box-shadow:0 8px 24px rgba(0,0,0,0.08); text-align:center; }
+  .kicker { font-family: system-ui, sans-serif; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#7f1d1d; margin-bottom:8px; }
+  h1 { margin:0 0 12px; font-size:1.65rem; line-height:1.2; }
+  p { font-family: system-ui, -apple-system, sans-serif; font-size:0.92rem; line-height:1.55; color:#57534e; margin:0 0 22px; }
+  a.btn { display:inline-block; font-family: system-ui, sans-serif; font-size:0.85rem; font-weight:600; text-decoration:none; background:#1c1917; color:#fff; padding:10px 18px; border-radius:5px; }
+  a.btn:hover { background:#44403c; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="kicker">CAHS News &bull; Editorial Desk</div>
+    <h1>Restricted Access</h1>
+    <p>This section is reserved for authorized newsroom sessions. Your session may have expired or you navigated here directly without verification.</p>
+    <a class="btn" href="/">&larr; Return to CAHS News Front Page</a>
+  </div>
+</body>
+</html>"""
+
+@app.route("/api/lock-admin", methods=["POST", "GET"])
+def api_lock_admin():
+    session.pop("admin_unlocked", None)
+    session.pop("admin_unlocked_at", None)
+    return jsonify({"ok": True, "locked": True})
+
 @app.route("/admin")
 def admin_hub():
-    if not session.get("admin_unlocked"):
-        return Response("You don't have access.", status=403, mimetype="text/plain")
+    unlocked = session.get("admin_unlocked")
+    unlocked_at = float(session.get("admin_unlocked_at", 0) or 0)
+    if not unlocked or (time.time() - unlocked_at) > 1800:
+        session.pop("admin_unlocked", None)
+        session.pop("admin_unlocked_at", None)
+        return Response(ACCESS_DENIED_HTML, status=403, mimetype="text/html")
     return render_template(
         "admin.html",
         articles=[],
@@ -831,6 +868,7 @@ def api_wordle_guess():
     if solved:
         rotate_wordle_word(target)
         session["admin_unlocked"] = True
+        session["admin_unlocked_at"] = time.time()
 
     return jsonify({"guess": guess, "result": result, "solved": solved})
 

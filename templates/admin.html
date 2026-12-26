@@ -1150,7 +1150,21 @@
         wrap.insertAdjacentElement("afterend", underBar);
     }
 
-    // B. Inject clean 728x90 ad rows every 24 cards in #games-lobby without breaking card clicks
+    // B. Lazy-load 728x90 ad rows every 12 cards only when scrolled within 250px of viewport
+    const lazyAdObserver = ("IntersectionObserver" in window)
+        ? new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(entry) {
+                if (!entry.isIntersecting) return;
+                const row = entry.target;
+                if (!row.dataset.adLoaded) {
+                    row.dataset.adLoaded = "1";
+                    row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+                }
+                obs.unobserve(row);
+            });
+        }, { rootMargin: "250px 0px" })
+        : null;
+
     function injectGridAds() {
         const lobby = document.getElementById("games-lobby");
         if (!lobby) return;
@@ -1161,8 +1175,14 @@
             if ((idx + 1) % 12 === 0 && idx < cards.length - 1) {
                 const row = document.createElement("div");
                 row.className = "in-grid-ad-row";
-                row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+                row.style.minHeight = "90px";
                 card.insertAdjacentElement("afterend", row);
+                if (lazyAdObserver) {
+                    lazyAdObserver.observe(row);
+                } else {
+                    row.dataset.adLoaded = "1";
+                    row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+                }
             }
         });
     }

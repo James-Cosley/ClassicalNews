@@ -27,6 +27,9 @@
   .res-l { color:#dc2626; font-weight:800; }
   .res-t { color:#d97706; font-weight:800; }
   .loc-tag { font-size:0.7rem; padding:2px 6px; border:1px solid var(--border); text-transform:uppercase; font-weight:700; }
+
+  .sports-rail { display:none; position:fixed; top:90px; width:160px; z-index:20; }
+  @media (min-width: 1460px) { .sports-rail { display:block; } }
 </style>
 </head>
 <body>
@@ -53,6 +56,41 @@
     <button type="button" class="btn" onclick="filterSport('Volleyball', this)">Volleyball</button>
     <button type="button" class="btn" onclick="filterSport('Track', this)">Track &amp; Cross Country</button>
     <div class="record-pill" id="season-record">Season Record: 0W - 0L - 0T</div>
+  </div>
+  
+  <div style="max-width:1120px;margin:12px auto 0;padding:0 16px;display:flex;justify-content:center;">
+    <iframe scrolling="no" frameborder="0" style="width:728px;max-width:100%;height:90px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'6cd1598fabdcb3653dcd7d4c28b04bb6','format':'iframe','height':90,'width':728,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      
+  <div style="max-width:1120px;margin:0 auto 28px;padding:0 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;">
+    <iframe scrolling="no" frameborder="0" style="width:300px;height:250px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+    <iframe scrolling="no" frameborder="0" style="width:300px;height:250px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+  <div class="sports-rail" style="left:8px;">
+    <iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+  <div class="sports-rail" style="right:8px;">
+    <iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+</body></html>"></iframe>
   </div>
   <div class="wrap">
     <div class="card">

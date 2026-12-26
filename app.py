@@ -1,3 +1,4 @@
+import re
 ﻿
 
 import base64
@@ -1435,6 +1436,25 @@ def api_subscribe():
             return jsonify({"error": "Invalid Editorial PIN"}), 403
         return jsonify({"subscribers": subs, "count": len(subs)})
     return jsonify({"ok": True, "count": len(subs)})
+
+
+@app.route("/api/admin-add-embed", methods=["POST"])
+def api_admin_add_embed():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    raw_url = str(data.get("url", "")).strip()
+    m = re.search(r'src=["\']([^"\']+)["\']', raw_url, flags=re.I)
+    clean_url = (m.group(1) if m else raw_url).strip()
+    if not clean_url.startswith("http"):
+        return jsonify({"error": "Valid https:// URL required"}), 400
+    name = str(data.get("name", "")).strip() or "New Module"
+    thumb = str(data.get("thumb", "")).strip()
+    embeds = load_embeds()
+    if not any(str(e.get("url", "")).strip() == clean_url for e in embeds):
+        embeds.insert(0, {"name": name, "url": clean_url, "thumb": thumb})
+        save_embeds(embeds)
+    return jsonify({"ok": True, "embeds": load_embeds()})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

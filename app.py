@@ -1404,23 +1404,6 @@ def api_sponsor_inquiry():
     return jsonify({"ok": True})
 
 
-@app.route("/robots.txt")
-def robots_txt():
-    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://caimanchronicle.org"
-    return app.response_class(body, mimetype="text/plain")
-
-@app.route("/sitemap.xml")
-def sitemap_xml():
-    base = "https://caimanchronicle.org"
-    urls = [f"{base}/", f"{base}/sports", f"{base}/clubs", f"{base}/study", f"{base}/advertise"]
-    for art in load_articles():
-        aid = str(art.get("id", "")).strip()
-        if aid:
-            urls.append(f"{base}/?story={aid}")
-    xml_items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">{xml_items}</urlset>'
-    return app.response_class(xml, mimetype="application/xml")
-
 @app.route("/api/subscribe", methods=["GET", "POST"])
 def api_subscribe():
     conn = get_db()

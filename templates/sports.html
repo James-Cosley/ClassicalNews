@@ -5,83 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caiman Athletics &amp; Scoreboard &bull; The Caiman Chronicle</title>
 <style>
-  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:#f6f3ea; color:#181715; }
-  header { background:#fcfaf3; border-bottom:3px double #cfc8b8; padding:18px 16px; text-align:center; }
-  header h1 { margin:0; font-size:2rem; letter-spacing:-0.02em; text-transform:uppercase; }
-  .sub { font-family:system-ui, sans-serif; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color:#57534d; margin-top:4px; }
-  .bar { background:#fcfaf3; border-bottom:1px solid #cfc8b8; padding:8px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-  .btn { font-family:Georgia, serif; font-size:0.84rem; padding:6px 12px; border:1px solid #cfc8b8; background:#fff; color:#181715; border-radius:2px; cursor:pointer; text-decoration:none; }
-  .btn.primary { background:#7f1d1d; color:#fff; border-color:#7f1d1d; }
-  .wrap { max-width:1040px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
-  .card { background:#fcfaf3; border:1px solid #cfc8b8; border-top:2px solid #181715; padding:18px; border-radius:2px; }
-  .meta { font-family:system-ui, sans-serif; font-size:0.76rem; color:#57534d; text-transform:uppercase; letter-spacing:0.06em; }
-  table { width:100%; border-collapse:collapse; margin-top:10px; font-family:system-ui, sans-serif; font-size:0.86rem; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #cfc8b8; }
-  th { font-size:0.74rem; text-transform:uppercase; color:#57534d; }
-  .win { color:#166534; font-weight:700; }
+  :root { --bg:#f6f3ea; --card:#fcfaf3; --text:#181715; --muted:#57534d; --border:#cfc8b8; --accent:#7f1d1d; }
+  body.dark { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#f85149; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:3px double var(--border); padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:2.1rem; letter-spacing:-0.02em; text-transform:uppercase; }
+  .sub { font-family:system-ui, sans-serif; font-size:0.76rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+  .bar { background:var(--card); border-bottom:1px solid var(--border); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .btn { font-family:Georgia, serif; font-size:0.82rem; padding:6px 11px; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:2px; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btn.active-tab { background:var(--text); color:var(--bg); border-color:var(--text); font-weight:700; }
+  .tabs { max-width:1120px; margin:14px auto 0; padding:0 16px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .record-pill { margin-left:auto; font-family:system-ui, sans-serif; font-size:0.8rem; font-weight:700; padding:5px 10px; border:1px solid var(--border); background:var(--card); border-radius:2px; }
+  .wrap { max-width:1120px; margin:16px auto 28px; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-top:2px solid var(--text); padding:18px; border-radius:2px; }
+  .meta { font-family:system-ui, sans-serif; font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-family:system-ui, sans-serif; font-size:0.85rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--border); }
+  th { font-size:0.72rem; text-transform:uppercase; color:var(--muted); }
+  .res-w { color:#16a34a; font-weight:800; }
+  .res-l { color:#dc2626; font-weight:800; }
+  .res-t { color:#d97706; font-weight:800; }
+  .loc-tag { font-size:0.7rem; padding:2px 6px; border:1px solid var(--border); text-transform:uppercase; font-weight:700; }
 </style>
 </head>
 <body>
   <header>
     <div class="sub">The Caiman Chronicle &bull; Escondido, CA</div>
     <h1>Caiman Athletics &amp; Scoreboard</h1>
-    <div class="sub">Coastal League Coverage &bull; Varsity &amp; JV Box Scores</div>
+    <div class="sub">Coastal League Coverage &bull; Varsity &amp; JV Box Scores &bull; Schedules</div>
   </header>
   <div class="bar">
-    <a class="btn" href="/">&larr; Front Page</a>
     <div style="display:flex;gap:8px;align-items:center;">
-      <button type="button" class="btn primary" onclick="addScore()">+ Post Score (PIN)</button>
+      <a class="btn" href="/">&larr; Front Page</a>
+      <button type="button" class="btn" onclick="document.body.classList.toggle('dark')">Newsprint / Dark</button>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="btn primary" onclick="addScore()">+ Post Score (PIN)</button>
+      <button type="button" class="btn" onclick="addUpcomingGame()">+ Add Game (PIN)</button>
+      <button type="button" class="btn" onclick="editSpotlight()">Edit Spotlight (PIN)</button>
+    </div>
+  </div>
+  <div class="tabs" id="sport-tabs">
+    <button type="button" class="btn active-tab" onclick="filterSport('All', this)">All Sports</button>
+    <button type="button" class="btn" onclick="filterSport('Basketball', this)">Basketball</button>
+    <button type="button" class="btn" onclick="filterSport('Soccer', this)">Soccer</button>
+    <button type="button" class="btn" onclick="filterSport('Volleyball', this)">Volleyball</button>
+    <button type="button" class="btn" onclick="filterSport('Track', this)">Track &amp; Cross Country</button>
+    <div class="record-pill" id="season-record">Season Record: 0W - 0L - 0T</div>
   </div>
   <div class="wrap">
     <div class="card">
       <div class="meta">Latest Final Results</div>
       <h2 style="margin:4px 0 8px;">Caiman Scoreboard</h2>
-      <table>
-        <thead><tr><th>Sport</th><th>Matchup</th><th>Score</th><th>Date</th></tr></thead>
-        <tbody id="scores-body"></tbody>
-      </table>
+      <table><thead><tr><th>Sport</th><th>Matchup</th><th>Score</th><th>Date</th><th>Cheer</th></tr></thead><tbody id="scores-body"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="meta">Mark Your Calendar</div>
+      <h2 style="margin:4px 0 8px;">Upcoming Matchups</h2>
+      <table><thead><tr><th>Date &amp; Time</th><th>Sport</th><th>Opponent</th><th>Site</th></tr></thead><tbody id="schedule-body"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="meta">Caiman Spotlight</div>
+      <h2 id="spot-name" style="margin:4px 0 4px;"></h2>
+      <div id="spot-sport" class="meta" style="color:var(--accent);font-weight:700;margin-bottom:8px;"></div>
+      <div id="spot-stats" style="font-weight:700;font-size:0.9rem;margin-bottom:8px;"></div>
+      <p id="spot-blurb" style="font-size:0.9rem;line-height:1.55;margin:0;"></p>
     </div>
     <div class="card">
       <div class="meta">Coastal League Desk</div>
-      <h2 style="margin:4px 0 8px;">Athletics Coverage</h2>
+      <h2 style="margin:4px 0 8px;">Athletics Stories &amp; Recaps</h2>
       <div id="sports-articles" style="display:flex;flex-direction:column;gap:12px;margin-top:10px;"></div>
     </div>
   </div>
 <script>
-const initialScores = {{ scores | tojson | safe }};
+let scoresData = {{ scores | tojson | safe }};
+let scheduleData = {{ schedule | tojson | safe }};
+let spotlightData = {{ spotlight | tojson | safe }};
 const sportsArticles = {{ sports_articles | tojson | safe }};
+let currentSportFilter = "All";
 
-function renderScores(list) {
+function matchesSport(text) {
+    if (currentSportFilter === "All") return true;
+    const t = String(text || "").toLowerCase();
+    if (currentSportFilter === "Track") return t.includes("track") || t.includes("cross");
+    return t.includes(currentSportFilter.toLowerCase());
+}
+
+function updateSeasonRecord() {
+    let w = 0, l = 0, t = 0;
+    scoresData.filter(s => matchesSport(s.sport)).forEach(s => {
+        const sc = String(s.score || "").trim().toUpperCase();
+        if (sc.startsWith("W")) w++;
+        else if (sc.startsWith("L")) l++;
+        else if (sc.startsWith("T")) t++;
+    });
+    document.getElementById("season-record").textContent = "Record (" + currentSportFilter + "): " + w + "W - " + l + "L - " + t + "T";
+}
+
+function renderScores() {
     const tbody = document.getElementById("scores-body");
-    tbody.innerHTML = list.map(s =>
-        '<tr><td><strong>' + s.sport + '</strong></td><td>' + s.matchup + '</td><td class="win">' + s.score + '</td><td>' + s.date + '</td></tr>'
+    const list = scoresData.filter(s => matchesSport(s.sport));
+    const cheers = JSON.parse(localStorage.getItem("cahs_game_cheers") || "{}");
+    tbody.innerHTML = list.map(s => {
+        const key = s.sport + "|" + s.matchup + "|" + s.date;
+        const count = cheers[key] || 0;
+        const sc = String(s.score || "").trim().toUpperCase();
+        const cls = sc.startsWith("W") ? "res-w" : (sc.startsWith("L") ? "res-l" : "res-t");
+        return '<tr><td><strong>' + s.sport + '</strong></td><td>' + s.matchup + '</td><td class="' + cls + '">' + s.score + '</td><td>' + s.date + '</td>' +
+               '<td><button type="button" class="btn" style="padding:2px 7px;font-size:0.75rem;" onclick="cheerGame(\'' + key.replace(/'/g, "") + '\')">Cheer (' + count + ')</button></td></tr>';
+    }).join("");
+    updateSeasonRecord();
+}
+
+window.cheerGame = function(key) {
+    const cheers = JSON.parse(localStorage.getItem("cahs_game_cheers") || "{}");
+    cheers[key] = (cheers[key] || 0) + 1;
+    localStorage.setItem("cahs_game_cheers", JSON.stringify(cheers));
+    renderScores();
+};
+
+function renderSchedule() {
+    const tbody = document.getElementById("schedule-body");
+    const list = scheduleData.filter(g => matchesSport(g.sport));
+    tbody.innerHTML = list.map(g =>
+        '<tr><td><strong>' + g.date + '</strong><br><span class="meta">' + g.time + '</span></td><td>' + g.sport + '</td><td>' + g.opponent + '</td><td><span class="loc-tag">' + g.loc + '</span></td></tr>'
     ).join("");
+}
+
+function renderSpotlight() {
+    document.getElementById("spot-name").textContent = spotlightData.name || "";
+    document.getElementById("spot-sport").textContent = spotlightData.sport || "";
+    document.getElementById("spot-stats").textContent = spotlightData.stats || "";
+    document.getElementById("spot-blurb").textContent = spotlightData.blurb || "";
 }
 
 function renderSportsArticles() {
     const box = document.getElementById("sports-articles");
-    if (!sportsArticles.length) {
-        box.innerHTML = '<p style="color:#57534d;font-family:system-ui,sans-serif;font-size:0.88rem;">No athletics stories published yet. Publish an article under the <strong>Athletics</strong> category on the front page to feature it here!</p>';
+    const list = sportsArticles.filter(a => matchesSport(a.title + " " + (a.subtitle || "")));
+    if (!list.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-family:system-ui,sans-serif;font-size:0.86rem;">No matching athletics stories yet. Publish under the <strong>Athletics</strong> category on the front page to feature stories here.</p>';
         return;
     }
-    box.innerHTML = sportsArticles.map(a =>
-        '<div style="border-bottom:1px solid #cfc8b8;padding-bottom:10px;">' +
+    box.innerHTML = list.map(a =>
+        '<div style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
         '<div class="meta">' + a.date + ' &bull; By ' + a.author + '</div>' +
-        '<h3 style="margin:4px 0;"><a href="/?story=' + encodeURIComponent(a.id) + '" style="color:#181715;text-decoration:none;">' + a.title + '</a></h3>' +
-        (a.subtitle ? '<div style="font-size:0.88rem;color:#57534d;">' + a.subtitle + '</div>' : '') +
-        '</div>'
+        '<h3 style="margin:4px 0;"><a href="/?story=' + encodeURIComponent(a.id) + '" style="color:inherit;text-decoration:none;">' + a.title + '</a></h3>' +
+        (a.subtitle ? '<div style="font-size:0.86rem;color:var(--muted);">' + a.subtitle + '</div>' : '') + '</div>'
     ).join("");
 }
+
+window.filterSport = function(sport, btn) {
+    currentSportFilter = sport;
+    document.querySelectorAll("#sport-tabs .btn").forEach(b => b.classList.remove("active-tab"));
+    if (btn) btn.classList.add("active-tab");
+    renderScores();
+    renderSchedule();
+    renderSportsArticles();
+};
 
 async function addScore() {
     const pin = prompt("Enter Editorial PIN:");
     if (!pin) return;
-    const sport = prompt("Sport (e.g., Varsity Boys Basketball):", "Varsity Basketball");
+    const sport = prompt("Sport (e.g., Varsity Boys Basketball):", "Varsity Boys Basketball");
     if (!sport) return;
     const matchup = prompt("Matchup (e.g., CAHS vs. Bishop's):", "CAHS vs. Opponent");
     if (!matchup) return;
-    const score = prompt("Final Score (e.g., W 64-58):", "W 64-58");
+    const score = prompt("Final Score (start with W, L, or T ? e.g., W 64-58):", "W 64-58");
     if (!score) return;
     const res = await fetch("/api/sports-scores", {
         method: "POST",
@@ -90,10 +180,59 @@ async function addScore() {
     });
     const d = await res.json();
     if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
-    renderScores(d.scores || []);
+    scoresData = d.scores || [];
+    renderScores();
 }
 
-renderScores(initialScores);
+async function addUpcomingGame() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const sport = prompt("Sport:", "Varsity Boys Basketball");
+    if (!sport) return;
+    const opponent = prompt("Opponent (e.g., vs. Francis Parker):", "vs. Opponent");
+    if (!opponent) return;
+    const date = prompt("Date (e.g., Jan 15):", "Jan 15");
+    if (!date) return;
+    const time = prompt("Start Time (e.g., 6:30 PM):", "6:30 PM");
+    if (!time) return;
+    const loc = prompt("Home or Away:", "Home");
+    if (!loc) return;
+    const res = await fetch("/api/sports-extra", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim(), action: "add_game", sport, opponent, date, time, loc })
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+    scheduleData = d.schedule || [];
+    renderSchedule();
+}
+
+async function editSpotlight() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const name = prompt("Athlete Name:", spotlightData.name);
+    if (!name) return;
+    const sport = prompt("Sport & Grade:", spotlightData.sport);
+    if (!sport) return;
+    const stats = prompt("Key Highlight / Stat Line:", spotlightData.stats);
+    if (!stats) return;
+    const blurb = prompt("Short Write-Up:", spotlightData.blurb);
+    if (!blurb) return;
+    const res = await fetch("/api/sports-extra", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim(), action: "set_spotlight", name, sport, stats, blurb })
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+    spotlightData = d.spotlight || spotlightData;
+    renderSpotlight();
+}
+
+renderScores();
+renderSchedule();
+renderSpotlight();
 renderSportsArticles();
 </script>
 </body>

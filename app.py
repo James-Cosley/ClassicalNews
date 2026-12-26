@@ -1104,11 +1104,73 @@ def load_scores():
             conn.close()
     return list(DEFAULT_SCORES)
 
+DEFAULT_SCHEDULE = [
+    {"sport": "Varsity Boys Basketball", "opponent": "vs. La Jolla Country Day", "date": "Jan 7", "time": "7:00 PM", "loc": "Home"},
+    {"sport": "Varsity Girls Soccer", "opponent": "at Francis Parker", "date": "Jan 9", "time": "4:30 PM", "loc": "Away"},
+    {"sport": "Varsity Boys Soccer", "opponent": "vs. Santa Fe Christian", "date": "Jan 12", "time": "5:00 PM", "loc": "Home"}
+]
+
+DEFAULT_SPOTLIGHT = {
+    "name": "Caiman Varsity Athletics",
+    "sport": "Winter & Spring Coastal League",
+    "stats": "Coastal League Contenders ? Escondido, CA",
+    "blurb": "Highlighting standout student-athlete performances, sportsmanship, and academic excellence across Classical Academy High School."
+}
+
+def load_sports_extra():
+    schedule, spotlight = list(DEFAULT_SCHEDULE), dict(DEFAULT_SPOTLIGHT)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_key, store_val FROM kv_store WHERE store_key IN ('sports_schedule', 'sports_spotlight')")
+                for row in cur.fetchall() or []:
+                    if row["store_key"] == "sports_schedule" and row["store_val"]:
+                        schedule = json.loads(row["store_val"])
+                    elif row["store_key"] == "sports_spotlight" and row["store_val"]:
+                        spotlight = json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return schedule, spotlight
+
+@app.route("/api/sports-extra", methods=["POST"])
+def api_sports_extra():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    schedule, spotlight = load_sports_extra()
+    if data.get("action") == "add_game":
+        schedule.insert(0, {
+            "sport": str(data.get("sport", "Varsity")).strip(),
+            "opponent": str(data.get("opponent", "vs. Opponent")).strip(),
+            "date": str(data.get("date", "TBD")).strip(),
+            "time": str(data.get("time", "5:00 PM")).strip(),
+            "loc": str(data.get("loc", "Home")).strip()
+        })
+        schedule = schedule[:20]
+    elif data.get("action") == "set_spotlight":
+        spotlight = {
+            "name": str(data.get("name", spotlight["name"])).strip(),
+            "sport": str(data.get("sport", spotlight["sport"])).strip(),
+            "stats": str(data.get("stats", spotlight["stats"])).strip(),
+            "blurb": str(data.get("blurb", spotlight["blurb"])).strip()
+        }
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('sports_schedule', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(schedule, ensure_ascii=False),))
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('sports_spotlight', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(spotlight, ensure_ascii=False),))
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "schedule": schedule, "spotlight": spotlight})
+
 @app.route("/sports")
 def sports_hub():
     all_arts = load_articles()
     sports_arts = [a for a in all_arts if str(a.get("category", "")).lower() in ("athletics", "sports")]
-    return render_template("sports.html", scores=load_scores(), sports_articles=sports_arts)
+    schedule, spotlight = load_sports_extra()
+    return render_template("sports.html", scores=load_scores(), sports_articles=sports_arts, schedule=schedule, spotlight=spotlight)
 
 @app.route("/api/sports-scores", methods=["GET", "POST"])
 def api_sports_scores():

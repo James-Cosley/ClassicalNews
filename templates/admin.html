@@ -981,9 +981,34 @@
                     pushAdSenseUnit(adContainerEl, AD_SLOTS.arcade160x600, "display:inline-block;width:160px;height:600px", "");
                 } else {
                     adContainerEl.innerHTML = `
-                        <div style="border: 1px dashed #30363d; border-radius: 6px; padding: 16px 8px; color: #8b949e;">
-                            Advertisement<br>(160x600)
-                        </div>
+                        <iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;"
+                            srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+                            <script>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<\/script>
+                            <script data-cfasync='false' src='https://bauval.org'><\/script>
+                            
+<script>
+(function() {
+    document.querySelectorAll("#view-feature .ad-slot-card, #sidebar-ad .ad-slot-card").forEach(function(slot, idx) {
+        if (slot.dataset.adFilled) return;
+        slot.dataset.adFilled = "1";
+        const isWide = idx % 2 === 0;
+        const key = isWide ? "6cd1598fabdcb3653dcd7d4c28b04bb6" : "c599c9fadccfc3f72a3ef643529bbb7b";
+        const w = isWide ? 728 : 300;
+        const h = isWide ? 90 : 250;
+        const ifr = document.createElement("iframe");
+        ifr.scrolling = "no";
+        ifr.frameBorder = "0";
+        ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:0;overflow:hidden;display:block;margin:6px auto;";
+        ifr.srcdoc = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;'>" +
+            "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
+            "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt>" +
+            "</body></html>";
+        slot.innerHTML = "";
+        slot.appendChild(ifr);
+    });
+})();
+</script>
+</body></html>"></iframe>
                     `;
                 }
             } else {

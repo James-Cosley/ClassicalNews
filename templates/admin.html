@@ -1291,6 +1291,46 @@
     }, 1000);
 })();
 </script>
+
+<script>
+(function() {
+    // Shift+Click any thumbnail card to load directly into Player 2 (#game-frame-2)
+    const lobby = document.getElementById("games-lobby");
+    if (lobby) {
+        lobby.addEventListener("click", function(e) {
+            if (!e.shiftKey) return;
+            const card = e.target.closest(".game-card");
+            if (!card) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const img = card.querySelector("img");
+            const thumb = img ? img.getAttribute("src") : "";
+            const match = (typeof embeds !== "undefined" ? embeds : []).find(it => it.thumb === thumb);
+            if (!match) return;
+            let f2 = document.getElementById("game-frame-2");
+            if (!f2 || f2.style.display === "none") {
+                if (typeof window.toggleSplitScreen === "function") window.toggleSplitScreen();
+                f2 = document.getElementById("game-frame-2");
+            }
+            if (f2) f2.src = match.url;
+        }, true);
+    }
+
+    // Number keys 1-5 launch top 5 Most Played / Favorite items when not typing in an input
+    document.addEventListener("keydown", function(e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea") return;
+        if (["1","2","3","4","5"].includes(e.key)) {
+            const thumbs = document.querySelectorAll("#popular-thumbs-row img");
+            const target = thumbs[Number(e.key) - 1];
+            if (target) {
+                e.preventDefault();
+                target.click();
+            }
+        }
+    });
+})();
+</script>
 </body></html>";
             slot.appendChild(ifr);
         }

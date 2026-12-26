@@ -694,7 +694,7 @@
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn" onclick="shareCurrentArticle()">Share Story</button><button type="button" class="btn" onclick="editCurrentArticle()">Edit Story (PIN)</button><button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button></div>
+            <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn" id="read-aloud-btn" onclick="toggleReadAloud()">Listen to Story</button><button type="button" class="btn" onclick="shareCurrentArticle()">Share Story</button><button type="button" class="btn" onclick="editCurrentArticle()">Edit Story (PIN)</button><button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button></div>
         </div>
         <div class="container">
             <div id="article-detail-card" class="card"></div>
@@ -2204,6 +2204,27 @@
             top3.map((a, i) => '<div><strong>' + (i + 1) + '. ' + a.title + '</strong><div class="meta">' + (a.category || "Campus") + ' &bull; By ' + a.author + '</div></div>').join("") +
             '</div></div>';
         modal.style.display = "flex";
+    };
+})();
+</script>
+
+<script>
+(function() {
+    window.toggleReadAloud = function() {
+        if (!("speechSynthesis" in window)) { alert("Audio read-aloud is not supported in this browser."); return; }
+        const btn = document.getElementById("read-aloud-btn");
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            if (btn) btn.textContent = "Listen to Story";
+            return;
+        }
+        const card = document.getElementById("article-detail-card");
+        if (!card) return;
+        const utter = new SpeechSynthesisUtterance(card.innerText || "");
+        utter.rate = 1.0;
+        utter.onend = function() { if (btn) btn.textContent = "Listen to Story"; };
+        if (btn) btn.textContent = "Stop Audio";
+        window.speechSynthesis.speak(utter);
     };
 })();
 </script>

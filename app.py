@@ -1403,5 +1403,55 @@ def api_sponsor_inquiry():
         return jsonify({"leads": leads})
     return jsonify({"ok": True})
 
+
+@app.route("/robots.txt")
+def robots_txt():
+    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://caimanchronicle.org"
+    return app.response_class(body, mimetype="text/plain")
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    base = "https://caimanchronicle.org"
+    urls = [f"{base}/", f"{base}/sports", f"{base}/clubs", f"{base}/study", f"{base}/advertise"]
+    for art in load_articles():
+        aid = str(art.get("id", "")).strip()
+        if aid:
+            urls.append(f"{base}/?story={aid}")
+    xml_items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">{xml_items}</urlset>'
+    return app.response_class(xml, mimetype="application/xml")
+
+@app.route("/api/subscribe", methods=["GET", "POST"])
+def api_subscribe():
+    conn = get_db()
+    subs = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'caiman_subscribers'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    subs = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    email = str(data.get("email", "")).strip().lower()
+                    role = str(data.get("role", "Student")).strip()
+                    if "@" in email and not any(x.get("email") == email for x in subs):
+                        subs.insert(0, {"email": email, "role": role, "date": datetime.now().strftime("%b %d, %Y")})
+                        subs = subs[:500]
+                        cur.execute(
+                            "INSERT INTO kv_store (store_key, store_val) VALUES ('caiman_subscribers', %s) "
+                            "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                            (json.dumps(subs, ensure_ascii=False),)
+                        )
+                    return jsonify({"ok": True, "count": len(subs)})
+        finally:
+            conn.close()
+    if request.method == "GET":
+        if str(request.args.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        return jsonify({"subscribers": subs, "count": len(subs)})
+    return jsonify({"ok": True, "count": len(subs)})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

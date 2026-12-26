@@ -723,6 +723,7 @@
 <script data-cfasync="false" src="https://bauval.org/22/6cd1598fabdcb3653dcd7d4c28b04bb6"></script>
 </div>
 <div id="popular-modules-strip" style="display:none;max-width:1220px;margin:10px auto 6px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);"><div class="meta" style="margin-bottom:6px;font-weight:700;letter-spacing:0.06em;">MOST PLAYED &bull; QUICK LAUNCH</div><div id="popular-thumbs-row" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;"></div></div>
+<div id="admin-collections-bar" style="max-width:1220px;margin:10px auto;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><div id="custom-folder-tabs" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div><div style="display:flex;gap:6px;align-items:center;"><button type="button" class="btn" onclick="createCustomFolder()">+ New Folder</button><button type="button" class="btn primary" onclick="playNextInQueue()">Next in Queue (<span id="queue-count">0</span>) &raquo;</button><button type="button" class="btn" onclick="clearPlayQueue()">Clear Queue</button></div></div><div id="play-queue-strip" style="display:none;gap:8px;overflow-x:auto;padding-top:6px;border-top:1px dashed var(--border);"></div></div>
 <div id="games-lobby" class="games-grid"></div>
 
         <!-- Active Game Stage -->
@@ -1361,6 +1362,144 @@
 </scr' + 'ipt>
 
 </scr' + 'ipt>
+<script>
+(function() {
+    const FOLDERS_KEY = "cahs_custom_folders_v1";
+    const QUEUE_KEY = "cahs_play_queue_v1";
+    let activeFolder = "";
+
+    function getFolders() {
+        try { return JSON.parse(localStorage.getItem(FOLDERS_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveFolders(obj) { localStorage.setItem(FOLDERS_KEY, JSON.stringify(obj)); }
+    function getQueue() {
+        try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function saveQueue(arr) { localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); renderQueueStrip(); }
+
+    function renderFolderTabs() {
+        const bar = document.getElementById("custom-folder-tabs");
+        if (!bar) return;
+        const folders = getFolders();
+        const names = Object.keys(folders);
+        let h = '<span class="meta" style="font-weight:700;">FOLDERS:</span>' +
+            '<button type="button" class="btn ' + (!activeFolder ? 'active-cat' : '') + '" onclick="selectCustomFolder('')">Default Servers</button>';
+        names.forEach(function(fn) {
+            const count = (folders[fn] || []).length;
+            h += '<button type="button" class="btn ' + (activeFolder === fn ? 'active-cat' : '') + '" onclick="selectCustomFolder('' + fn.replace(/'/g, "") + '')">' + fn + ' (' + count + ')</button>';
+        });
+        bar.innerHTML = h;
+    }
+
+    window.createCustomFolder = function() {
+        const name = prompt("New folder name (e.g., Chill, Top Picks, Two Player):");
+        if (!name || !name.trim()) return;
+        const clean = name.trim();
+        const folders = getFolders();
+        if (!folders[clean]) folders[clean] = [];
+        saveFolders(folders);
+        activeFolder = clean;
+        renderFolderTabs();
+        if (typeof renderGamesLobby === "function") renderGamesLobby();
+    };
+
+    window.selectCustomFolder = function(name) {
+        activeFolder = name;
+        renderFolderTabs();
+        if (typeof renderGamesLobby === "function") renderGamesLobby();
+    };
+
+    function renderQueueStrip() {
+        const strip = document.getElementById("play-queue-strip");
+        const cntEl = document.getElementById("queue-count");
+        const q = getQueue();
+        if (cntEl) cntEl.textContent = String(q.length);
+        if (!strip) return;
+        if (!q.length) { strip.style.display = "none"; strip.innerHTML = ""; return; }
+        strip.style.display = "flex";
+        strip.innerHTML = q.map(function(item, i) {
+            return '<div style="position:relative;flex-shrink:0;">' +
+                '<img src="' + (item.thumb || "") + '" alt="" onclick="launchQueuedIndex(' + i + ')" style="width:84px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--border);cursor:pointer;">' +
+                '<span style="position:absolute;bottom:2px;left:2px;background:rgba(0,0,0,0.75);color:#fff;font-size:0.65rem;padding:1px 4px;border-radius:2px;">#' + (i + 1) + '</span>' +
+                '</div>';
+        }).join("");
+    }
+
+    window.launchQueuedIndex = function(i) {
+        const q = getQueue();
+        if (!q[i] || typeof embeds === "undefined") return;
+        const idx = embeds.findIndex(e => e.url === q[i].url);
+        if (idx >= 0 && typeof loadEmbed === "function") loadEmbed(idx);
+    };
+
+    window.playNextInQueue = function() {
+        const q = getQueue();
+        if (!q.length) { alert("Queue is empty! Right-click (or Alt+Click) any thumbnail to add it to your Up Next queue."); return; }
+        const nextItem = q.shift();
+        saveQueue(q);
+        if (typeof embeds !== "undefined") {
+            const idx = embeds.findIndex(e => e.url === nextItem.url);
+            if (idx >= 0 && typeof loadEmbed === "function") loadEmbed(idx);
+        }
+    };
+
+    window.clearPlayQueue = function() { saveQueue([]); };
+
+    // Right-click any card to add to Up Next queue; Alt+Click to save into active custom folder
+    const lobby = document.getElementById("games-lobby");
+    if (lobby) {
+        lobby.addEventListener("contextmenu", function(e) {
+            const card = e.target.closest(".game-card");
+            if (!card) return;
+            e.preventDefault();
+            const img = card.querySelector("img");
+            const thumb = img ? img.getAttribute("src") : "";
+            const match = (typeof embeds !== "undefined" ? embeds : []).find(it => it.thumb === thumb);
+            if (!match) return;
+            const q = getQueue();
+            q.push({ url: match.url, thumb: match.thumb || "" });
+            saveQueue(q);
+        });
+
+        lobby.addEventListener("click", function(e) {
+            if (!e.altKey) return;
+            const card = e.target.closest(".game-card");
+            if (!card) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const img = card.querySelector("img");
+            const thumb = img ? img.getAttribute("src") : "";
+            const match = (typeof embeds !== "undefined" ? embeds : []).find(it => it.thumb === thumb);
+            if (!match) return;
+            const folders = getFolders();
+            const names = Object.keys(folders);
+            const target = activeFolder || (names[0] || prompt("Folder name to save into:", "Top Picks"));
+            if (!target) return;
+            if (!folders[target]) folders[target] = [];
+            if (!folders[target].includes(match.url)) folders[target].push(match.url);
+            saveFolders(folders);
+            renderFolderTabs();
+            alert("Saved to folder: " + target);
+        }, true);
+    }
+
+    // Filter displayed cards when a custom folder is active
+    if (typeof getFilteredGames === "function") {
+        const origFilter = getFilteredGames;
+        window.getFilteredGames = function() {
+            const base = origFilter();
+            if (!activeFolder) return base;
+            const urls = new Set((getFolders()[activeFolder] || []));
+            return (typeof embeds !== "undefined" ? embeds : [])
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => urls.has(item.url));
+        };
+    }
+
+    renderFolderTabs();
+    renderQueueStrip();
+})();
+</script>
 </body></html>";
             slot.appendChild(ifr);
         }

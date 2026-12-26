@@ -694,7 +694,7 @@
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
             </div>
-            <button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button>
+            <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn" onclick="shareCurrentArticle()">Share Story</button><button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button></div>
         </div>
         <div class="container">
             <div id="article-detail-card" class="card"></div>
@@ -1110,6 +1110,7 @@
                             ${a.featured ? '<span class="badge" style="margin-left:4px;">Featured</span>' : ''}
                             &bull; By ${a.author} &bull; ${a.date} &bull; ${mins} min read
                         </div>
+                        ${a.image_url ? `<img src="${escapeHtml(a.image_url)}" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:2px;margin:8px 0;border:1px solid var(--border);">` : ""}
                         <h2 style="margin: 6px 0;">${a.title}</h2>
                         ${a.subtitle ? `<p style="margin: 4px 0 10px; opacity: 0.9;">${a.subtitle}</p>` : ''}
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -1162,6 +1163,7 @@
 
             document.getElementById("article-detail-card").innerHTML = `
                 <div class="meta"><span class="badge">${article.category}</span> &bull; By ${article.author} &bull; ${article.date}</div>
+                ${article.image_url ? `<img src="${escapeHtml(article.image_url)}" alt="" style="width:100%;max-height:380px;object-fit:cover;border-radius:2px;margin:10px 0;border:1px solid var(--border);">` : ""}
                 <h1 style="margin: 8px 0;">${article.title}</h1>
                 ${article.subtitle ? `<p style="color: var(--muted); font-size: 1.05rem;">${article.subtitle}</p>` : ''}
                 <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
@@ -1186,6 +1188,7 @@
             const payload = {
                 title: document.getElementById("pub-title").value,
                 subtitle: document.getElementById("pub-subtitle").value,
+                image_url: (document.getElementById("pub-image")?.value || "").trim(),
                 category: document.getElementById("pub-category").value,
                 author: document.getElementById("pub-author").value,
                 body: document.getElementById("pub-body").value,
@@ -1957,6 +1960,28 @@
     const badge = document.getElementById("reader-streak-badge");
     if (badge) {
         badge.textContent = "Reader Streak: " + streak + (streak === 1 ? " Day" : " Days");
+    }
+})();
+</script>
+
+<script>
+(function() {
+    window.shareCurrentArticle = function() {
+        const shareUrl = window.location.origin + "/?story=" + encodeURIComponent(typeof activeArticleId !== "undefined" ? activeArticleId : "");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(function() {
+                alert("Story link copied to clipboard!");
+            }).catch(function() {
+                prompt("Copy this story link:", shareUrl);
+            });
+        } else {
+            prompt("Copy this story link:", shareUrl);
+        }
+    };
+    const params = new URLSearchParams(window.location.search);
+    const storyId = params.get("story");
+    if (storyId && typeof openArticle === "function") {
+        setTimeout(function() { openArticle(storyId); }, 150);
     }
 })();
 </script>

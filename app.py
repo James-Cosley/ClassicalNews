@@ -1293,14 +1293,14 @@ def ad_frame(slot):
     if slot not in units:
         return "", 404
     key, w, h = units[slot]
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;">
-<script>
-  atOptions = {{ 'key': '{key}', 'format': 'iframe', 'height': {h}, 'width': {w}, 'params': {{}} }};
-</script>
-<script data-cfasync="false" src="https://bauval.org{key}"></script>
-</body></html>"""
+    script_src = "https://bauval.org" + "/22/" + key
+    return (
+        "<!DOCTYPE html><html><head><meta charset='utf-8'></head>"
+        "<body style='margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;'>"
+        f"<script>atOptions = {{ 'key': '{key}', 'format': 'iframe', 'height': {h}, 'width': {w}, 'params': {{}} }};</script>"
+        f"<script data-cfasync='false' src='{script_src}'></script>"
+        "</body></html>"
+    )
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

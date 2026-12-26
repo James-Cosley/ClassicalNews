@@ -476,6 +476,93 @@
             .sidebar-ad.visible { width: 100%; max-width: 728px; min-height: 90px; }
         }
     </style>
+
+<style id="classic-newspaper-theme">
+  /* Authentic Print Newspaper Styling */
+  body:not(.dark-theme) {
+    --bg: #f6f3ea;
+    --card: #fcfaf3;
+    --text: #181715;
+    --muted: #57534d;
+    --border: #cfc8b8;
+    --accent: #7f1d1d;
+    background-color: #f6f3ea !important;
+    color: #181715 !important;
+  }
+  header, .masthead {
+    border-bottom: 3px double var(--border) !important;
+    text-align: center;
+  }
+  header h1, .masthead h1 {
+    font-family: Georgia, "Times New Roman", Times, serif !important;
+    letter-spacing: -0.02em;
+    font-weight: 900 !important;
+    text-transform: uppercase;
+  }
+  .edition-dateline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 16px;
+    border-top: 1px solid var(--border);
+    border-bottom: 3px double var(--border);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--card);
+  }
+  #view-newspaper .card,
+  #view-article .card {
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    border: 1px solid var(--border) !important;
+    border-top: 2px solid var(--text) !important;
+  }
+  #view-newspaper h2,
+  #view-newspaper h3,
+  #view-article h1 {
+    font-family: Georgia, "Times New Roman", Times, serif !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.01em;
+  }
+  #articles-container .card:first-child h2 {
+    font-size: 1.75rem !important;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  #articles-container .card:first-child p::first-letter {
+    float: left;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.8rem;
+    line-height: 0.85;
+    padding-right: 8px;
+    padding-top: 4px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .badge {
+    border-radius: 0 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.68rem !important;
+    background: transparent !important;
+    color: var(--accent) !important;
+    border: 1px solid var(--accent) !important;
+    padding: 2px 6px !important;
+  }
+  .toolbar, .ticker-wrap {
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .btn {
+    border-radius: 2px !important;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+</style>
 </head>
 <body>
 
@@ -493,7 +580,8 @@
             </div>
         </div>
 
-        <div class="ticker-wrap">
+        <div class="edition-dateline"><span>Vol. XIV &bull; No. 42</span><span>The Student Chronicle of Classical Academy High School &bull; Escondido, CA</span><span>Digital Print Edition &bull; Est. 2012</span></div>
+    <div class="ticker-wrap">
             <span class="ticker-label">CAHS Live</span>
             <div class="ticker-text" id="news-ticker">Loading latest Classical Academy headlines...</div>
         </div>

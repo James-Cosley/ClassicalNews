@@ -484,6 +484,31 @@
   #games-lobby .game-thumb-fallback::after { content: "?"; font-size: 1.8rem; opacity: 0.35; }
   #game-select { display: none !important; }
 </style>
+
+<style id="admin-expanded-ads">
+  .admin-side-rail {
+    display: none;
+    width: 160px;
+    min-height: 600px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (min-width: 1180px) {
+    .admin-side-rail { display: flex; flex-direction: column; gap: 12px; }
+  }
+  .in-grid-ad-row {
+    grid-column: 1 / -1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0;
+    margin: 4px 0;
+    border-top: 1px dashed rgba(139, 148, 158, 0.25);
+    border-bottom: 1px dashed rgba(139, 148, 158, 0.25);
+  }
+</style>
 </head>
 <body>
 
@@ -1002,7 +1027,77 @@
         ifr.srcdoc = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;'>" +
             "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
             "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt>" +
+            "
+<script>
+(function() {
+    function makeAdFrame(key, w, h) {
+        const ifr = document.createElement("iframe");
+        ifr.scrolling = "no";
+        ifr.frameBorder = "0";
+        ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:0;overflow:hidden;display:block;margin:0 auto;";
+        ifr.srcdoc = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;background:transparent;'>" +
+            "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
+            "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt>" +
             "</body></html>";
+        return ifr;
+    }
+
+    // A. Add Left & Right Side Rails next to #game-box / #player-panel when wide enough
+    const playerPanel = document.getElementById("player-panel") || document.getElementById("game-box");
+    if (playerPanel && playerPanel.parentElement && !document.getElementById("admin-left-rail")) {
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;justify-content:center;align-items:flex-start;gap:14px;width:100%;max-width:1580px;margin:0 auto;";
+        const leftRail = document.createElement("div");
+        leftRail.id = "admin-left-rail";
+        leftRail.className = "admin-side-rail";
+        leftRail.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 160, 600));
+
+        const rightRail = document.createElement("div");
+        rightRail.id = "admin-right-rail";
+        rightRail.className = "admin-side-rail";
+        rightRail.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 160, 600));
+
+        playerPanel.parentElement.insertBefore(wrap, playerPanel);
+        wrap.appendChild(leftRail);
+        wrap.appendChild(playerPanel);
+        wrap.appendChild(rightRail);
+
+        // Under-player 728x90 banner right beneath the player stage
+        const underBar = document.createElement("div");
+        underBar.style.cssText = "width:100%;display:flex;justify-content:center;margin:10px auto;";
+        underBar.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+        wrap.insertAdjacentElement("afterend", underBar);
+    }
+
+    // B. Inject clean 728x90 ad rows every 24 cards in #games-lobby without breaking card clicks
+    function injectGridAds() {
+        const lobby = document.getElementById("games-lobby");
+        if (!lobby) return;
+        const cards = Array.from(lobby.querySelectorAll(".game-card"));
+        if (cards.length < 24) return;
+        lobby.querySelectorAll(".in-grid-ad-row").forEach(el => el.remove());
+        cards.forEach(function(card, idx) {
+            if ((idx + 1) % 24 === 0 && idx < cards.length - 1) {
+                const row = document.createElement("div");
+                row.className = "in-grid-ad-row";
+                row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+                card.insertAdjacentElement("afterend", row);
+            }
+        });
+    }
+
+    const lobbyEl = document.getElementById("games-lobby");
+    if (lobbyEl) {
+        const obs = new MutationObserver(function() {
+            clearTimeout(lobbyEl._adTimer);
+            lobbyEl._adTimer = setTimeout(injectGridAds, 250);
+        });
+        obs.observe(lobbyEl, { childList: true });
+        setTimeout(injectGridAds, 500);
+    }
+})();
+</script>
+</body></html>";
         slot.innerHTML = "";
         slot.appendChild(ifr);
     });

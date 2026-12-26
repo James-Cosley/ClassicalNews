@@ -1688,10 +1688,9 @@
     }, { rootMargin: "300px 0px" }) : null;
     function injectDenseGridAds() {
         const lobby = document.getElementById("games-lobby");
-        if (!lobby) return;
+        if (!lobby || lobby.querySelector(".in-grid-ad-row")) return;
         const cards = Array.from(lobby.querySelectorAll(".game-card"));
         if (cards.length < 6) return;
-        lobby.querySelectorAll(".in-grid-ad-row").forEach(el => el.remove());
         cards.forEach(function(card, idx) {
             if ((idx + 1) % 6 === 0 && idx < cards.length - 1) {
                 const row = document.createElement("div");

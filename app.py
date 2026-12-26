@@ -997,5 +997,64 @@ def api_report_broken():
             conn.close()
     return jsonify({"reports": reports})
 
+
+@app.route("/api/articles/<article_id>/edit", methods=["POST"])
+def api_edit_article(article_id):
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    articles = load_articles()
+    updated = None
+    for art in articles:
+        if str(art.get("id")) == str(article_id):
+            if data.get("title"):
+                art["title"] = str(data["title"]).strip()
+            if "subtitle" in data:
+                art["subtitle"] = str(data["subtitle"]).strip()
+            if data.get("body"):
+                art["body"] = str(data["body"]).strip()
+            if "image_url" in data:
+                art["image_url"] = str(data["image_url"]).strip()
+            updated = art
+            break
+    if not updated:
+        return jsonify({"error": "Article not found"}), 404
+    save_articles(articles)
+    return jsonify({"ok": True, "article": updated, "articles": articles})
+
+@app.route("/api/seed-edition", methods=["POST"])
+def api_seed_edition():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    articles = load_articles()
+    existing_titles = {a.get("title") for a in articles}
+    starters = [
+        {"title": "Caiman Winter Athletics Preview: Basketball and Soccer Gear Up for League Play", "subtitle": "Varsity squads sharpen conditioning over break ahead of January Coastal League matchups.", "category": "Athletics", "author": "Sports Desk", "body": "As winter break settles over Escondido, Classical Academy High School varsity basketball and soccer teams are using tournament play to fine-tune their lineups before Coastal League action begins in January. Coaches emphasized defensive discipline and depth off the bench as key strengths heading into the new year."},
+        {"title": "Mock Trial and Speech & Debate Prepare for North County Regional Rounds", "subtitle": "Student advocates spend December refining cross-examinations and constitutional arguments.", "category": "Academics", "author": "Academic Desk", "body": "Members of the CAHS Mock Trial and Speech & Debate teams are dedicating their winter recess to case analysis and rebuttal drills. Team captains noted that practicing Socratic questioning in class has translated directly into sharper courtroom poise."},
+        {"title": "Spring Arts Showcase Announces Open Submissions for Visual and Performing Artists", "subtitle": "Students across all grade levels invited to submit works in studio art, choir, and theater.", "category": "Arts & Culture", "author": "Arts Desk", "body": "The Fine Arts department has opened registration for the upcoming Spring Arts Showcase. Students interested in exhibiting paintings, photography, musical ensembles, or dramatic monologues can submit proposals through their arts instructors when classes resume on January 5."},
+        {"title": "Editorial: Why Print-Style Journalism Still Matters on a Digital Campus", "subtitle": "Thoughtful long-form reporting builds stronger community dialogue than fleeting social feeds.", "category": "Opinion", "author": "Editorial Board", "body": "In an era of instant notifications, taking time to verify facts, interview classmates, and write structured articles remains an essential classical skill. The Caiman Chronicle aims to serve as a lasting archive of student voices, campus milestones, and reasoned debate."},
+        {"title": "Study Tips for Second Semester: Mastering Cumulative Exams Without Cramming", "subtitle": "Faculty share practical spaced-repetition habits for humanities and STEM courses.", "category": "Campus News", "author": "Student Life", "body": "With second semester beginning January 5, CAHS faculty recommend building a 20-minute daily review habit rather than waiting until midterms. Summarizing primary texts in your own words and working through practice problem sets early leads to stronger retention and calmer exam weeks."}
+    ]
+    added = 0
+    for idx, st in enumerate(starters):
+        if st["title"] not in existing_titles:
+            articles.append({
+                "id": f"seed-{int(time.time())}-{idx}",
+                "title": st["title"],
+                "subtitle": st["subtitle"],
+                "category": st["category"],
+                "author": st["author"],
+                "date": datetime.now().strftime("%b %d, %Y"),
+                "body": st["body"],
+                "image_url": "",
+                "featured": idx == 0,
+                "reactions": {"likes": 3 + idx, "fire": 1 + (idx % 3)},
+                "comments": []
+            })
+            added += 1
+    save_articles(articles)
+    return jsonify({"ok": True, "added": added, "articles": articles})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

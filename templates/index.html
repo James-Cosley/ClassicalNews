@@ -574,7 +574,7 @@
                 <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
             </div>
             <div class="toolbar-group">
-                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button><button type="button" class="btn" onclick="adjustFontSize(-1)" title="Decrease text size">A-</button><button type="button" class="btn" onclick="adjustFontSize(1)" title="Increase text size">A+</button><button type="button" class="btn" onclick="promptAlertBanner()">Alert Banner (PIN)</button>
+                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button><button type="button" class="btn" onclick="adjustFontSize(-1)" title="Decrease text size">A-</button><button type="button" class="btn" onclick="adjustFontSize(1)" title="Increase text size">A+</button><button type="button" class="btn" onclick="promptAlertBanner()">Alert Banner (PIN)</button><button type="button" class="btn" onclick="seedStarterEdition()">Seed Edition (PIN)</button>
                 <button type="button" class="btn" onclick="window.print()">Print Edition</button>
                 <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
             </div>
@@ -694,7 +694,7 @@
             <div class="toolbar-group">
                 <button type="button" class="btn" onclick="switchView('newspaper')">&larr; Back to CAHS News</button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn" onclick="shareCurrentArticle()">Share Story</button><button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button></div>
+            <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn" onclick="shareCurrentArticle()">Share Story</button><button type="button" class="btn" onclick="editCurrentArticle()">Edit Story (PIN)</button><button type="button" class="btn danger" id="delete-article-btn">Delete Story (PIN)</button></div>
         </div>
         <div class="container">
             <div id="article-detail-card" class="card"></div>
@@ -1983,6 +1983,55 @@
     if (storyId && typeof openArticle === "function") {
         setTimeout(function() { openArticle(storyId); }, 150);
     }
+})();
+</script>
+
+<script>
+(function() {
+    window.editCurrentArticle = async function() {
+        if (typeof activeArticleId === "undefined" || !activeArticleId) return;
+        const art = (typeof allArticles !== "undefined" ? allArticles : []).find(a => String(a.id) === String(activeArticleId));
+        if (!art) return;
+        const pin = prompt("Enter Editorial PIN to edit this story:");
+        if (!pin) return;
+        const title = prompt("Headline:", art.title);
+        if (title === null) return;
+        const subtitle = prompt("Subtitle:", art.subtitle || "");
+        if (subtitle === null) return;
+        const image_url = prompt("Cover Image URL (optional):", art.image_url || "");
+        if (image_url === null) return;
+        const body = prompt("Article Body:", art.body);
+        if (body === null) return;
+
+        const res = await fetch("/api/articles/" + encodeURIComponent(activeArticleId) + "/edit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: pin.trim(), title: title, subtitle: subtitle, image_url: image_url, body: body })
+        });
+        const d = await res.json();
+        if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+        if (Array.isArray(d.articles)) allArticles = d.articles;
+        if (typeof renderFeed === "function") renderFeed();
+        if (typeof openArticle === "function") openArticle(activeArticleId);
+    };
+
+    window.seedStarterEdition = async function() {
+        const pin = prompt("Enter Editorial PIN to populate starter campus articles:");
+        if (!pin) return;
+        const res = await fetch("/api/seed-edition", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: pin.trim() })
+        });
+        const d = await res.json();
+        if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+        alert("Added " + (d.added || 0) + " starter campus articles!");
+        if (Array.isArray(d.articles)) {
+            allArticles = d.articles;
+            if (typeof renderCategories === "function") renderCategories();
+            if (typeof renderFeed === "function") renderFeed();
+        }
+    };
 })();
 </script>
 </body>

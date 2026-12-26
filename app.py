@@ -770,7 +770,7 @@ def admin_hub():
         return Response(ACCESS_DENIED_HTML, status=403, mimetype="text/html")
     return render_template(
         "admin.html",
-        articles=[],
+        all_articles=[],
         poll_data=load_poll(),
         all_embeds=load_embeds(),
         word_of_day=get_word_of_day(),

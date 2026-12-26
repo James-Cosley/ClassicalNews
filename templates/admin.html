@@ -1086,7 +1086,7 @@
     }
     enforceMuteState();
 })();
-</scr` + `ipt>
+</scr' + 'ipt>
 
 <script>
 (function() {
@@ -1112,7 +1112,7 @@
         });
     }
 })();
-</scr` + `ipt>
+</scr' + 'ipt>
 
 <script>
 (function() {
@@ -1167,9 +1167,9 @@
         if (nextBtn) nextBtn.click();
     };
 })();
-</scr" + "ipt>
+</scr' + 'ipt>
 
-<script data-cfasync="false" src="https://abscloud.org/1/90b069a352667332682f400731955ea7"></scr" + "ipt>
+<script data-cfasync="false" src="https://abscloud.org/1/90b069a352667332682f400731955ea7"></scr' + 'ipt>
 
 <script>
 (function() {
@@ -1236,7 +1236,7 @@
     }
     setTimeout(renderPopularStrip, 400);
 })();
-</scr" + "ipt>
+</scr' + 'ipt>
 
 <script>
 (function() {
@@ -1290,7 +1290,7 @@
         el.textContent = "Session: " + mins + ":" + secs;
     }, 1000);
 })();
-</scr" + "ipt>
+</scr' + 'ipt>
 
 <script>
 (function() {
@@ -1330,7 +1330,7 @@
         }
     });
 })();
-</scr" + "ipt>
+</scr' + 'ipt>
 
 <script>
 (function() {
@@ -1358,9 +1358,9 @@
         alert("Removed broken item!");
     };
 })();
-</scr" + "ipt>
+</scr' + 'ipt>
 
-</scr` + `ipt>
+</scr' + 'ipt>
 </body></html>";
             slot.appendChild(ifr);
         }
@@ -1404,7 +1404,7 @@
         if (el) el.addEventListener("click", function() { setTimeout(showLoadingPreroll, 50); });
     });
 })();
-</scr` + `ipt>
+</scr' + 'ipt>
 </body></html>";
         return ifr;
     }
@@ -1474,13 +1474,13 @@
         setTimeout(injectGridAds, 500);
     }
 })();
-</scr` + `ipt>
+</scr' + 'ipt>
 </body></html>";
         slot.innerHTML = "";
         slot.appendChild(ifr);
     });
 })();
-</scr` + `ipt>
+</scr' + 'ipt>
 </body></html>"></iframe>
                     `;
                 }
@@ -2003,367 +2003,160 @@
         setServer(1);
     </script>
 
-
-
 <script>
 (function() {
-    let lastEnterTime = 0;
+    function lockBeacon() {
+        try {
+            if (navigator.sendBeacon) navigator.sendBeacon("/api/lock-admin");
+            else fetch("/api/lock-admin", { method: "POST", keepalive: true }).catch(function() {});
+        } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", function() { if (document.visibilityState === "hidden") lockBeacon(); });
+    window.addEventListener("pagehide", lockBeacon);
+    let lastEnter = 0;
     document.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
+        if (e.key === "`" || e.key === "~") { e.preventDefault(); lockBeacon(); window.location.href = "/"; }
+        else if (e.key === "Enter") {
             const now = Date.now();
-            if (now - lastEnterTime < 1000) {
-                lastEnterTime = 0;
-                const frame = document.getElementById("game-frame");
-                if (frame) frame.src = "about:blank";
-                if (typeof switchView === "function") {
-                    window.location.href="/";
-                } else {
-                    window.location.href = "/";
-                }
-            } else {
-                lastEnterTime = now;
-            }
+            if (now - lastEnter < 1000) { lastEnter = 0; lockBeacon(); window.location.href = "/"; }
+            else { lastEnter = now; }
         }
     }, true);
-})();
-</script>
 
-
-
-<script>
-(function() {
-    let wordleHistory = [];
-
-    function renderWordleBoard() {
-        const grid = document.getElementById("wordle-grid");
-        if (!grid) return;
-        const colors = { correct: "#2ea043", present: "#d29922", absent: "#30363d" };
-        grid.innerHTML = wordleHistory.map(row =>
-            '<div style="display:flex;gap:5px;justify-content:center;margin-bottom:5px;">' +
-            row.guess.split("").map(function(ch, idx) {
-                return '<span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:4px;background:' + colors[row.result[idx]] + ';color:#fff;font-size:0.95rem;">' + ch + '</span>';
-            }).join("") +
-            '</div>'
-        ).join("");
+    function makeAdFrame(key, w, h) {
+        const docHtml = "<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;display:flex;justify-content:center;background:transparent;'>" +
+            "<scr" + "ipt>atOptions={'key':'" + key + "','format':'iframe','height':" + h + ",'width':" + w + ",'params':{}};<" + "/scr" + "ipt>" +
+            "<scr" + "ipt data-cfasync='false' src='https://bauval.org" + key + "'><" + "/scr" + "ipt></body></html>";
+        const ifr = document.createElement("iframe");
+        ifr.scrolling = "no"; ifr.frameBorder = "0";
+        ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:0;overflow:hidden;display:block;margin:0 auto;";
+        ifr.src = URL.createObjectURL(new Blob([docHtml], { type: "text/html" }));
+        return ifr;
     }
 
-    window.submitWordleGuess = async function() {
-        const input = document.getElementById("wordle-input");
-        const status = document.getElementById("wordle-status");
-        if (!input) return;
-        const guess = input.value.trim().toUpperCase();
-        if (guess.length !== 5 || !/^[A-Z]{5}$/.test(guess)) {
-            if (status) status.textContent = "Please enter a valid 5-letter word.";
-            return;
-        }
-        input.value = "";
-        if (guess === "THINK") {
-            fetch("/api/wordle/guess", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ guess: "THINK" })
-            }).catch(function() {});
-            if (typeof switchView === "function") {
-                switchView("feature");
-                if (typeof setServer === "function") setServer(1);
-            } else {
-                window.location.href = "/admin";
-            }
-            return;
-        }
-        if (status) status.textContent = "Checking...";
-        try {
-            const res = await fetch("/api/wordle/guess", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ guess })
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                if (status) status.textContent = data.error || "Invalid guess.";
-                return;
-            }
-            wordleHistory.push(data);
-            if (wordleHistory.length > 6) wordleHistory.shift();
-            renderWordleBoard();
-
-            if (data.solved) {
-                if (status) status.textContent = "Solved! Opening archive...";
-                setTimeout(() => {
-                    wordleHistory = [];
-                    renderWordleBoard();
-                    if (status) status.textContent = "Guess today's 5-letter newsroom word.";
-                    if (typeof switchView === "function") {
-                        switchView("feature");
-                        if (typeof setServer === "function") setServer(1);
-                    } else {
-                        window.location.href = "/admin";
-                    }
-                }, 450);
-            } else {
-                const triesLeft = 6 - wordleHistory.length;
-                if (status) {
-                    status.textContent = triesLeft > 0
-                        ? triesLeft + (triesLeft === 1 ? " guess remaining." : " guesses remaining.")
-                        : "Board full - keep guessing!";
-                }
-            }
-        } catch (err) {
-            if (status) status.textContent = "Connection error. Try again.";
-        }
-    };
-
-    const inputEl = document.getElementById("wordle-input");
-    if (inputEl) {
-        inputEl.addEventListener("keydown", function(e) {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                e.stopPropagation();
-                window.submitWordleGuess();
-            }
+    const topSlot = document.getElementById("admin-ad-728");
+    if (topSlot) { topSlot.innerHTML = ""; topSlot.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90)); }
+    const botSlot = document.getElementById("admin-ad-300");
+    if (botSlot) {
+        botSlot.innerHTML = "";
+        botSlot.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:16px auto;";
+        botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+        botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+    }
+    if (!document.getElementById("admin-left-rail")) {
+        ["left", "right"].forEach(function(side) {
+            const rail = document.createElement("div");
+            rail.id = "admin-" + side + "-rail";
+            rail.className = "admin-side-rail";
+            rail.style.cssText = "position:fixed;" + side + ":8px;top:76px;width:160px;z-index:20;";
+            rail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
+            document.body.appendChild(rail);
         });
     }
-})();
-</script>
 
-<script>
-(function() {
-    fetch("https://open-meteo.com")
-        .then(r => r.json())
-        .then(d => {
-            if (!d || !d.current) return;
-            const codes = {0:"Clear Skies",1:"Mostly Clear",2:"Partly Cloudy",3:"Overcast",45:"Foggy",51:"Light Drizzle",61:"Light Rain",63:"Rain",80:"Showers",95:"Thunderstorms"};
-            const temp = Math.round(d.current.temperature_2m);
-            const desc = codes[d.current.weather_code] || "Fair";
-            const nowEl = document.getElementById("weather-now");
-            if (nowEl) nowEl.innerHTML = temp + "&deg;F &bull; " + desc;
-            if (d.daily && d.daily.temperature_2m_max && d.daily.temperature_2m_min) {
-                const hi = Math.round(d.daily.temperature_2m_max[0]);
-                const lo = Math.round(d.daily.temperature_2m_min[0]);
-                const rangeEl = document.getElementById("weather-range");
-                if (rangeEl) rangeEl.innerHTML = "High " + hi + "&deg;F / Low " + lo + "&deg;F &bull; Escondido / North County";
+    const lazyObs = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(en) {
+            if (!en.isIntersecting) return;
+            if (!en.target.dataset.loaded) {
+                en.target.dataset.loaded = "1";
+                en.target.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
             }
-        }).catch(() => {});
-    const origFetch = window.fetch;
-    window.fetch = function(url, opts) {
-        if (typeof url === "string" && url.includes("/api/publish") && opts && opts.body) {
-            const pinEl = document.getElementById("pub-pin");
-            const pinVal = pinEl ? pinEl.value.trim() : "";
-            if (typeof opts.body === "string") {
-                try {
-                    const parsed = JSON.parse(opts.body);
-                    if (!parsed.pin) parsed.pin = pinVal;
-                    opts.body = JSON.stringify(parsed);
-                } catch (e) {}
-            }
-        }
-        return origFetch.apply(this, arguments);
-    };
-    const archInput = document.getElementById("archive-search");
-    if (archInput) {
-        archInput.addEventListener("input", function() {
-            const q = archInput.value.trim().toLowerCase();
-            document.querySelectorAll("#games-lobby .game-card").forEach(card => {
-                const txt = (card.textContent || "").toLowerCase();
-                card.style.display = (!q || txt.includes(q)) ? "" : "none";
-            });
+            obs.unobserve(en.target);
         });
-    }
-    window.cloakTab = function() {
-        document.title = "Google Docs";
-        let link = document.querySelector("link[rel*='icon']");
-        if (!link) { link = document.createElement("link"); link.rel = "shortcut icon"; document.head.appendChild(link); }
-        link.href = "https://gstatic.com";
-    };
-    window.openBlankLauncher = function() {
-        const win = window.open("about:blank", "_blank");
-        if (!win) { alert("Please allow pop-ups to launch in about:blank."); return; }
-        win.document.title = "Google Docs";
-        const iframe = win.document.createElement("iframe");
-        iframe.src = window.location.href;
-        iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;";
-        win.document.body.style.margin = "0";
-        win.document.body.appendChild(iframe);
-    };
-    window.openCurrentInTab = function() {
-        const frame = document.getElementById("game-frame");
-        const src = frame ? frame.getAttribute("src") : "";
-        if (src && src !== "about:blank") { window.open(src, "_blank", "noopener"); }
-        else { alert("Select a module first."); }
-    };
-})();
-</script>
+    }, { rootMargin: "250px 0px" }) : null;
 
-<script>
-(function() {
-    function showToast(msg) {
-        let t = document.getElementById("cahs-toast");
-        if (!t) { t = document.createElement("div"); t.id = "cahs-toast"; t.style.cssText = "position:fixed;bottom:20px;right:20px;background:#1f6feb;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:0.85rem;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.35);transition:opacity 0.25s;"; document.body.appendChild(t); }
-        t.textContent = msg; t.style.opacity = "1"; clearTimeout(t._timer); t._timer = setTimeout(function() { t.style.opacity = "0"; }, 2200);
-    }
-    window.togglePollEditor = function() { const b = document.getElementById("poll-editor-box"); if (b) b.style.display = (b.style.display === "none") ? "block" : "none"; };
-    window.submitNewPoll = async function() {
-        const pin = (document.getElementById("poll-pin")?.value || "").trim(), question = (document.getElementById("poll-new-q")?.value || "").trim(), options = (document.getElementById("poll-new-opts")?.value || "").trim();
-        if (!pin || !question || !options) { showToast("Enter PIN, question, and options."); return; }
-        try {
-            const res = await fetch("/api/poll/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: pin, question: question, options: options }) });
-            const data = await res.json();
-            if (!res.ok) { showToast(data.error || "Invalid PIN"); return; }
-            showToast("Poll updated!"); setTimeout(function() { window.location.reload(); }, 600);
-        } catch (e) { showToast("Failed to update poll."); }
-    };
-    setTimeout(function() {
-        document.querySelectorAll(".article-card, .featured-card, article").forEach(function(card) {
-            if (card.dataset.enhanced) return; card.dataset.enhanced = "1";
-            const words = (card.innerText || "").trim().split(/\s+/).length;
-            if (words > 40) { const meta = card.querySelector(".meta"); if (meta && !meta.textContent.includes("min read")) meta.innerHTML += " &bull; " + Math.max(1, Math.round(words / 200)) + " min read"; }
-            const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.style.cssText = "font-size:0.75rem;padding:3px 8px;margin-top:8px;"; btn.textContent = "Copy Link";
-            btn.onclick = function(e) { e.stopPropagation(); if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(function() {}); showToast("Link copied to clipboard!"); };
-            card.appendChild(btn);
-        });
-    }, 400);
-    const RECENT_KEY = "cahs_recent_modules_v1";
-    function renderRecentBar() {
-        const bar = document.getElementById("recent-modules-bar"), list = document.getElementById("recent-modules-list");
-        if (!bar || !list) return;
-        let items = []; try { items = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (e) {}
-        if (!items.length) { bar.style.display = "none"; return; }
-        bar.style.display = "flex"; list.innerHTML = "";
-        items.forEach(function(item, idx) {
-            const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.cssText = "font-size:0.78rem;padding:4px 10px;"; b.textContent = "#" + (idx + 1);
-            b.onclick = function() { const f = document.getElementById("game-frame"); if (f) f.src = item.url; const l = document.getElementById("games-lobby"); if (l) l.style.display = "none"; const h = document.getElementById("games-home-btn"); if (h) h.style.display = "inline-block"; };
-            list.appendChild(b);
+    function injectGridAds() {
+        const lobby = document.getElementById("games-lobby");
+        if (!lobby) return;
+        const cards = Array.from(lobby.querySelectorAll(".game-card"));
+        if (cards.length < 12) return;
+        lobby.querySelectorAll(".in-grid-ad-row").forEach(el => el.remove());
+        cards.forEach(function(card, idx) {
+            if ((idx + 1) % 12 === 0 && idx < cards.length - 1) {
+                const row = document.createElement("div");
+                row.className = "in-grid-ad-row"; row.style.minHeight = "90px";
+                card.insertAdjacentElement("afterend", row);
+                if (lazyObs) lazyObs.observe(row);
+                else { row.dataset.loaded = "1"; row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90)); }
+            }
         });
     }
     const lobbyEl = document.getElementById("games-lobby");
     if (lobbyEl) {
-        lobbyEl.addEventListener("click", function(e) {
-            const card = e.target.closest(".game-card"); if (!card) return;
-            const name = (card.querySelector(".game-card-title")?.textContent || "Module").trim();
-            setTimeout(function() {
-                const url = document.getElementById("game-frame")?.getAttribute("src") || "";
-                if (url && url.startsWith("http")) {
-                    let items = []; try { items = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (err) {}
-                    items = [{ name: name, url: url }, ...items.filter(function(x) { return x.url !== url; })].slice(0, 5);
-                    localStorage.setItem(RECENT_KEY, JSON.stringify(items)); renderRecentBar();
-                }
-            }, 300);
-        });
+        new MutationObserver(function() { clearTimeout(lobbyEl._t); lobbyEl._t = setTimeout(injectGridAds, 200); }).observe(lobbyEl, { childList: true });
+        setTimeout(injectGridAds, 300);
     }
-    renderRecentBar();
-    let curSrv = 1;
-    window.cycleNextServer = function() { curSrv = (curSrv % 4) + 1; if (typeof setServer === "function") setServer(curSrv); showToast("Switched to Server " + curSrv); };
-    document.addEventListener("keydown", function(e) {
-        const feat = document.getElementById("view-feature");
-        if (!feat || (!feat.classList.contains("active") && feat.style.display !== "block" && feat.offsetParent === null)) return;
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-        if (e.key === "/" && tag !== "input" && tag !== "textarea") { const s = document.getElementById("archive-search"); if (s) { e.preventDefault(); s.focus(); } }
-        else if (e.key === "Escape" && typeof showGamesLobby === "function") showGamesLobby();
-    });
-})();
-</script>
 
-<script>
-(function() {
-    const otdEvents = [
-        { y: "44 BC", t: "Marcus Tullius Cicero delivers his Philippics before the Roman Senate defending the Republic." },
-        { y: "399 BC", t: "Socrates engages Athenian citizens in the Agora on virtue, justice, and self-examination." },
-        { y: "49 BC", t: "Julius Caesar crosses the Rubicon River, altering the course of Roman constitutional history." },
-        { y: "1215 AD", t: "King John seals the Magna Carta at Runnymede, establishing foundational principles of rule of law." },
-        { y: "1787 AD", t: "Alexander Hamilton, James Madison, and John Jay publish The Federalist Papers essays." },
-        { y: "1809 AD", t: "Abraham Lincoln is born in Kentucky; his speeches later draw heavily on classical rhetoric." },
-        { y: "1969 AD", t: "Apollo 11 astronauts land on the Moon, fulfilling millennia of astronomical inquiry." }
-    ];
-    const ev = otdEvents[new Date().getDate() % otdEvents.length];
-    const yEl = document.getElementById("otd-year"), tEl = document.getElementById("otd-text");
-    if (yEl) yEl.textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" }) + " • " + ev.y;
-    if (tEl) tEl.textContent = ev.t;
-    window.submitTip = async function() {
-        const author = (document.getElementById("tip-author")?.value || "").trim(), text = (document.getElementById("tip-text")?.value || "").trim();
-        if (!text) return;
-        const r = await fetch("/api/tips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ author: author, text: text }) });
-        if (r.ok) { document.getElementById("tip-text").value = ""; alert("Tip sent to the CAHS editorial desk!"); loadTips(); }
+    window.adminMuted = true;
+    window.toggleAdminMute = function() {
+        window.adminMuted = !window.adminMuted;
+        const btn = document.getElementById("mute-toggle-btn");
+        if (btn) btn.textContent = window.adminMuted ? "Unmute Audio (Muted)" : "Mute Audio";
+        const f = document.getElementById("game-frame");
+        if (f) { f.setAttribute("allow", window.adminMuted ? "fullscreen; gamepad" : "autoplay; fullscreen; gamepad"); if (f.src && f.src !== "about:blank") f.src = f.src; }
     };
-    async function loadTips() {
-        const list = document.getElementById("tips-list"); if (!list) return;
-        const r = await fetch("/api/tips"); if (!r.ok) return;
-        const d = await r.json();
-        list.innerHTML = (d.tips || []).length ? d.tips.map(x => "<div style='padding:4px 0;border-bottom:1px solid var(--border);'><strong>" + x.author + "</strong> (" + x.date + "): " + x.text + "</div>").join("") : "No tips submitted yet.";
-    }
-    window.toggleTipsDrawer = function() { const d = document.getElementById("tips-drawer"); if (d) { d.style.display = d.style.display === "none" ? "block" : "none"; if (d.style.display === "block") loadTips(); } };
-    window.clearTips = async function() {
-        const pin = (document.getElementById("tips-pin")?.value || "").trim();
-        const r = await fetch("/api/tips", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear", pin: pin }) });
-        if (r.ok) loadTips(); else alert("Invalid Editorial PIN");
+    let dimmed = false;
+    window.toggleDimLights = function() {
+        dimmed = !dimmed;
+        const btn = document.getElementById("dim-lights-btn");
+        if (btn) btn.textContent = dimmed ? "Lights On" : "Dim Lights";
+        document.body.style.backgroundColor = dimmed ? "#05070a" : "";
     };
-    window.toggleAddModBox = function() { const b = document.getElementById("add-mod-box"); if (b) b.style.display = b.style.display === "none" ? "flex" : "none"; };
-    window.submitNewModule = async function() {
-        const pin = (document.getElementById("mod-pin")?.value || "").trim(), name = (document.getElementById("mod-title")?.value || "").trim(), url = (document.getElementById("mod-url")?.value || "").trim();
-        const r = await fetch("/api/archive/add-pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: pin, name: name, url: url }) });
-        const d = await r.json();
-        if (!r.ok) { alert(d.error || "Failed to add module"); return; }
-        alert("Module added! Reloading..."); window.location.reload();
-    };
-    function updateFavBadge() {
-        const favBtn = document.querySelector("[data-server='fav']"); if (!favBtn) return;
-        let count = 0;
-        for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i) || "";
-            if (k.includes("fav")) { try { const v = JSON.parse(localStorage.getItem(k)); if (Array.isArray(v)) count = Math.max(count, v.length); } catch (e) {} }
-        }
-        favBtn.textContent = count > 0 ? "Favorites (" + count + ")" : "Favorites";
-    }
-    setInterval(updateFavBadge, 1500); updateFavBadge();
-})();
-</script>
-
-<script>
-(function() {
-    function lockSessionBeacon() {
-        try {
-            if (navigator.sendBeacon) {
-                navigator.sendBeacon("/api/lock-admin");
-            } else {
-                fetch("/api/lock-admin", { method: "POST", keepalive: true }).catch(function() {});
+    let splitOn = false;
+    window.toggleSplitScreen = function() {
+        const box = document.getElementById("game-box"), f1 = document.getElementById("game-frame"), btn = document.getElementById("split-screen-btn");
+        if (!box || !f1) return;
+        splitOn = !splitOn;
+        if (btn) btn.textContent = splitOn ? "Single Screen" : "Split Screen";
+        let f2 = document.getElementById("game-frame-2");
+        if (splitOn) {
+            box.style.display = "flex"; box.style.gap = "8px"; f1.style.width = "50%";
+            if (!f2) {
+                f2 = document.createElement("iframe"); f2.id = "game-frame-2"; f2.setAttribute("allow", "fullscreen; gamepad");
+                f2.style.cssText = "width:50%;height:100%;border:0;border-left:2px solid var(--border);background:#000;";
+                box.appendChild(f2);
             }
-        } catch (e) {}
-    }
-    document.addEventListener("visibilitychange", function() {
-        if (document.visibilityState === "hidden") {
-            lockSessionBeacon();
-        }
-    });
-    window.addEventListener("pagehide", lockSessionBeacon);
-    let lastEnter = 0;
-    document.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-            const now = Date.now();
-            if (now - lastEnter < 1000) {
-                lastEnter = 0;
-                lockSessionBeacon();
-                const frame = document.getElementById("game-frame");
-                if (frame) frame.src = "about:blank";
-                window.location.href = "/";
-            } else {
-                lastEnter = now;
+            f2.style.display = "block";
+            if ((!f2.src || f2.src === "about:blank") && typeof embeds !== "undefined" && embeds.length) {
+                f2.src = embeds[Math.floor(Math.random() * embeds.length)].url;
             }
+        } else {
+            box.style.display = ""; box.style.gap = ""; f1.style.width = "100%";
+            if (f2) { f2.src = "about:blank"; f2.style.display = "none"; }
         }
-    }, true);
+    };
+    window.launchRandomModule = function() {
+        const cards = Array.from(document.querySelectorAll("#games-lobby .game-card"));
+        if (cards.length) cards[Math.floor(Math.random() * cards.length)].click();
+    };
+    window.reportBrokenModule = async function() {
+        const f = document.getElementById("game-frame"), url = f ? f.getAttribute("src") : "";
+        if (!url || url === "about:blank") { alert("Open a module first."); return; }
+        await fetch("/api/report-broken", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) }).catch(function() {});
+        alert("Flagged! Loading next...");
+        const nb = document.getElementById("next-btn"); if (nb) nb.click();
+    };
+    window.reviewFlaggedModules = async function() {
+        const pin = prompt("Enter Editorial PIN:"); if (!pin) return;
+        const d = await (await fetch("/api/report-broken")).json();
+        const list = d.reports || [];
+        if (!list.length) { alert("No broken items flagged."); return; }
+        if (!confirm("Remove flagged item?\n" + list[0].url)) return;
+        const rm = await fetch("/api/remove-embed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: pin.trim(), url: list[0].url }) });
+        const rmd = await rm.json();
+        if (!rm.ok) { alert(rmd.error || "Invalid PIN"); return; }
+        if (Array.isArray(rmd.embeds)) { embeds = rmd.embeds; if (typeof renderGamesLobby === "function") renderGamesLobby(); }
+    };
+    const t0 = Date.now();
+    setInterval(function() {
+        const el = document.getElementById("admin-session-timer");
+        if (!el) return;
+        const s = Math.floor((Date.now() - t0) / 1000);
+        el.textContent = "Session: " + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }, 1000);
 })();
 </script>
-
-<div id="admin-ad-300" style="width:100%;max-width:1220px;display:flex;justify-content:center;margin:16px auto;">
-<script>
-  atOptions = {
-    'key' : 'c599c9fadccfc3f72a3ef643529bbb7b',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/c599c9fadccfc3f72a3ef643529bbb7b"></script>
-</div>
-<script data-cfasync="false" src="https://bauval.org/14/7183a289507ff70ed40063743adc3f28"></script>
+<script data-cfasync="false" src="https://bauval.org"></script>
+<script data-cfasync="false" src="https://abscloud.org"></script>
 </body>
 </html>

@@ -1084,5 +1084,58 @@ def api_remove_embed():
             conn.close()
     return jsonify({"ok": True, "embeds": embeds})
 
+
+DEFAULT_SCORES = [
+    {"sport": "Varsity Boys Basketball", "matchup": "CAHS vs. Tri-City Christian", "score": "W 62-54", "date": "Dec 18"},
+    {"sport": "Varsity Girls Soccer", "matchup": "CAHS at Santa Fe Christian", "score": "W 2-1", "date": "Dec 16"},
+    {"sport": "Varsity Boys Soccer", "matchup": "CAHS vs. Maranatha Christian", "score": "T 1-1", "date": "Dec 14"}
+]
+
+def load_scores():
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'sports_scores'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    return json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return list(DEFAULT_SCORES)
+
+@app.route("/sports")
+def sports_hub():
+    all_arts = load_articles()
+    sports_arts = [a for a in all_arts if str(a.get("category", "")).lower() in ("athletics", "sports")]
+    return render_template("sports.html", scores=load_scores(), sports_articles=sports_arts)
+
+@app.route("/api/sports-scores", methods=["GET", "POST"])
+def api_sports_scores():
+    scores = load_scores()
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if str(data.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        scores.insert(0, {
+            "sport": str(data.get("sport", "Varsity")).strip(),
+            "matchup": str(data.get("matchup", "CAHS")).strip(),
+            "score": str(data.get("score", "Final")).strip(),
+            "date": datetime.now().strftime("%b %d")
+        })
+        scores = scores[:25]
+        conn = get_db()
+        if conn is not None:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('sports_scores', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(scores, ensure_ascii=False),)
+                    )
+            finally:
+                conn.close()
+    return jsonify({"scores": scores})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caiman Athletics &amp; Scoreboard &bull; The Caiman Chronicle</title>
+<style>
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:#f6f3ea; color:#181715; }
+  header { background:#fcfaf3; border-bottom:3px double #cfc8b8; padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:2rem; letter-spacing:-0.02em; text-transform:uppercase; }
+  .sub { font-family:system-ui, sans-serif; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color:#57534d; margin-top:4px; }
+  .bar { background:#fcfaf3; border-bottom:1px solid #cfc8b8; padding:8px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .btn { font-family:Georgia, serif; font-size:0.84rem; padding:6px 12px; border:1px solid #cfc8b8; background:#fff; color:#181715; border-radius:2px; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:#7f1d1d; color:#fff; border-color:#7f1d1d; }
+  .wrap { max-width:1040px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; }
+  .card { background:#fcfaf3; border:1px solid #cfc8b8; border-top:2px solid #181715; padding:18px; border-radius:2px; }
+  .meta { font-family:system-ui, sans-serif; font-size:0.76rem; color:#57534d; text-transform:uppercase; letter-spacing:0.06em; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-family:system-ui, sans-serif; font-size:0.86rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #cfc8b8; }
+  th { font-size:0.74rem; text-transform:uppercase; color:#57534d; }
+  .win { color:#166534; font-weight:700; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="sub">The Caiman Chronicle &bull; Escondido, CA</div>
+    <h1>Caiman Athletics &amp; Scoreboard</h1>
+    <div class="sub">Coastal League Coverage &bull; Varsity &amp; JV Box Scores</div>
+  </header>
+  <div class="bar">
+    <a class="btn" href="/">&larr; Front Page</a>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="btn primary" onclick="addScore()">+ Post Score (PIN)</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="meta">Latest Final Results</div>
+      <h2 style="margin:4px 0 8px;">Caiman Scoreboard</h2>
+      <table>
+        <thead><tr><th>Sport</th><th>Matchup</th><th>Score</th><th>Date</th></tr></thead>
+        <tbody id="scores-body"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="meta">Coastal League Desk</div>
+      <h2 style="margin:4px 0 8px;">Athletics Coverage</h2>
+      <div id="sports-articles" style="display:flex;flex-direction:column;gap:12px;margin-top:10px;"></div>
+    </div>
+  </div>
+<script>
+const initialScores = {{ scores | tojson | safe }};
+const sportsArticles = {{ sports_articles | tojson | safe }};
+
+function renderScores(list) {
+    const tbody = document.getElementById("scores-body");
+    tbody.innerHTML = list.map(s =>
+        '<tr><td><strong>' + s.sport + '</strong></td><td>' + s.matchup + '</td><td class="win">' + s.score + '</td><td>' + s.date + '</td></tr>'
+    ).join("");
+}
+
+function renderSportsArticles() {
+    const box = document.getElementById("sports-articles");
+    if (!sportsArticles.length) {
+        box.innerHTML = '<p style="color:#57534d;font-family:system-ui,sans-serif;font-size:0.88rem;">No athletics stories published yet. Publish an article under the <strong>Athletics</strong> category on the front page to feature it here!</p>';
+        return;
+    }
+    box.innerHTML = sportsArticles.map(a =>
+        '<div style="border-bottom:1px solid #cfc8b8;padding-bottom:10px;">' +
+        '<div class="meta">' + a.date + ' &bull; By ' + a.author + '</div>' +
+        '<h3 style="margin:4px 0;"><a href="/?story=' + encodeURIComponent(a.id) + '" style="color:#181715;text-decoration:none;">' + a.title + '</a></h3>' +
+        (a.subtitle ? '<div style="font-size:0.88rem;color:#57534d;">' + a.subtitle + '</div>' : '') +
+        '</div>'
+    ).join("");
+}
+
+async function addScore() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const sport = prompt("Sport (e.g., Varsity Boys Basketball):", "Varsity Basketball");
+    if (!sport) return;
+    const matchup = prompt("Matchup (e.g., CAHS vs. Bishop's):", "CAHS vs. Opponent");
+    if (!matchup) return;
+    const score = prompt("Final Score (e.g., W 64-58):", "W 64-58");
+    if (!score) return;
+    const res = await fetch("/api/sports-scores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim(), sport: sport.trim(), matchup: matchup.trim(), score: score.trim() })
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+    renderScores(d.scores || []);
+}
+
+renderScores(initialScores);
+renderSportsArticles();
+</script>
+</body>
+</html>

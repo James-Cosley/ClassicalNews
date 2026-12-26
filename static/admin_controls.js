@@ -414,3 +414,76 @@ setInterval(function() {
         setTimeout(upgradeMissingThumbs, 1600);
     }
 })();
+
+
+window.openSiteOpsModal = async function() {
+    const pin = prompt("Enter Editorial PIN to open Site Operations:");
+    if (!pin) return;
+    const cleanPin = pin.trim();
+
+    const [subRes, leadRes, flagRes] = await Promise.all([
+        fetch("/api/subscribe?pin=" + encodeURIComponent(cleanPin)),
+        fetch("/api/sponsor-inquiry?pin=" + encodeURIComponent(cleanPin)),
+        fetch("/api/report-broken")
+    ]);
+
+    if (subRes.status === 403 || leadRes.status === 403) {
+        alert("Invalid Editorial PIN.");
+        return;
+    }
+
+    const subData = await subRes.json().catch(() => ({ count: 0 }));
+    const leadData = await leadRes.json().catch(() => ({ leads: [] }));
+    const flagData = await flagRes.json().catch(() => ({ reports: [] }));
+
+    let modal = document.getElementById("site-ops-modal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "site-ops-modal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9800;display:flex;align-items:center;justify-content:center;padding:16px;";
+        document.body.appendChild(modal);
+    }
+
+    const totalItems = (typeof embeds !== "undefined" && Array.isArray(embeds)) ? embeds.length : 0;
+    const leadsHtml = (leadData.leads || []).slice(0, 5).map(l =>
+        "<div style='padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;'>" +
+        "<strong>" + l.biz + "</strong> (" + l.tier + ") &bull; " + l.contact + "<br>" +
+        "<span class='meta'>" + l.date + " ? " + (l.msg || "") + "</span></div>"
+    ).join("") || "<p class='meta'>No sponsor inquiries yet.</p>";
+
+    modal.innerHTML =
+        "<div style='background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;max-width:620px;width:100%;max-height:85vh;overflow-y:auto;padding:20px;'>" +
+        "<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;'>" +
+        "<strong>CAHS News &amp; Archive Operations</strong>" +
+        "<button type='button' class='btn' onclick='document.getElementById("site-ops-modal").style.display="none"'>Close</button>" +
+        "</div>" +
+        "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;text-align:center;'>" +
+        "<div style='border:1px solid var(--border);padding:10px;border-radius:6px;'><div class='meta'>Archive Items</div><strong style='font-size:1.3rem;'>" + totalItems + "</strong></div>" +
+        "<div style='border:1px solid var(--border);padding:10px;border-radius:6px;'><div class='meta'>Subscribers</div><strong style='font-size:1.3rem;'>" + (subData.count || 0) + "</strong></div>" +
+        "<div style='border:1px solid var(--border);padding:10px;border-radius:6px;'><div class='meta'>Flagged Links</div><strong style='font-size:1.3rem;'>" + ((flagData.reports || []).length) + "</strong></div>" +
+        "</div>" +
+        "<div style='margin-bottom:12px;'><strong>Recent Sponsor Inquiries</strong>" + leadsHtml + "</div>" +
+        "<div style='display:flex;gap:8px;flex-wrap:wrap;'>" +
+        "<a class='btn' href='/' target='_blank'>Open Front Page</a>" +
+        "<a class='btn' href='/sports' target='_blank'>Sports Desk</a>" +
+        "<a class='btn' href='/clubs' target='_blank'>Clubs &amp; Events</a>" +
+        "<a class='btn' href='/study' target='_blank'>Study Hall</a>" +
+        "<a class='btn' href='/advertise' target='_blank'>Rate Card</a>" +
+        "</div></div>";
+    modal.style.display = "flex";
+};
+
+document.addEventListener("keydown", function(e) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea") return;
+    if (e.key === "/") {
+        const inp = document.getElementById("game-filter");
+        if (inp) { e.preventDefault(); inp.focus(); }
+    } else if (e.key === "[") {
+        const pb = document.getElementById("prev-btn");
+        if (pb) pb.click();
+    } else if (e.key === "]") {
+        const nb = document.getElementById("next-btn");
+        if (nb) nb.click();
+    }
+});

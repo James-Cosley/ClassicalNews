@@ -1199,5 +1199,72 @@ def api_sports_scores():
                 conn.close()
     return jsonify({"scores": scores})
 
+
+DEFAULT_CLUBS = [
+    {"name": "Mock Trial & Speech/Debate", "day": "Tuesdays ? Lunch", "room": "Room 204", "desc": "Prepare constitutional arguments, witness examinations, and regional competition cases."},
+    {"name": "The Caiman Chronicle Staff", "day": "Thursdays ? Lunch", "room": "Media Lab", "desc": "Student journalists, photographers, and editors covering CAHS campus life and sports."},
+    {"name": "Key Club & Community Service", "day": "Wednesdays ? Lunch", "room": "Room 112", "desc": "Escondido and North County volunteer drives, campus cleanups, and leadership projects."},
+    {"name": "STEM & Robotics Club", "day": "Fridays ? 3:15 PM", "room": "Maker Space", "desc": "Engineering challenges, coding workshops, and VEX/FRC competition builds."}
+]
+
+DEFAULT_EVENTS = [
+    {"title": "Spring Semester Classes Resume", "date": "Jan 5", "time": "8:00 AM", "loc": "CAHS Campus"},
+    {"title": "Winter Formal Ticket Sales Open", "date": "Jan 12", "time": "Lunch", "loc": "ASB Window"},
+    {"title": "Club Rush & Spring Involvement Fair", "date": "Jan 21", "time": "Lunch", "loc": "Main Quad"}
+]
+
+def load_clubs_data():
+    clubs, events = list(DEFAULT_CLUBS), list(DEFAULT_EVENTS)
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_key, store_val FROM kv_store WHERE store_key IN ('cahs_clubs', 'cahs_events')")
+                for row in cur.fetchall() or []:
+                    if row["store_key"] == "cahs_clubs" and row["store_val"]:
+                        clubs = json.loads(row["store_val"])
+                    elif row["store_key"] == "cahs_events" and row["store_val"]:
+                        events = json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return clubs, events
+
+@app.route("/clubs")
+def clubs_hub():
+    clubs, events = load_clubs_data()
+    return render_template("clubs.html", clubs=clubs, events=events)
+
+@app.route("/api/clubs-data", methods=["POST"])
+def api_clubs_data():
+    data = request.get_json(silent=True) or {}
+    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+        return jsonify({"error": "Invalid Editorial PIN"}), 403
+    clubs, events = load_clubs_data()
+    if data.get("action") == "add_club":
+        clubs.insert(0, {
+            "name": str(data.get("name", "Student Club")).strip(),
+            "day": str(data.get("day", "TBD")).strip(),
+            "room": str(data.get("room", "Campus")).strip(),
+            "desc": str(data.get("desc", "")).strip()
+        })
+        clubs = clubs[:30]
+    elif data.get("action") == "add_event":
+        events.insert(0, {
+            "title": str(data.get("title", "Campus Event")).strip(),
+            "date": str(data.get("date", "TBD")).strip(),
+            "time": str(data.get("time", "Lunch")).strip(),
+            "loc": str(data.get("loc", "Campus")).strip()
+        })
+        events = events[:25]
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('cahs_clubs', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(clubs, ensure_ascii=False),))
+                cur.execute("INSERT INTO kv_store (store_key, store_val) VALUES ('cahs_events', %s) ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)", (json.dumps(events, ensure_ascii=False),))
+        finally:
+            conn.close()
+    return jsonify({"ok": True, "clubs": clubs, "events": events})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

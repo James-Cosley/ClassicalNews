@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caiman Clubs, ASB &amp; Campus Events &bull; The Caiman Chronicle</title>
+<style>
+  :root { --bg:#f6f3ea; --card:#fcfaf3; --text:#181715; --muted:#57534d; --border:#cfc8b8; --accent:#7f1d1d; }
+  body.dark { --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#f85149; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:3px double var(--border); padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:2rem; letter-spacing:-0.02em; text-transform:uppercase; }
+  .sub { font-family:system-ui, sans-serif; font-size:0.76rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+  .bar { background:var(--card); border-bottom:1px solid var(--border); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .btn { font-family:Georgia, serif; font-size:0.82rem; padding:6px 11px; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:2px; cursor:pointer; text-decoration:none; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .wrap { max-width:1120px; margin:16px auto 24px; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-top:2px solid var(--text); padding:18px; border-radius:2px; }
+  .meta { font-family:system-ui, sans-serif; font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .item-row { border-bottom:1px solid var(--border); padding:10px 0; }
+  .item-row:last-child { border-bottom:0; }
+  .clubs-rail { display:none; position:fixed; top:90px; width:160px; z-index:20; }
+  @media (min-width: 1460px) { .clubs-rail { display:block; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="sub">The Caiman Chronicle &bull; Escondido, CA</div>
+    <h1>Clubs, ASB &amp; Campus Events</h1>
+    <div class="sub">Student Organizations &bull; Meeting Directory &bull; Spirit Calendar</div>
+  </header>
+  <div class="bar">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <a class="btn" href="/">&larr; Front Page</a>
+      <a class="btn" href="/sports">Sports Desk</a>
+      <button type="button" class="btn" onclick="document.body.classList.toggle('dark')">Newsprint / Dark</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input type="text" id="club-search" placeholder="Search clubs..." oninput="renderClubs()" style="padding:5px 8px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:2px;">
+      <button type="button" class="btn primary" onclick="addClub()">+ Add Club (PIN)</button>
+      <button type="button" class="btn" onclick="addEvent()">+ Add Event (PIN)</button>
+    </div>
+  </div>
+  <div style="max-width:1120px;margin:12px auto 0;padding:0 16px;display:flex;justify-content:center;">
+    <iframe scrolling="no" frameborder="0" style="width:728px;max-width:100%;height:90px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'6cd1598fabdcb3653dcd7d4c28b04bb6','format':'iframe','height':90,'width':728,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="meta">Student Organizations</div>
+      <h2 style="margin:4px 0 8px;">CAHS Club Directory</h2>
+      <div id="clubs-list"></div>
+    </div>
+    <div class="card">
+      <div class="meta">ASB &amp; Campus Calendar</div>
+      <h2 style="margin:4px 0 8px;">Upcoming Campus Events</h2>
+      <div id="events-list"></div>
+    </div>
+  </div>
+  <div style="max-width:1120px;margin:0 auto 28px;padding:0 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;">
+    <iframe scrolling="no" frameborder="0" style="width:300px;height:250px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+    <iframe scrolling="no" frameborder="0" style="width:300px;height:250px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'c599c9fadccfc3f72a3ef643529bbb7b','format':'iframe','height':250,'width':300,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+  <div class="clubs-rail" style="left:8px;">
+    <iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+  <div class="clubs-rail" style="right:8px;">
+    <iframe scrolling="no" frameborder="0" style="width:160px;height:600px;border:0;overflow:hidden;"
+      srcdoc="<!DOCTYPE html><html><body style='margin:0;padding:0;overflow:hidden;background:transparent;'>
+      <script>atOptions={'key':'35e83166af7930846b27ba1232f8b8e0','format':'iframe','height':600,'width':160,'params':{}};<\/script>
+      <script data-cfasync='false' src='https://bauval.org'><\/script>
+      </body></html>"></iframe>
+  </div>
+
+<script>
+let clubsData = {{ clubs | tojson | safe }};
+let eventsData = {{ events | tojson | safe }};
+
+function renderClubs() {
+    const q = (document.getElementById("club-search").value || "").trim().toLowerCase();
+    const box = document.getElementById("clubs-list");
+    const rsvps = JSON.parse(localStorage.getItem("cahs_club_rsvps") || "{}");
+    const list = clubsData.filter(c => !q || (c.name + " " + c.desc + " " + c.room).toLowerCase().includes(q));
+    box.innerHTML = list.map(c => {
+        const cnt = rsvps[c.name] || 0;
+        return '<div class="item-row">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<strong>' + c.name + '</strong>' +
+            '<button type="button" class="btn" style="padding:2px 8px;font-size:0.75rem;" onclick="rsvpItem(\'' + c.name.replace(/'/g, "") + '\')">Interested (' + cnt + ')</button>' +
+            '</div>' +
+            '<div class="meta" style="margin:3px 0;">' + c.day + ' &bull; ' + c.room + '</div>' +
+            '<div style="font-size:0.88rem;line-height:1.45;">' + c.desc + '</div></div>';
+    }).join("");
+}
+
+function renderEvents() {
+    const box = document.getElementById("events-list");
+    const rsvps = JSON.parse(localStorage.getItem("cahs_club_rsvps") || "{}");
+    box.innerHTML = eventsData.map(ev => {
+        const cnt = rsvps[ev.title] || 0;
+        return '<div class="item-row">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<strong>' + ev.title + '</strong>' +
+            '<button type="button" class="btn" style="padding:2px 8px;font-size:0.75rem;" onclick="rsvpItem(\'' + ev.title.replace(/'/g, "") + '\')">Going (' + cnt + ')</button>' +
+            '</div>' +
+            '<div class="meta" style="margin-top:3px;">' + ev.date + ' &bull; ' + ev.time + ' &bull; ' + ev.loc + '</div></div>';
+    }).join("");
+}
+
+window.rsvpItem = function(key) {
+    const rsvps = JSON.parse(localStorage.getItem("cahs_club_rsvps") || "{}");
+    rsvps[key] = (rsvps[key] || 0) + 1;
+    localStorage.setItem("cahs_club_rsvps", JSON.stringify(rsvps));
+    renderClubs();
+    renderEvents();
+};
+
+async function addClub() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const name = prompt("Club Name:");
+    if (!name) return;
+    const day = prompt("Meeting Day & Time:", "Wednesdays ? Lunch");
+    if (!day) return;
+    const room = prompt("Room / Location:", "Room 101");
+    if (!room) return;
+    const desc = prompt("Short Description:", "");
+    if (desc === null) return;
+    const res = await fetch("/api/clubs-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim(), action: "add_club", name, day, room, desc })
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+    clubsData = d.clubs || [];
+    renderClubs();
+}
+
+async function addEvent() {
+    const pin = prompt("Enter Editorial PIN:");
+    if (!pin) return;
+    const title = prompt("Event Title:");
+    if (!title) return;
+    const date = prompt("Date:", "Jan 24");
+    if (!date) return;
+    const time = prompt("Time:", "Lunch");
+    if (!time) return;
+    const loc = prompt("Location:", "Main Quad");
+    if (!loc) return;
+    const res = await fetch("/api/clubs-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim(), action: "add_event", title, date, time, loc })
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+    eventsData = d.events || [];
+    renderEvents();
+}
+
+renderClubs();
+renderEvents();
+</script>
+</body>
+</html>

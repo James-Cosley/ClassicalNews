@@ -969,5 +969,33 @@ def api_banner():
 def healthz():
     return jsonify({"status": "ok"}), 200
 
+
+@app.route("/api/report-broken", methods=["GET", "POST"])
+def api_report_broken():
+    conn = get_db()
+    reports = []
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'broken_modules'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    reports = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    url = str(data.get("url", "")).strip()
+                    if url:
+                        reports = [r for r in reports if r.get("url") != url]
+                        reports.insert(0, {"url": url, "date": datetime.now().strftime("%b %d, %I:%M %p")})
+                        reports = reports[:50]
+                        cur.execute(
+                            "INSERT INTO kv_store (store_key, store_val) VALUES ('broken_modules', %s) "
+                            "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                            (json.dumps(reports, ensure_ascii=False),)
+                        )
+        finally:
+            conn.close()
+    return jsonify({"reports": reports})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

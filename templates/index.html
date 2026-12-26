@@ -580,7 +580,7 @@
             </div>
         </div>
 
-        <div class="edition-dateline"><span>Vol. XIV &bull; No. 42</span><span>The Student Chronicle of Classical Academy High School &bull; Escondido, CA</span><span>Digital Print Edition &bull; Est. 2012</span></div>
+        <div class="edition-dateline"><span>Vol. XIV &bull; No. 42</span><span>The Student Chronicle of Classical Academy High School &bull; Escondido, CA</span><span id="reader-streak-badge">Reader Streak: 1 Day</span></div>
     <div class="ticker-wrap">
             <span class="ticker-label">CAHS Live</span>
             <div class="ticker-text" id="news-ticker">Loading latest Classical Academy headlines...</div>
@@ -1931,6 +1931,24 @@
             };
             optsEl.appendChild(b);
         });
+    }
+})();
+</script>
+
+<script>
+(function() {
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    let streak = Number(localStorage.getItem("cahs_streak_count") || "0");
+    const lastVisit = localStorage.getItem("cahs_streak_last") || "";
+    if (lastVisit !== today) {
+        streak = (lastVisit === yesterday) ? streak + 1 : 1;
+        localStorage.setItem("cahs_streak_count", String(streak));
+        localStorage.setItem("cahs_streak_last", today);
+    }
+    const badge = document.getElementById("reader-streak-badge");
+    if (badge) {
+        badge.textContent = "Reader Streak: " + streak + (streak === 1 ? " Day" : " Days");
     }
 })();
 </script>

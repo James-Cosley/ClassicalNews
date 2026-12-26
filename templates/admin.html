@@ -709,7 +709,7 @@
         </div>
 
         <!-- Games Lobby Grid -->
-        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn" id="mute-toggle-btn" onclick="toggleAdminMute()">Unmute Audio (Muted)</button><button type="button" class="btn primary" onclick="launchRandomModule()">Random Module</button><button type="button" class="btn" onclick="reportBrokenModule()">Flag Broken</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+        <div style="width:100%;max-width:1220px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;"><input type="text" id="archive-search" placeholder="Filter modules by title..." style="flex:1;min-width:200px;padding:7px 12px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn" onclick="cloakTab()">Cloak Tab</button><button type="button" class="btn" onclick="openBlankLauncher()">about:blank</button><button type="button" class="btn" onclick="openCurrentInTab()">Open Current in New Tab &nearr;</button><button type="button" class="btn" onclick="cycleNextServer()">Next Server &raquo;</button><button type="button" class="btn" id="mute-toggle-btn" onclick="toggleAdminMute()">Unmute Audio (Muted)</button><button type="button" class="btn" id="dim-lights-btn" onclick="toggleDimLights()">Dim Lights</button><button type="button" class="btn primary" onclick="launchRandomModule()">Random Module</button><button type="button" class="btn" onclick="reportBrokenModule()">Flag Broken</button><button type="button" class="btn primary" onclick="toggleAddModBox()">+ Add Module (PIN)</button></div><div id="add-mod-box" style="display:none;width:100%;max-width:1220px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;"><input type="password" id="mod-pin" placeholder="Editorial PIN" style="width:120px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-title" placeholder="Module Title" style="flex:1;min-width:150px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><input type="text" id="mod-url" placeholder="https://... embed URL" style="flex:2;min-width:200px;padding:6px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:inherit;"><button type="button" class="btn primary" onclick="submitNewModule()">Save Module</button></div><div id="embed-help-bar" style="width:100%;max-width:1220px;margin-bottom:8px;font-size:0.78rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;"><span>Tip: Press <strong>/</strong> to filter, <strong>Esc</strong> for grid, or <strong>Enter twice</strong> for news.</span><span>Blank frame? <a href="#" onclick="openCurrentInTab();return false;" style="color:var(--accent);">Open in New Tab &nearr;</a></span></div><div id="recent-modules-bar" style="display:none;width:100%;max-width:1220px;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);align-items:center;flex-wrap:wrap;gap:8px;"><span class="meta" style="font-weight:700;">CONTINUE RECENT:</span><div id="recent-modules-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
 <div id="admin-ad-728" style="width:100%;max-width:1220px;display:flex;justify-content:center;margin:10px auto;">
 <script>
   atOptions = {
@@ -722,6 +722,7 @@
 </script>
 <script data-cfasync="false" src="https://bauval.org/22/6cd1598fabdcb3653dcd7d4c28b04bb6"></script>
 </div>
+<div id="popular-modules-strip" style="display:none;max-width:1220px;margin:10px auto 6px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);"><div class="meta" style="margin-bottom:6px;font-weight:700;letter-spacing:0.06em;">MOST PLAYED &bull; QUICK LAUNCH</div><div id="popular-thumbs-row" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;"></div></div>
 <div id="games-lobby" class="games-grid"></div>
 
         <!-- Active Game Stage -->
@@ -1169,6 +1170,73 @@
 </script>
 
 <script data-cfasync="false" src="https://abscloud.org/1/90b069a352667332682f400731955ea7"></script>
+
+<script>
+(function() {
+    let lightsDimmed = false;
+    window.toggleDimLights = function() {
+        lightsDimmed = !lightsDimmed;
+        const btn = document.getElementById("dim-lights-btn");
+        if (btn) btn.textContent = lightsDimmed ? "Lights On" : "Dim Lights";
+        document.body.style.backgroundColor = lightsDimmed ? "#05070a" : "";
+        ["games-lobby", "popular-modules-strip", "admin-ad-728", "admin-ad-300"].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.opacity = lightsDimmed ? "0.18" : "1";
+        });
+    };
+
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "`" || e.key === "~") {
+            e.preventDefault();
+            if (navigator.sendBeacon) navigator.sendBeacon("/api/lock-admin");
+            const frame = document.getElementById("game-frame");
+            if (frame) frame.src = "about:blank";
+            window.location.href = "/";
+        }
+    }, true);
+
+    const POP_KEY = "cahs_popular_modules_v1";
+    function renderPopularStrip() {
+        const strip = document.getElementById("popular-modules-strip");
+        const row = document.getElementById("popular-thumbs-row");
+        if (!strip || !row || typeof embeds === "undefined" || !Array.isArray(embeds)) return;
+        let counts = {};
+        try { counts = JSON.parse(localStorage.getItem(POP_KEY) || "{}"); } catch (e) {}
+        const ranked = embeds
+            .map((item, idx) => ({ item: item, idx: idx, hits: counts[item.url] || 0 }))
+            .filter(x => x.hits > 0 && x.item.thumb)
+            .sort((a, b) => b.hits - a.hits)
+            .slice(0, 6);
+        if (!ranked.length) { strip.style.display = "none"; return; }
+        strip.style.display = "block";
+        row.innerHTML = ranked.map(x =>
+            '<img src="' + x.item.thumb + '" alt="" onclick="loadEmbed(' + x.idx + ')" ' +
+            'style="width:92px;height:62px;object-fit:cover;border-radius:4px;cursor:pointer;border:1px solid var(--border);flex-shrink:0;" title="Launch">'
+        ).join("");
+    }
+
+    const lobby = document.getElementById("games-lobby");
+    if (lobby) {
+        lobby.addEventListener("click", function(e) {
+            const card = e.target.closest(".game-card");
+            if (!card) return;
+            const img = card.querySelector("img");
+            const thumbSrc = img ? img.getAttribute("src") : "";
+            if (thumbSrc && typeof embeds !== "undefined") {
+                const match = embeds.find(it => it.thumb === thumbSrc);
+                if (match) {
+                    let counts = {};
+                    try { counts = JSON.parse(localStorage.getItem(POP_KEY) || "{}"); } catch (err) {}
+                    counts[match.url] = (counts[match.url] || 0) + 1;
+                    localStorage.setItem(POP_KEY, JSON.stringify(counts));
+                    setTimeout(renderPopularStrip, 200);
+                }
+            }
+        });
+    }
+    setTimeout(renderPopularStrip, 400);
+})();
+</script>
 </body></html>";
             slot.appendChild(ifr);
         }

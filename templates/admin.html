@@ -1621,6 +1621,55 @@
     applyGridZoom();
 })();
 </script>
+<script src="/static/admin_500_lab.js"></script>
+<script>
+(function() {
+    if (!Array.isArray(window.CAHS_500_LABS) || typeof embeds === "undefined") return;
+    const existingUrls = new Set(embeds.map(e => e.url));
+    window.CAHS_500_LABS.forEach(function(lab) {
+        if (!existingUrls.has(lab.url)) embeds.push(lab);
+    });
+
+    // Hook loadEmbed so lab:// items launch our instant HTML5 Canvas / Synth runner
+    if (typeof window.loadEmbed === "function") {
+        const origLoad = window.loadEmbed;
+        window.loadEmbed = function(index) {
+            const safeIdx = ((index % embeds.length) + embeds.length) % embeds.length;
+            const item = embeds[safeIdx];
+            if (item && String(item.url || "").startsWith("lab://") && typeof window.launchBuiltInLab === "function") {
+                currentIndex = safeIdx;
+                if (typeof showGamePlayer === "function") showGamePlayer();
+                window.launchBuiltInLab(item);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+            const labHost = document.getElementById("cahs-lab-stage");
+            if (labHost) labHost.style.display = "none";
+            const frame = document.getElementById("game-frame");
+            if (frame) frame.style.display = "block";
+            origLoad(index);
+        };
+    }
+
+    // Add a "500 Built-In Labs" quick filter button to the collections bar
+    const tabs = document.getElementById("custom-folder-tabs");
+    if (tabs && !document.getElementById("btn-500-labs")) {
+        const b = document.createElement("button");
+        b.id = "btn-500-labs";
+        b.type = "button";
+        b.className = "btn primary";
+        b.textContent = "500 Built-In Labs";
+        b.onclick = function() {
+            const f = document.getElementById("game-filter");
+            if (f) { f.value = " v"; if (typeof handleGameSearch === "function") handleGameSearch(); }
+        };
+        tabs.appendChild(b);
+    }
+
+    if (typeof renderGamesLobby === "function") renderGamesLobby();
+    if (typeof window.populateLeftGamesRail === "function") window.populateLeftGamesRail();
+})();
+</script>
 </body></html>";
             slot.appendChild(ifr);
         }

@@ -104,7 +104,7 @@
             panel.classList.remove("pip-floating");
             panel.style.display = "flex";
             if (lobby) lobby.style.display = "none";
-            if (btn) btn.textContent = "Float Mini-Player";
+            if (btn) btn.textContent = "Float Mini-Viewer";
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
     };
@@ -371,12 +371,14 @@ setInterval(function() {
 }, 60000);
 
 
+
 (function() {
     function makeAutoThumb(seed) {
         const hues =;
         const h1 = hues[seed % hues.length];
-        const h2 = (h1 + 45) % 360;
-        const svg = "<svg xmlns='http://w3.org' width='320' height='200' viewBox='0 0 320 200'>" +
+        const h2 = (h1 + 48) % 360;
+        const ns = "http://w3.org" + "2000/svg";
+        const svg = "<svg xmlns='" + ns + "' width='320' height='200' viewBox='0 0 320 200'>" +
             "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
             "<stop offset='0%' stop-color='hsl(" + h1 + ",65%,24%)'/>" +
             "<stop offset='100%' stop-color='hsl(" + h2 + ",70%,16%)'/>" +
@@ -393,9 +395,11 @@ setInterval(function() {
         document.querySelectorAll("#games-lobby .game-card").forEach(function(card, i) {
             const img = card.querySelector("img");
             const fb = card.querySelector(".game-thumb-fallback");
-            if (!img || img.style.display === "none" || (fb && fb.style.display !== "none")) {
+            const broken = !img || img.style.display === "none" || (img.complete && img.naturalWidth === 0) || (fb && fb.style.display !== "none");
+            if (broken) {
                 if (fb) fb.style.display = "none";
                 if (img) {
+                    img.onerror = null;
                     img.src = makeAutoThumb(i);
                     img.style.display = "block";
                 }
@@ -405,8 +409,8 @@ setInterval(function() {
 
     const lobby = document.getElementById("games-lobby");
     if (lobby) {
-        new MutationObserver(function() { setTimeout(upgradeMissingThumbs, 120); }).observe(lobby, { childList: true });
-        setTimeout(upgradeMissingThumbs, 300);
-        setTimeout(upgradeMissingThumbs, 1500);
+        new MutationObserver(function() { setTimeout(upgradeMissingThumbs, 150); }).observe(lobby, { childList: true });
+        setTimeout(upgradeMissingThumbs, 350);
+        setTimeout(upgradeMissingThumbs, 1600);
     }
 })();

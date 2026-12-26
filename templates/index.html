@@ -580,7 +580,7 @@
             </div>
         </div>
 
-        <div class="edition-dateline"><span>Vol. XIV &bull; No. 42</span><span>The Student Chronicle of Classical Academy High School &bull; Escondido, CA</span><span id="reader-streak-badge">Reader Streak: 1 Day</span></div>
+        <div class="edition-dateline"><span>Vol. XIV &bull; No. 42 &bull; <a href="javascript:void(0)" onclick="openMorningBriefing()" style="color:var(--accent);font-weight:700;text-decoration:underline;">Morning Briefing</a></span><span>The Student Chronicle of Classical Academy High School &bull; Escondido, CA</span><span id="reader-streak-badge">Reader Streak: 1 Day</span></div>
     <div class="ticker-wrap">
             <span class="ticker-label">CAHS Live</span>
             <div class="ticker-text" id="news-ticker">Loading latest Classical Academy headlines...</div>
@@ -2078,12 +2078,21 @@
 
 <script>
 (function() {
-    const connGroups = [
-        { title: "GREEK PHILOSOPHERS", color: "#2ea043", words: ["SOCRATES", "PLATO", "ARISTOTLE", "EPICURUS"] },
-        { title: "ROMAN EMPERORS", color: "#1f6feb", words: ["AUGUSTUS", "TRAJAN", "HADRIAN", "AURELIUS"] },
-        { title: "NEWSPAPER SECTIONS", color: "#8957e5", words: ["OPINION", "ATHLETICS", "EDITORIAL", "ALMANAC"] },
-        { title: "CLASSICAL VIRTUES", color: "#d29922", words: ["PRUDENCE", "JUSTICE", "FORTITUDE", "TEMPERANCE"] }
+    const connSets = [
+        [
+            { title: "GREEK PHILOSOPHERS", color: "#2ea043", words: ["SOCRATES", "PLATO", "ARISTOTLE", "EPICURUS"] },
+            { title: "ROMAN EMPERORS", color: "#1f6feb", words: ["AUGUSTUS", "TRAJAN", "HADRIAN", "AURELIUS"] },
+            { title: "NEWSPAPER SECTIONS", color: "#8957e5", words: ["OPINION", "ATHLETICS", "EDITORIAL", "ALMANAC"] },
+            { title: "CLASSICAL VIRTUES", color: "#d29922", words: ["PRUDENCE", "JUSTICE", "FORTITUDE", "TEMPERANCE"] }
+        ],
+        [
+            { title: "RHETORICAL APPEALS", color: "#2ea043", words: ["ETHOS", "PATHOS", "LOGOS", "KAIROS"] },
+            { title: "EPIC HEROES", color: "#1f6feb", words: ["ACHILLES", "ODYSSEUS", "AENEAS", "HECTOR"] },
+            { title: "NORTH COUNTY CITIES", color: "#8957e5", words: ["ESCONDIDO", "RAMONA", "VISTA", "POWAY"] },
+            { title: "PRINTING TERMS", color: "#d29922", words: ["BYLINE", "MASTHEAD", "COLUMN", "HEADLINE"] }
+        ]
     ];
+    const connGroups = connSets[new Date().getDay() % connSets.length];
     let remainingWords = connGroups.flatMap(g => g.words).sort(() => Math.random() - 0.5);
     let selectedWords = new Set();
     let solvedGroups = [];
@@ -2166,6 +2175,35 @@
     window.revealCrossword = function() {
         document.querySelectorAll("#cw-grid input").forEach(inp => { inp.value = cwSol[Number(inp.dataset.r)][Number(inp.dataset.c)]; inp.style.borderColor = "#2ea043"; });
         const st = document.getElementById("cw-status"); if (st) st.textContent = "Solution revealed.";
+    };
+})();
+</script>
+
+<script>
+(function() {
+    window.openMorningBriefing = function() {
+        let modal = document.getElementById("morning-briefing-modal");
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "morning-briefing-modal";
+            modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;";
+            document.body.appendChild(modal);
+        }
+        const top3 = (typeof allArticles !== "undefined" ? allArticles : []).slice(0, 3);
+        const weather = (document.getElementById("weather-now") || {}).textContent || "Escondido Forecast";
+        const bell = (document.getElementById("bell-status") || {}).textContent || "Campus Schedule";
+        modal.innerHTML =
+            '<div class="card" style="max-width:520px;width:100%;padding:24px;border-top:4px solid var(--accent);">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+            '<span class="meta" style="font-weight:800;letter-spacing:0.08em;">THE CAIMAN MORNING BRIEFING</span>' +
+            '<button type="button" class="btn" onclick="document.getElementById('morning-briefing-modal').style.display='none'">Close</button>' +
+            '</div>' +
+            '<h2 style="margin:0 0 10px;font-family:Georgia,serif;">60-Second Campus Digest</h2>' +
+            '<p class="meta" style="margin-bottom:12px;"><strong>Campus Status:</strong> ' + bell + ' &bull; <strong>Weather:</strong> ' + weather + '</p>' +
+            '<div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">' +
+            top3.map((a, i) => '<div><strong>' + (i + 1) + '. ' + a.title + '</strong><div class="meta">' + (a.category || "Campus") + ' &bull; By ' + a.author + '</div></div>').join("") +
+            '</div></div>';
+        modal.style.display = "flex";
     };
 })();
 </script>

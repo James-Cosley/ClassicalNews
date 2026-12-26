@@ -1628,13 +1628,28 @@
         return ifr;
     }
     const topSlot = document.getElementById("admin-ad-728");
-    if (topSlot) { topSlot.innerHTML = ""; topSlot.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90)); }
+    if (topSlot) {
+        topSlot.innerHTML = "";
+        topSlot.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px auto;";
+        topSlot.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+        topSlot.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+    }
+    const playerPanel = document.getElementById("game-player-panel");
+    if (playerPanel && !document.getElementById("under-player-ad-row")) {
+        const uRow = document.createElement("div");
+        uRow.id = "under-player-ad-row";
+        uRow.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px auto;";
+        uRow.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+        uRow.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+        playerPanel.insertAdjacentElement("afterend", uRow);
+    }
     const botSlot = document.getElementById("admin-ad-300");
     if (botSlot) {
         botSlot.innerHTML = "";
-        botSlot.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:16px auto;";
-        botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
-        botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+        botSlot.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:16px auto 115px;";
+        for (let i = 0; i < 4; i++) {
+            botSlot.appendChild(makeAdFrame("c599c9fadccfc3f72a3ef643529bbb7b", 300, 250));
+        }
     }
     if (!document.getElementById("admin-left-rail")) {
         const leftRail = document.createElement("div");
@@ -1643,9 +1658,54 @@
         document.body.appendChild(leftRail);
         const rightRail = document.createElement("div");
         rightRail.id = "admin-right-rail"; rightRail.className = "admin-side-rail";
-        rightRail.style.cssText = "position:fixed;right:8px;top:76px;width:160px;z-index:20;";
+        rightRail.style.cssText = "position:fixed;right:8px;top:76px;width:160px;max-height:calc(100vh - 90px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;z-index:20;";
+        rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
         rightRail.appendChild(makeAdFrame("35e83166af7930846b27ba1232f8b8e0", 160, 600));
         document.body.appendChild(rightRail);
+    }
+    if (!document.getElementById("admin-sticky-anchor")) {
+        const anchor = document.createElement("div");
+        anchor.id = "admin-sticky-anchor";
+        anchor.style.cssText = "position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:9000;background:rgba(13,17,23,0.92);border:1px solid #30363d;border-bottom:0;border-radius:8px 8px 0 0;padding:4px 26px 2px 8px;max-width:100vw;";
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.textContent = "?";
+        closeBtn.style.cssText = "position:absolute;top:2px;right:6px;background:transparent;border:0;color:#8b949e;font-size:16px;cursor:pointer;";
+        closeBtn.onclick = function() { anchor.remove(); };
+        anchor.appendChild(closeBtn);
+        anchor.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+        document.body.appendChild(anchor);
+    }
+    const lazyObs = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(en) {
+            if (!en.isIntersecting) return;
+            if (!en.target.dataset.loaded) {
+                en.target.dataset.loaded = "1";
+                en.target.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90));
+            }
+            obs.unobserve(en.target);
+        });
+    }, { rootMargin: "300px 0px" }) : null;
+    function injectDenseGridAds() {
+        const lobby = document.getElementById("games-lobby");
+        if (!lobby) return;
+        const cards = Array.from(lobby.querySelectorAll(".game-card"));
+        if (cards.length < 6) return;
+        lobby.querySelectorAll(".in-grid-ad-row").forEach(el => el.remove());
+        cards.forEach(function(card, idx) {
+            if ((idx + 1) % 6 === 0 && idx < cards.length - 1) {
+                const row = document.createElement("div");
+                row.className = "in-grid-ad-row"; row.style.minHeight = "90px";
+                card.insertAdjacentElement("afterend", row);
+                if (lazyObs) lazyObs.observe(row);
+                else { row.dataset.loaded = "1"; row.appendChild(makeAdFrame("6cd1598fabdcb3653dcd7d4c28b04bb6", 728, 90)); }
+            }
+        });
+    }
+    const lobbyEl = document.getElementById("games-lobby");
+    if (lobbyEl) {
+        new MutationObserver(function() { clearTimeout(lobbyEl._adT); lobbyEl._adT = setTimeout(injectDenseGridAds, 200); }).observe(lobbyEl, { childList: true });
+        setTimeout(injectDenseGridAds, 350);
     }
     if (typeof renderGamesLobby === "function") renderGamesLobby();
 })();

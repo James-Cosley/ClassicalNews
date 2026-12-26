@@ -2238,5 +2238,51 @@
     };
 })();
 </script>
+<script>
+(function() {
+    function applySponsor(sp) {
+        if (!sp) return;
+        const n = document.getElementById("sponsor-name");
+        const t = document.getElementById("sponsor-tagline");
+        const l = document.getElementById("sponsor-link");
+        if (n) n.textContent = sp.name || "";
+        if (t) t.textContent = sp.tagline || "";
+        if (l) {
+            l.textContent = sp.cta || "Learn More ->";
+            if (sp.url && sp.url.startsWith("http")) {
+                l.href = sp.url;
+                l.target = "_blank";
+                l.rel = "noopener noreferrer";
+                l.onclick = null;
+            }
+        }
+    }
+    fetch("/api/sponsor").then(r => r.json()).then(d => applySponsor(d.sponsor)).catch(function() {});
+
+    window.editCommunitySponsor = async function() {
+        const pin = prompt("Enter Editorial PIN to update Community Sponsor:");
+        if (!pin) return;
+        const curName = (document.getElementById("sponsor-name") || {}).textContent || "";
+        const curTag = (document.getElementById("sponsor-tagline") || {}).textContent || "";
+        const name = prompt("Sponsor Business Name:", curName);
+        if (!name) return;
+        const tagline = prompt("Tagline / Offer:", curTag);
+        if (tagline === null) return;
+        const cta = prompt("Call-to-Action Text:", "Visit Sponsor Website ->");
+        if (cta === null) return;
+        const url = prompt("Sponsor Website URL (https://... or leave blank for Contact page):", "");
+        if (url === null) return;
+        const res = await fetch("/api/sponsor", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: pin.trim(), name: name.trim(), tagline: tagline.trim(), cta: cta.trim(), url: url.trim() })
+        });
+        const d = await res.json();
+        if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+        applySponsor(d.sponsor);
+        alert("Community Sponsor updated!");
+    };
+})();
+</script>
 </body>
 </html>

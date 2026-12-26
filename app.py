@@ -1050,6 +1050,16 @@ def api_seed_edition():
         {"title": "Mock Trial and Speech & Debate Prepare for North County Regional Rounds", "subtitle": "Student advocates spend December refining cross-examinations and constitutional arguments.", "category": "Academics", "author": "Academic Desk", "body": "Members of the CAHS Mock Trial and Speech & Debate teams are dedicating their winter recess to case analysis and rebuttal drills. Team captains noted that practicing Socratic questioning in class has translated directly into sharper courtroom poise."},
         {"title": "Spring Arts Showcase Announces Open Submissions for Visual and Performing Artists", "subtitle": "Students across all grade levels invited to submit works in studio art, choir, and theater.", "category": "Arts & Culture", "author": "Arts Desk", "body": "The Fine Arts department has opened registration for the upcoming Spring Arts Showcase. Students interested in exhibiting paintings, photography, musical ensembles, or dramatic monologues can submit proposals through their arts instructors when classes resume on January 5."},
         {"title": "Editorial: Why Print-Style Journalism Still Matters on a Digital Campus", "subtitle": "Thoughtful long-form reporting builds stronger community dialogue than fleeting social feeds.", "category": "Opinion", "author": "Editorial Board", "body": "In an era of instant notifications, taking time to verify facts, interview classmates, and write structured articles remains an essential classical skill. The Caiman Chronicle aims to serve as a lasting archive of student voices, campus milestones, and reasoned debate."},
+        {"title": "CAHS Robotics & Engineering Team Unveils Autonomous Drive Chassis Ahead of Winter Scrimmage", "subtitle": "Student builders spent December calibrating optical sensors and aluminum drivetrain tolerances.", "category": "STEM & Innovation", "author": "STEM Desk", "body": "Inside the Classical Academy High School maker lab, members of the Caiman Robotics team have spent the past month testing a redesigned autonomous drivetrain capable of self-correcting alignment on uneven competition tiles. Team leads noted that pairing CAD simulations with rapid 3D-printed prototypes cut mechanical weight by nearly twenty percent ahead of January regional scrimmages."},
+        {"title": "Socratic Seminars in Upper-Division Humanities Spark Deeper Primary-Text Debate", "subtitle": "Juniors and seniors weigh classical philosophy against modern civic challenges.", "category": "Academics", "author": "Humanities Desk", "body": "Across upper-division history and literature classrooms at CAHS, faculty have expanded student-led Socratic seminars centered on primary texts from Thucydides, Cicero, and the Federalist Papers. Rather than memorizing isolated dates, students are graded on how thoughtfully they cite textual evidence, listen to opposing arguments, and refine their thesis statements in real time."},
+        {"title": "Caiman Track & Field Opens Pre-Season Conditioning on Escondido Hills", "subtitle": "Sprinters, throwers, and distance runners build base endurance before spring meets.", "category": "Athletics", "author": "Sports Desk", "body": "With spring track season approaching, Classical Academy High School distance runners and sprinters have begun voluntary morning hill repeats and tempo sessions across North County trails. Captains emphasized injury prevention, dynamic warm-ups, and welcoming incoming freshmen onto the varsity roster."},
+        {"title": "Student Chamber Ensemble Prepares Classical Winter Repertoire for Community Showcase", "subtitle": "Strings and vocalists rehearse Baroque and Romantic selections for January concert.", "category": "Arts & Culture", "author": "Arts Desk", "body": "Musicians in the CAHS Chamber Ensemble are polishing arrangements by Vivaldi, Bach, and Brahms ahead of their upcoming winter showcase. Student section leaders credited weekly peer rehearsals with sharpening intonation and dynamic balance across the ensemble."},
+        {"title": "North County Student Volunteers Log Over 1,200 Community Service Hours This Fall", "subtitle": "Key Club and NHS chapters partner with Escondido food banks and youth literacy programs.", "category": "Campus News", "author": "Community Desk", "body": "Classical Academy High School service organizations surpassed 1,200 verified volunteer hours during the fall semester through weekend trail restoration, canned food drives, and after-school tutoring in Escondido and Ramona. Club officers plan to expand spring partnerships with local senior centers."},
+        {"title": "Opinion: How Unplugged Study Blocks Help High Schoolers Beat Digital Burnout", "subtitle": "Stepping away from notifications for 45 minutes transforms reading comprehension.", "category": "Opinion", "author": "Opinion Desk", "body": "Between digital assignments, group chats, and constant alerts, sustained concentration has become a rare academic superpower. Setting aside a single 45-minute phone-free block each afternoon allows students to finish problem sets faster and retain complex reading assignments without late-night stress."},
+        {"title": "CAHS Visual Arts Students Experiment with Linocut Printmaking and Charcoal Portraiture", "subtitle": "Studio classes blend traditional atelier techniques with modern editorial illustration.", "category": "Arts & Culture", "author": "Arts Desk", "body": "Walk into the CAHS art studio this semester and you will find tables covered in carved linoleum blocks, brayers, and dramatic chiaroscuro charcoal studies. Instructors highlighted how mastering foundational line weight and value scales gives student artists confidence across every medium."},
+        {"title": "Counseling Corner: Building a Balanced Junior & Senior Course Load for College Readiness", "subtitle": "Advisors share practical guidance on pairing AP rigor with extracurricular depth.", "category": "Academics", "author": "Academic Desk", "body": "As students plan their upcoming academic schedules, CAHS counselors encourage selecting Honors and AP courses aligned with genuine intellectual curiosity rather than overloading every period. Admissions officers consistently value sustained leadership in one or two campus clubs alongside strong core grades."},
+        {"title": "Caiman Girls Volleyball Reflects on Coastal League Growth and Off-Season Open Gyms", "subtitle": "Returning varsity players mentor younger athletes during winter skills clinics.", "category": "Athletics", "author": "Sports Desk", "body": "Following a competitive fall campaign in the Coastal League, Caiman volleyball athletes have organized weekly off-season open gyms focused on serve-receive consistency and quick transition offense. Returning seniors noted that team chemistry remains the program's strongest asset."},
+        {"title": "Behind the Masthead: How Student Editors Fact-Check and Publish The Caiman Chronicle", "subtitle": "A look inside our newsroom workflow from tip-line pitch to front-page print edition.", "category": "Campus News", "author": "Editorial Board", "body": "Every story published in The Caiman Chronicle begins with a student pitch, on-campus interviews, and a two-step editorial review for clarity and accuracy. Students interested in reporting, photography, sports box scores, or puzzle design are invited to join Thursday lunch meetings in the Media Lab."},
         {"title": "Study Tips for Second Semester: Mastering Cumulative Exams Without Cramming", "subtitle": "Faculty share practical spaced-repetition habits for humanities and STEM courses.", "category": "Campus News", "author": "Student Life", "body": "With second semester beginning January 5, CAHS faculty recommend building a 20-minute daily review habit rather than waiting until midterms. Summarizing primary texts in your own words and working through practice problem sets early leads to stronger retention and calmer exam weeks."}
     ]
     added = 0
@@ -1305,6 +1315,53 @@ def ad_frame(slot):
 @app.route("/study")
 def study_hub():
     return render_template("study.html")
+
+
+DEFAULT_SPONSOR = {
+    "name": "North County Academic Tutoring & Test Prep",
+    "tagline": "SAT / ACT Prep ? AP STEM & Humanities Coaching ? Escondido & Ramona",
+    "cta": "Advertise Your Local Business Here ->",
+    "url": "/?view=policy"
+}
+
+def load_sponsor():
+    conn = get_db()
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'community_sponsor'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    return json.loads(row["store_val"])
+        finally:
+            conn.close()
+    return dict(DEFAULT_SPONSOR)
+
+@app.route("/api/sponsor", methods=["GET", "POST"])
+def api_sponsor():
+    sponsor = load_sponsor()
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        if str(data.get("pin", "")).strip() != ADMIN_PIN:
+            return jsonify({"error": "Invalid Editorial PIN"}), 403
+        sponsor = {
+            "name": str(data.get("name", sponsor["name"])).strip(),
+            "tagline": str(data.get("tagline", sponsor["tagline"])).strip(),
+            "cta": str(data.get("cta", sponsor["cta"])).strip(),
+            "url": str(data.get("url", sponsor["url"])).strip() or "/?view=policy"
+        }
+        conn = get_db()
+        if conn is not None:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('community_sponsor', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(sponsor, ensure_ascii=False),)
+                    )
+            finally:
+                conn.close()
+    return jsonify({"ok": True, "sponsor": sponsor})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

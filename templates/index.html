@@ -480,14 +480,14 @@
 <body>
 
     <!-- VIEW 1 (DEFAULT): CAHS News Feed + Community Sidebar -->
-    <div id="view-newspaper" class="view active">
+    <div id="view-newspaper" class="view active"><div id="campus-alert-bar" style="display:none;background:#7f1d1d;color:#fff;padding:8px 16px;text-align:center;font-weight:600;font-size:0.88rem;letter-spacing:0.02em;"><span id="campus-alert-text"></span></div>
         <div class="toolbar">
             <div>
                 <strong style="font-size: 1.15rem; font-family: Georgia, serif;">CAHS News</strong>
                 <span class="meta" style="margin-left: 8px;">{{ today_str }}</span>
             </div>
             <div class="toolbar-group">
-                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button>
+                <button type="button" class="btn" onclick="toggleTheme()">Newsprint / Dark</button><button type="button" class="btn" onclick="adjustFontSize(-1)" title="Decrease text size">A-</button><button type="button" class="btn" onclick="adjustFontSize(1)" title="Increase text size">A+</button><button type="button" class="btn" onclick="promptAlertBanner()">Alert Banner (PIN)</button>
                 <button type="button" class="btn" onclick="window.print()">Print Edition</button>
                 <button type="button" class="btn primary" onclick="togglePublishBox()">+ Write Article</button>
             </div>
@@ -1764,6 +1764,47 @@
         }).join("");
     }
     setTimeout(renderTrending, 300);
+})();
+</script>
+
+<script>
+(function() {
+    let fontScale = Number(localStorage.getItem("cahs_font_scale") || "100");
+    function applyFontScale() {
+        document.documentElement.style.fontSize = fontScale + "%";
+    }
+    applyFontScale();
+    window.adjustFontSize = function(delta) {
+        fontScale = Math.min(125, Math.max(90, fontScale + delta * 5));
+        localStorage.setItem("cahs_font_scale", String(fontScale));
+        applyFontScale();
+    };
+    function renderAlertBar(text) {
+        const bar = document.getElementById("campus-alert-bar");
+        const span = document.getElementById("campus-alert-text");
+        if (!bar || !span) return;
+        if (text) {
+            span.textContent = "CAMPUS NOTICE: " + text;
+            bar.style.display = "block";
+        } else {
+            bar.style.display = "none";
+        }
+    }
+    fetch("/api/banner").then(r => r.json()).then(d => renderAlertBar(d.text || "")).catch(() => {});
+    window.promptAlertBanner = async function() {
+        const pin = prompt("Enter Editorial PIN:");
+        if (!pin) return;
+        const text = prompt("Enter banner message (leave blank to clear):", "");
+        if (text === null) return;
+        const res = await fetch("/api/banner", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: pin.trim(), text: text.trim() })
+        });
+        const d = await res.json();
+        if (!res.ok) { alert(d.error || "Invalid PIN"); return; }
+        renderAlertBar(d.text || "");
+    };
 })();
 </script>
 </body>

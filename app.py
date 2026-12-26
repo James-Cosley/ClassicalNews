@@ -938,5 +938,31 @@ def api_archive_add_pin():
         save_embeds(embeds)
     return jsonify({"ok": True, "count": len(embeds)})
 
+
+@app.route("/api/banner", methods=["GET", "POST"])
+def api_banner():
+    conn = get_db()
+    banner = {"text": ""}
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT store_val FROM kv_store WHERE store_key = 'alert_banner'")
+                row = cur.fetchone()
+                if row and row["store_val"]:
+                    banner = json.loads(row["store_val"])
+                if request.method == "POST":
+                    data = request.get_json(silent=True) or {}
+                    if str(data.get("pin", "")).strip() != ADMIN_PIN:
+                        return jsonify({"error": "Invalid Editorial PIN"}), 403
+                    banner = {"text": str(data.get("text", "")).strip()}
+                    cur.execute(
+                        "INSERT INTO kv_store (store_key, store_val) VALUES ('alert_banner', %s) "
+                        "ON DUPLICATE KEY UPDATE store_val = VALUES(store_val)",
+                        (json.dumps(banner, ensure_ascii=False),)
+                    )
+        finally:
+            conn.close()
+    return jsonify(banner)
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
